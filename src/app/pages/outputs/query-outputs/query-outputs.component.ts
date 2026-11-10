@@ -189,6 +189,9 @@ export class QueryOutputsComponent {
   suggestedClient      = signal<Client[]>([]);
   loadingSearchClient  = signal(false);
   clientSelect         = signal<Client|undefined>(undefined);
+  clientHistoryVisible = signal(false);
+  clientHistoryLoading = signal(false);
+  clientHistory = signal<any>(null);
 
   ngOnInit(): void {
     this.getAllAndSearchOutputs(1,this.rows());
@@ -206,6 +209,11 @@ export class QueryOutputsComponent {
         this.outputs.set(resp.outputs);
         this.outputs()!.data.forEach((output) => {
           output.options = output.status == 'ACTIVE'  ? [
+            {
+              label: '', icon: 'fa-solid fa-clock-rotate-left', tooltip: 'Ventas registradas a este cliente',
+              class: 'p-button-rounded p-button-info p-button-sm',
+              eventClick: () => this.openClientSales(output.client?.id),
+            },
             {
               label:'',icon:'fas fa-eye',
               tooltip: 'Ver detalle',
@@ -361,6 +369,18 @@ export class QueryOutputsComponent {
     } else {
       this.formReport.get('dates')?.setValue(new Date());
     }
+  }
+
+  openClientSales(clientId?: number): void {
+    if (!clientId) return;
+    const params = this.paramsSearch();
+    this.clientHistoryVisible.set(true);
+    this.clientHistoryLoading.set(true);
+    this.clientsService.getSalesHistory(clientId, { ...params }).subscribe({
+      next: history => this.clientHistory.set(history),
+      error: () => { this.clientHistoryLoading.set(false); Swal.fire('Historial no disponible', 'No se pudieron cargar las ventas del cliente.', 'error'); },
+      complete: () => this.clientHistoryLoading.set(false),
+    });
   }
 
   paginate($rows:any) {

@@ -119,4 +119,13 @@
 </app-table>
 </section>
 
+<p-dialog [visible]="clientHistoryVisible()" (visibleChange)="clientHistoryVisible.set($event)" [modal]="true" [draggable]="false" [resizable]="false" [breakpoints]="{'960px':'94vw','640px':'98vw'}" [style]="{width:'min(68rem, calc(100vw - 2rem))'}" [contentStyle]="{maxHeight:'calc(100dvh - 9rem)',overflow:'auto'}" styleClass="erp-operational-dialog client-sales-history" [header]="'Ventas del cliente · ' + (clientHistory()?.client?.full_names || '')">
+  <ng-container *ngIf="clientHistory() as salesHistory">
+    <div class="client-history-summary"><div><small>Ventas en el filtro</small><strong>{{ salesHistory.summary.count }}</strong></div><div><small>Total vendido en el filtro</small><strong>{{ salesHistory.summary.total | number:'1.2-2' }} Bs</strong></div></div>
+    <div class="table-responsive client-history-table"><table class="table"><thead><tr><th>Fecha</th><th>Código</th><th>Comprobante</th><th>Sucursal</th><th>Usuario</th><th class="text-end">Total</th></tr></thead><tbody>
+      <tr *ngFor="let sale of salesHistory.sales"><td>{{ sale.date_output | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ sale.cod }}</td><td>{{ sale.type_voucher }}</td><td>{{ sale.sucursal?.name || '—' }}</td><td>{{ sale.user?.full_names || '—' }}</td><td class="text-end">{{ sale.total | number:'1.2-2' }} Bs</td></tr>
+      <tr *ngIf="!salesHistory.sales.length"><td colspan="6" class="text-center">Sin ventas para el filtro actual.</td></tr>
+    </tbody></table></div>
+  </ng-container><div *ngIf="clientHistoryLoading()" class="text-center p-3">Cargando historial…</div>
+</p-dialog>
 <app-modal-view-details-output></app-modal-view-details-output>

@@ -19,15 +19,16 @@ import { PdfDocumentActionsService } from 'src/app/core/services/pdf-document-ac
 @Component({
   selector: 'app-accounts-receivable',
   templateUrl: './accounts-receivable.component.html',
-  styles: [
-    ` .card {
-      margin-bottom: 10px;
-      border: none;
-      border-radius: 15px;
-      box-shadow: 0.1px 0 30px rgba(0, 0, 0, 0.1);
-    }
-  `
-  ]
+  styles: [`
+    .accounts-receivable-page { border:1px solid var(--color-border); border-radius:var(--radius-xl); background:var(--color-surface); box-shadow:var(--shadow-sm); overflow:hidden; }
+    .accounts-receivable-filter-grid { align-items:end; grid-template-columns:repeat(4,minmax(0,1fr)); }
+    .accounts-receivable-filter-grid ::ng-deep .p-dropdown, .accounts-receivable-filter-grid ::ng-deep .p-calendar { width:100%; }
+    .accounts-receivable-filter-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--color-border); }
+    .accounts-receivable-filter-actions ::ng-deep .p-button, .accounts-receivable-filter-actions ::ng-deep .p-splitbutton .p-button { min-height:36px; }
+    .accounts-receivable-list-body { padding-top:0; }
+    @media (max-width:900px) { .accounts-receivable-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:640px) { .accounts-receivable-filter-grid { grid-template-columns:minmax(0,1fr); } .accounts-receivable-filter-actions > * { flex:1 1 100%; } }
+  `]
 })
 export class AccountsReceivableComponent implements OnInit {
   private pdfActions = inject(PdfDocumentActionsService);
@@ -59,6 +60,7 @@ export class AccountsReceivableComponent implements OnInit {
     { name: 'RANGO', code: 'RANGE' },
   ]);
   cols = signal<ColsTable[]>([
+    { field: 'row_number', header: 'N°', style: 'min-width:56px;max-width:56px;', isIndex: true, activeSortable: false },
     {
       field: 'status_account', header: 'ESTADO', style: 'min-width:60px;max-width:60px; text-align: center;', tooltip: true, footer: 'TOTAL',
       isTag: true,
@@ -77,15 +79,15 @@ export class AccountsReceivableComponent implements OnInit {
     },
     { field: 'output.date_output', header: 'FECHA REGISTRO', style: 'min-width:110px;max-width:110px;', tooltip: true, isDate: true },
     {
-      field: 'monto_abonado', header: 'MONTO ABONADO', style: 'min-width:130px;max-width:130px;text-align: center;', tooltip: true,
+      field: 'monto_abonado', header: 'MONTO ABONADO', style: 'min-width:130px;max-width:130px;text-align:center;', class: 'erp-table-cell-center', tooltip: true,
       isValueUpdate: true, tagValue: (val: number) => this.pipeNumber.transform(val, this.decimal()),
     },
     {
-      field: 'monto_restante', header: 'MONTO RESTANTE', style: 'min-width:130px;max-width:130px;text-align: center;', tooltip: true,
+      field: 'monto_restante', header: 'MONTO RESTANTE', style: 'min-width:130px;max-width:130px;text-align:center;', class: 'erp-table-cell-center', tooltip: true,
       isValueUpdate: true, tagValue: (val: number) => this.pipeNumber.transform(val, this.decimal()),
     },
     {
-      field: 'total', header: 'TOTAL', style: 'min-width:100px;max-width:100px;text-align: center;', tooltip: true, isTag: true,
+      field: 'total', header: 'TOTAL', style: 'min-width:100px;max-width:100px;text-align:center;', class: 'erp-table-cell-center', tooltip: true, isTag: true,
       tagValue: (val: number) => this.pipeNumber.transform(val, this.decimal()),
       tagColor: (val: number) => 'primary',
       tagIcon: (val: number) => ''
@@ -113,7 +115,11 @@ export class AccountsReceivableComponent implements OnInit {
     { field: 'options', header: 'OPCIONES', style: 'min-width:120px;max-width:120px', isButton: true, activeSortable: false }
   ]);
   isTableAbonos = signal(false);
-  searchFor = signal<SearchFor[]>([{ name: 'VENTA', code: 'output.cod' },]);
+  searchFor = signal<SearchFor[]>([
+    { name: 'CLIENTE', code: 'client.full_names' },
+    { name: 'N° FICHA / BOLETA', code: 'output.number_registry' },
+    { name: 'N° VENTA', code: 'output.cod' },
+  ]);
   searchForAbonos = signal<SearchFor[]>([{ name: 'VENTA', code: 'codes_output' },]);
 
   searchItems = signal<MenuItem[]>([
@@ -307,9 +313,9 @@ export class AccountsReceivableComponent implements OnInit {
         const total_abonados = resp.accountsReceivable?.totals?.total_abonados ?? 0;
         const total_restante = resp.accountsReceivable?.totals?.total_restante ?? 0;
         const total_account = resp.accountsReceivable?.totals?.total_account ?? 0;
-        this.cols()[4].footer = this.pipeNumber.transform(total_abonados, this.decimal()) ?? '0';
-        this.cols()[5].footer = this.pipeNumber.transform(total_restante, this.decimal()) ?? '0';
-        this.cols()[6].footer = this.pipeNumber.transform(total_account, this.decimal()) ?? '0';
+        this.cols()[5].footer = this.pipeNumber.transform(total_abonados, this.decimal()) ?? '0';
+        this.cols()[6].footer = this.pipeNumber.transform(total_restante, this.decimal()) ?? '0';
+        this.cols()[7].footer = this.pipeNumber.transform(total_account, this.decimal()) ?? '0';
       },
       complete: () => {
         this.loading.set(false);
@@ -492,6 +498,7 @@ export class AccountsReceivableComponent implements OnInit {
       type_registry: '',
       id_client: '',
     });
+    this.searchByFilters();
   }
 
   onChangeTypesFilter() {

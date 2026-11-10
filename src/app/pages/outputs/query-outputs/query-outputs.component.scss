@@ -56,6 +56,16 @@
   z-index: 20;
 }
 
+.client-history-summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.client-history-summary > div { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-md); background: var(--color-surface); }
+.client-history-summary small { color: var(--color-text-muted); }
+.client-history-summary strong { color: var(--color-text); }
+.client-history-table { border: 1px solid var(--color-border); border-radius: var(--radius-md); }
+.client-history-table table { margin: 0; color: var(--color-text); }
+.client-history-table th { background: var(--color-table-header); color: var(--color-table-header-text); white-space: nowrap; }
+.client-history-table td { background: var(--color-surface); border-color: var(--color-border); vertical-align: middle; }
+@media (max-width: 640px) { .client-history-summary { grid-template-columns: 1fr; } }
+
 .erp-filter-search-list {
   max-height: min(40dvh, 18rem);
   overflow: auto;

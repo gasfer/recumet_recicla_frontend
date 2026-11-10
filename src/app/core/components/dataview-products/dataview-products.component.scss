@@ -217,6 +217,10 @@
   color: var(--color-success);
 }
 
+body[data-bs-theme="light"] .product-catalog-card .erp-counter-chip {
+  color: #000;
+}
+
 .badge-subtle-stock.sales-stock-badge {
   border-color: var(--color-success) !important;
   background: var(--color-success-light) !important;

@@ -39,6 +39,7 @@ import { userRolePresentation } from '../../constants/user-role.constants';
     }
 
     /* ── TABLA ORIGINAL ── */
+    :host ::ng-deep .erp-table-cell-center { text-align:center !important; }
     :host ::ng-deep .p-datatable .p-datatable-thead > tr > th {
       position: sticky; top: 0; z-index: 1;
     }
@@ -427,6 +428,30 @@ import { userRolePresentation } from '../../constants/user-role.constants';
       line-height: 1.3;
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
       white-space: nowrap;
+    }
+    :host-context(.transfer-query-page) ::ng-deep .p-datatable .p-datatable-thead > tr > th {
+      background: var(--color-table-header);
+      color: var(--color-table-header-text);
+      border-color: var(--color-border);
+      font-size: .75rem;
+      font-weight: 700;
+      padding: .55rem .65rem;
+    }
+    :host-context(.transfer-query-page) ::ng-deep .p-datatable .p-datatable-tbody > tr > td {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border-color: var(--color-border);
+      padding: .45rem .65rem;
+      vertical-align: middle;
+    }
+    :host-context(.transfer-query-page) ::ng-deep .p-datatable .p-datatable-tbody > tr:nth-child(even) > td {
+      background: var(--color-bg);
+    }
+    :host-context(.transfer-query-page) ::ng-deep .p-paginator {
+      background: var(--color-surface);
+      color: var(--color-text);
+      border-color: var(--color-border);
+      gap: .25rem;
     }
   `]
 })

@@ -109,6 +109,7 @@ export interface FormSearchAccountsPayables {
     date2:         string;
     type_registry: string;
     id_provider:   string;
+    id_type_provider?: string;
 }
 //new abono
 export interface NewAbonoAccountPayable {

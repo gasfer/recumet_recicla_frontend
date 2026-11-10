@@ -254,6 +254,37 @@ button {
     border-radius: 9999px;
 }
 
+.transfer-query-page .erp-filter-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.transfer-query-page .erp-filter-actions > * {
+    min-width: 0;
+}
+
+.transfer-query-page .erp-filter-actions .p-button,
+.transfer-query-page .erp-filter-actions .p-splitbutton .p-button {
+    min-height: 36px;
+    border-radius: var(--radius-control, 8px);
+    font-weight: 600;
+}
+
+.transfer-query-page .erp-filter-grid,
+.transfer-query-page .erp-form-grid {
+    row-gap: 8px;
+    column-gap: 12px;
+}
+
+@media (max-width: 575.98px) {
+    .transfer-query-page .erp-filter-actions > * {
+        flex: 1 1 100%;
+    }
+}
+
 .erp-entity-chip {
     display: inline-flex;
     align-items: center;

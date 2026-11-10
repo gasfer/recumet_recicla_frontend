@@ -101,6 +101,7 @@
       <tr *ngIf="!loading" class="erp-table-row">
         <td *ngFor="let col of columns" ngClass="tdwith" [style]="col.style"
             [class.app-table-action-column]="col.isButton"
+            [class.erp-table-cell-center]="col.class === 'erp-table-cell-center'"
             [pTooltip]="col.tooltip ? (col.tooltipMsg ? col.tooltipMsg : formatTooltip(getRowData(rowData,col))) : null"
             tooltipPosition="top" class="text-start app-u-white-space-normal-f8f979b">
           <span class="p-column-title"><b>{{ col.header }}</b></span>
@@ -269,7 +270,7 @@
     <ng-template pTemplate="footer" let-rowData let-columns>
       <tr *ngIf="!loading && hasFooter(columns)">
         @for (col of columns; track $index) {
-          <td ngClass="tdwith" [style]="col.style" class="text-start app-u-white-space-normal-f8f979b">{{ col.footerValue ?? col.footer }}</td>
+          <td ngClass="tdwith" [style]="col.style" [class.erp-table-cell-center]="col.class === 'erp-table-cell-center'" class="text-start app-u-white-space-normal-f8f979b">{{ col.footerValue ?? col.footer }}</td>
         }
       </tr>
     </ng-template>
@@ -375,7 +376,7 @@
                   </p-tag>
                 </span>
 
-                <div class="rc__field"
+                <div class="rc__field" [class.erp-table-cell-center]="col.class === 'erp-table-cell-center'"
                      *ngIf="!col.isButton && !col.isTag && !col.isImg && !col.isArray">
                   <span class="rc__label">{{ col.header }}</span>
                   <span class="rc__value"

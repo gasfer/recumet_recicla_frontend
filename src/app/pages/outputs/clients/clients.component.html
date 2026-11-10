@@ -14,6 +14,23 @@
         ></p-button>
       </div>
     </p-toolbar>
+    <p-accordion [activeIndex]="-1" styleClass="client-filter-accordion">
+      <p-accordionTab header="Filtros avanzados">
+    <section class="client-advanced-filters" [formGroup]="filtersForm">
+      <div class="erp-form-grid cols-3">
+        <div class="erp-field"><label class="erp-label" for="client-sales-from">Ventas desde</label><input id="client-sales-from" type="date" formControlName="date1" class="erp-input"></div>
+        <div class="erp-field"><label class="erp-label" for="client-sales-to">Ventas hasta</label><input id="client-sales-to" type="date" formControlName="date2" class="erp-input"></div>
+        <div class="erp-field"><label class="erp-label" for="client-type-filter">Tipo de cliente</label><p-dropdown inputId="client-type-filter" [options]="[{name:'Natural',code:'NATURAL'},{name:'Jurídica',code:'JURIDICO'}]" optionLabel="name" optionValue="code" placeholder="Todos" [showClear]="true" formControlName="clientType" appendTo="body"></p-dropdown></div>
+        <div class="erp-field erp-col-full"><label class="erp-label" for="client-text-filter">Nombre, CI/NIT o celular</label><input id="client-text-filter" pInputText formControlName="search" class="erp-input" placeholder="Buscar cliente"></div>
+      </div>
+      <div class="client-filter-actions">
+        <p-button label="Filtrar" icon="fa-solid fa-filter" styleClass="erp-btn-primary" (onClick)="applyFilters()"></p-button>
+        <p-button label="Limpiar" icon="fa-solid fa-broom" styleClass="erp-btn-secondary" (onClick)="clearFilters()"></p-button>
+        <p-button label="Exportar Excel" icon="fa-solid fa-file-excel" styleClass="erp-btn-secondary" (onClick)="exportExcel()"></p-button>
+      </div>
+    </section>
+      </p-accordionTab>
+    </p-accordion>
     <p-tabMenu [model]="searchItems()" [styleClass]="loading() ? 'p-disabled' : ''" [activeItem]="searchItems()[0]"></p-tabMenu>
     <app-table responsiveStrategy="scroll" *ngIf="!status()" [cols]="cols()" (customSort$)="customSort($event)"
       [searchFor]="searchFor()" (rows$)="paginate($event)" (search$)="search($event)"
@@ -24,4 +41,21 @@
       [data]="clients()" [loading]="loading()">
     </app-table>
 </div>
+<p-dialog [visible]="historyVisible()" (visibleChange)="historyVisible.set($event)" [modal]="true" [draggable]="false" [resizable]="false" [breakpoints]="{'960px':'94vw','640px':'98vw'}" [style]="{width:'min(68rem, calc(100vw - 2rem))'}" [contentStyle]="{maxHeight:'calc(100dvh - 9rem)',overflow:'auto'}" styleClass="erp-operational-dialog client-sales-history" [header]="'Historial de ventas · ' + (historyClient()?.full_names || 'Cliente')">
+  <ng-container *ngIf="history() as salesHistory">
+    <div class="client-history-summary">
+      <div><small>Ventas registradas</small><strong>{{ salesHistory.summary.count }}</strong></div>
+      <div><small>Total vendido</small><strong>{{ salesHistory.summary.total | number:'1.2-2' }} Bs</strong></div>
+      <div><small>Cliente</small><strong>{{ salesHistory.client.full_names }}</strong></div>
+    </div>
+    <div class="table-responsive client-history-table">
+      <table class="table">
+        <thead><tr><th>Fecha</th><th>Código</th><th>Comprobante</th><th>Sucursal</th><th>Usuario</th><th class="text-end">Total</th></tr></thead>
+        <tbody><tr *ngFor="let sale of salesHistory.sales"><td>{{ sale.date_output | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ sale.cod }}</td><td>{{ sale.type_voucher }}</td><td>{{ sale.sucursal?.name || '—' }}</td><td>{{ sale.user?.full_names || '—' }}</td><td class="text-end">{{ sale.total | number:'1.2-2' }} Bs</td></tr>
+          <tr *ngIf="!salesHistory.sales.length"><td colspan="6" class="text-center">No hay ventas registradas en el período.</td></tr></tbody>
+      </table>
+    </div>
+  </ng-container>
+  <div *ngIf="historyLoading()" class="text-center p-3">Cargando historial…</div>
+</p-dialog>
 <app-modal-client></app-modal-client>

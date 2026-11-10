@@ -1,7 +1,7 @@
 import { EventEmitter, inject, Injectable, signal } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { FormSearchTransfers, GetAllTransfers, GetOneTransfer, NewTransformForm, Transfer, TransferCancellationResponse, TransferConfig, UpdateTransferToReceived } from '../interfaces/transfers.interface';
-import { Observable } from 'rxjs';
+import { Observable, finalize } from 'rxjs';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import Swal from 'sweetalert2';
 import { Product } from '../../inventories/interfaces/products.interface';
@@ -130,11 +130,13 @@ export class TransfersService {
       html: `Estamos generando la ${voucherName.toLowerCase()}`,
       didOpen: () => {
         Swal.showLoading();
-        this.pdfActions.prepareRequest(requestVoucher()).subscribe({
+        this.pdfActions.prepareRequest(requestVoucher()).pipe(
+          finalize(() => {
+            if (Swal.isLoading()) Swal.close();
+          }),
+        ).subscribe({
           next: (data) => {
-            const file = new Blob([data], { type: 'application/pdf' });
-            Swal.close();
-            this.pdfActions.show(file, `${voucherName.toLowerCase().replace(/\s+/g, '_')}_${id_transfer}.pdf`, `${voucherName} ${id_transfer}`);
+            this.pdfActions.show(data, `${voucherName.toLowerCase().replace(/\s+/g, '_')}_${id_transfer}.pdf`, `${voucherName} ${id_transfer}`);
           },
           error: () => {
             Swal.fire({

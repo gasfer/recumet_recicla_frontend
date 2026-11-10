@@ -7,6 +7,8 @@ import { ClientsService } from '../services/clients.service';
 import Swal from 'sweetalert2';
 import { ValidatorsService } from 'src/app/services/validators.service';
 import { Router } from '@angular/router';
+import { FormBuilder } from '@angular/forms';
+import { downloadBlobFile } from 'src/app/core/helpers/download-blob-file';
 
 @Component({
   selector: 'app-clients',
@@ -35,6 +37,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
     {name: 'NEGOCIO', code: 'business_name'},
   ]);
   loading   = signal(false);
+  filtersForm = inject(FormBuilder).group({ date1: [''], date2: [''], clientType: [''], search: [''] });
+  historyVisible = signal(false);
+  historyLoading = signal(false);
+  historyClient = signal<Client | null>(null);
+  history = signal<any>(null);
   rows      = signal(50);
   page      = signal(1);
   status    = signal(true);
@@ -60,11 +67,12 @@ export class ClientsComponent implements OnInit, OnDestroy {
   getAllAndSearchClients(page: number, limit: number, status:boolean,type: string = '', query: string = '') {
     if(!query) {this.loading.set(true);} //not loading in search
     this.status.set(status);
-    this.clientsService.getAllAndSearch(page,limit,status,type,query,this.fieldSort(),this.order()).subscribe({
+    this.clientsService.getAllAndSearch(page,limit,status,type,query,this.fieldSort(),this.order(),this.activeFilters()).subscribe({
       next: (resp) => {
         this.clients.set(resp.clients);
         this.clients()!.data.forEach((client) => {
           client.options = client.status  ? [
+            { label: '', icon: 'fa-solid fa-clock-rotate-left', tooltip: 'Historial de ventas', disabled: false, class: 'p-button-rounded p-button-info p-button-sm', eventClick: () => this.openSalesHistory(client) },
             { 
               label:'',icon:'fa-solid fa-comment-dollar', 
               tooltip: 'Cuentas por cobrar',
@@ -107,6 +115,28 @@ export class ClientsComponent implements OnInit, OnDestroy {
       },
       complete: () =>  this.loading.set(false),
       error: () => this.loading.set(false)
+    });
+  }
+
+  private activeFilters(): Record<string, string> {
+    const value = this.filtersForm.getRawValue();
+    return { date1: value.date1 || '', date2: value.date2 || '', clientType: value.clientType || '', search: value.search || '' };
+  }
+  applyFilters(): void { this.getAllAndSearchClients(1, this.rows(), this.status(), this.type(), this.query()); }
+  clearFilters(): void { this.filtersForm.reset({ date1: '', date2: '', clientType: '', search: '' }); this.applyFilters(); }
+  exportExcel(): void {
+    this.clientsService.exportExcel({ ...this.activeFilters(), status: String(this.status()) }).subscribe({
+      next: file => downloadBlobFile(file, 'listado_clientes.xlsx'),
+      error: () => Swal.fire('No se pudo exportar', 'Intenta nuevamente más tarde.', 'error'),
+    });
+  }
+  openSalesHistory(client: Client): void {
+    this.historyClient.set(client); this.historyVisible.set(true); this.historyLoading.set(true);
+    const filters = this.activeFilters();
+    this.clientsService.getSalesHistory(client.id, { date1: filters['date1'], date2: filters['date2'] }).subscribe({
+      next: data => this.history.set(data),
+      error: () => { this.historyLoading.set(false); Swal.fire('Historial no disponible', 'No se pudo cargar el historial de ventas.', 'error'); },
+      complete: () => this.historyLoading.set(false),
     });
   }
 

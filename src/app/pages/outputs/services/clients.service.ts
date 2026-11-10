@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { EventEmitter, Injectable, inject } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
+import { HttpParams } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
 import { Client, GetAllClients } from '../interfaces/client.interface';
 const base_url = environment.base_url;
@@ -17,14 +18,23 @@ export class ClientsService {
 
   constructor() { }
 
-  getAllAndSearch(page: number, limit: number,status:boolean, type: string = '', query?: string, field_sort:string = 'id',order:string = 'DESC',): Observable<GetAllClients>{
-    let url = '';
-    if(type === ''){
-      url = `${base_url}/client?page=${page}&limit=${limit}&status=${status}&field_sort=${field_sort}&order=${order}`;
-    } else {
-      url = `${base_url}/client?page=${page}&limit=${limit}&type=${type}&query=${query}&status=${status}&field_sort=${field_sort}&order=${order}`;
-    }
-    return this.http.get<GetAllClients>(url);
+  getAllAndSearch(page: number, limit: number,status:boolean, type: string = '', query?: string, field_sort:string = 'id',order:string = 'DESC', filters: Record<string, string> = {}): Observable<GetAllClients>{
+    let params = new HttpParams().set('page', page).set('limit', limit).set('status', status).set('field_sort', field_sort).set('order', order);
+    if (type) params = params.set('type', type).set('query', query || '');
+    Object.entries(filters).forEach(([key, value]) => { if (value) params = params.set(key, value); });
+    return this.http.get<GetAllClients>(`${base_url}/client`, { params });
+  }
+
+  getSalesHistory(id: number, filters: Record<string, string> = {}): Observable<any> {
+    let params = new HttpParams();
+    Object.entries(filters).forEach(([key, value]) => { if (value) params = params.set(key, value); });
+    return this.http.get(`${base_url}/client/${id}/sales-history`, { params });
+  }
+
+  exportExcel(filters: Record<string, string>): Observable<Blob> {
+    let params = new HttpParams();
+    Object.entries(filters).forEach(([key, value]) => { if (value) params = params.set(key, value); });
+    return this.http.get(`${base_url}/client/excel`, { params, responseType: 'blob' });
   }
 
   postNew(form:Client) {

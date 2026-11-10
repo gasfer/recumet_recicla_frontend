@@ -29,7 +29,7 @@ import {
 import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { RegistryNumberApiService } from 'src/app/core/services/registry-number-api.service';
 import { registryNumberAvailabilityValidator } from 'src/app/core/validators/registry-number-availability.validator';
-import { filter, take } from 'rxjs';
+import { filter, take, timeout } from 'rxjs';
 import { normalizePurchasePaymentData, resetPaymentFieldsForCondition } from '../../../utils/purchase-payment.util';
 
 @Component({
@@ -213,7 +213,11 @@ export class ModalSaveInputComponent implements OnInit {
     }
 
     let voucherUploadStarted = false;
-    this.inputsService.postNewInput(data, this.pendingCreateSubmission.key).subscribe({
+    this.inputsService.postNewInput(data, this.pendingCreateSubmission.key).pipe(
+      // Evita dejar bloqueado indefinidamente el formulario si el API no responde.
+      // En un timeout se conserva la clave idempotente para permitir un reintento seguro.
+      timeout({ first: 60_000 }),
+    ).subscribe({
       next: (resp) => {
         this.pendingCreateSubmission = null;
         if (this.voucherFile) {
@@ -513,15 +517,26 @@ export class ModalSaveInputComponent implements OnInit {
       || error?.error?.msg
       || '';
     const status = Number(error?.status || 0);
+    const integrityIssue = error?.error?.code === 'STOCK_KARDEX_PARITY_VIOLATION'
+      ? error.error.details?.[0]
+      : null;
+    const databaseWaitTimeout = error?.error?.code === 'PURCHASE_DATABASE_WAIT_TIMEOUT';
+    const inventoryMessage = integrityIssue
+      ? `Compra no registrada. Producto ${integrityIssue.product_id}, sucursal ${integrityIssue.sucursal_id}, almacén ${integrityIssue.storage_id}: Stock ${integrityIssue.stock}; Kardex ${integrityIssue.kardex}; diferencia ${integrityIssue.difference}. Revise Inventarios > Ajuste diferencia Stock–Kardex y regularice con un conteo físico verificado antes de reintentar.`
+      : serverMessage;
     const message = status === 0
       ? 'No se recibió respuesta del servidor. Compruebe su conexión y revise si la compra aparece en el listado antes de volver a guardarla.'
       : status === 403
-        ? serverMessage || 'Su usuario no tiene acceso a la sucursal seleccionada para registrar esta compra.'
+        ? inventoryMessage || 'Su usuario no tiene acceso a la sucursal seleccionada para registrar esta compra.'
         : status === 422
-          ? serverMessage || 'La sucursal, el almacén o alguno de los datos operativos no es válido. Revise la compra e intente nuevamente.'
+          ? inventoryMessage || 'La sucursal, el almacén o alguno de los datos operativos no es válido. Revise la compra e intente nuevamente.'
+          : status === 409
+            ? inventoryMessage || 'La compra entra en conflicto con el estado actual del inventario. Revise el detalle e intente nuevamente.'
           : status >= 500
-            ? 'El servidor encontró un error al procesar la compra. Revise si se registró antes de volver a intentarlo.'
-            : serverMessage || 'No se pudo guardar la compra. Revise los datos e intente nuevamente.';
+            ? databaseWaitTimeout
+              ? serverMessage || 'La base de datos demoró demasiado por un bloqueo. Revise si se registró la compra antes de reintentar.'
+              : 'El servidor encontró un error al procesar la compra. Revise si se registró antes de volver a intentarlo.'
+            : inventoryMessage || 'No se pudo guardar la compra. Revise los datos e intente nuevamente.';
     void Swal.fire({
       title: status === 0 || status >= 500 ? 'No se confirmó la respuesta' : 'No se pudo guardar la compra',
       text: status === 0 || status >= 500

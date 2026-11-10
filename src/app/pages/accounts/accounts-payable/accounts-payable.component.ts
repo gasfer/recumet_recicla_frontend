@@ -19,15 +19,25 @@ import { PdfDocumentActionsService } from 'src/app/core/services/pdf-document-ac
 @Component({
   selector: 'app-accounts-payable',
   templateUrl: './accounts-payable.component.html',
-  styles: [
-    ` .card {
-      margin-bottom: 10px;
-      border: none;
-      border-radius: 15px;
-      box-shadow: 0.1px 0 30px rgba(0, 0, 0, 0.1);
-    }
-  `
-  ]
+  styles: [`
+    .accounts-payable-page { border: 1px solid var(--color-border); border-radius: var(--radius-xl); background: var(--color-surface); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .accounts-payable-filter-grid { align-items:end; grid-template-columns:repeat(5,minmax(0,1fr)); }
+    .accounts-payable-filter-grid ::ng-deep .p-dropdown, .accounts-payable-filter-grid ::ng-deep .p-calendar { width:100%; }
+    .accounts-payable-list-body { padding-top:0; }
+    .accounts-payable-filter-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:8px; margin-top:12px; padding-top:12px; border-top:1px solid var(--color-border); }
+    .accounts-payable-filter-actions ::ng-deep .p-button, .accounts-payable-filter-actions ::ng-deep .p-splitbutton .p-button { min-height:36px; }
+    .accounts-payable-list-body { min-width:0; }
+    .accounts-payable-list-body ::ng-deep .erp-table-header th { position:sticky; top:0; z-index:2; padding:10px 9px; white-space:nowrap; letter-spacing:.025em; }
+    .accounts-payable-list-body ::ng-deep .erp-table-row td { padding:9px; vertical-align:middle; }
+    .accounts-payable-list-body ::ng-deep .erp-table-row:hover td { background:var(--color-surface-hover, var(--color-surface-subtle)); }
+    .accounts-payable-list-body ::ng-deep .erp-table-row td:nth-child(7), .accounts-payable-list-body ::ng-deep .erp-table-row td:nth-child(8), .accounts-payable-list-body ::ng-deep .erp-table-row td:nth-child(9) { font-variant-numeric:tabular-nums; }
+    .accounts-payable-list-body ::ng-deep .erp-table-row td:nth-child(7) { color:var(--color-text-secondary); }
+    .accounts-payable-list-body ::ng-deep .erp-table-row td:nth-child(8) { color:var(--color-warning-text, var(--color-text)); font-weight:700; }
+    .accounts-payable-list-body ::ng-deep .erp-table-row td:nth-child(9) { color:var(--color-primary); font-weight:700; }
+    .accounts-payable-list-body ::ng-deep .erp-table-row td:nth-child(3), .accounts-payable-list-body ::ng-deep .erp-table-row td:nth-child(4) { font-weight:600; }
+    @media (max-width:1100px) { .accounts-payable-filter-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:640px) { .accounts-payable-filter-grid { grid-template-columns:minmax(0,1fr); } .accounts-payable-filter-actions > * { flex:1 1 100%; } }
+  `]
 })
 export class AccountsPayableComponent implements OnInit {
   private pdfActions = inject(PdfDocumentActionsService);
@@ -43,6 +53,7 @@ export class AccountsPayableComponent implements OnInit {
   selectedAbonoIsMultiple?: boolean;
 
   types_registry = signal([{ name: 'FICHA', code: 'FICHA' }, { name: 'BOLETA', code: 'BOLETA' }]);
+  providerTypes = signal<{ id: number; code: string; name: string }[]>([]);
   providers = signal<{ name: string, code: string }[]>([]);
   loading = signal(false);
   rows = signal(50);
@@ -62,6 +73,7 @@ export class AccountsPayableComponent implements OnInit {
     { name: 'RANGO', code: 'RANGE' },
   ]);
   cols = signal<ColsTable[]>([
+    { field: 'row_number', header: 'N°', style: 'min-width:56px;max-width:56px;', isIndex: true, activeSortable: false },
     {
       field: 'status_account', header: 'ESTADO', style: 'min-width:60px;max-width:60px; text-align: center;', tooltip: true, footer: 'TOTAL',
       isTag: true,
@@ -81,15 +93,15 @@ export class AccountsPayableComponent implements OnInit {
       isDocument: true
     },
     {
-      field: 'monto_abonado', header: 'A CUENTA', style: 'min-width:100px;max-width:130px;text-align: end;', tooltip: true,
+      field: 'monto_abonado', header: 'A CUENTA', style: 'min-width:100px;max-width:130px;text-align:center;', class: 'erp-table-cell-center', tooltip: true,
       isValueUpdate: true, tagValue: (val: number) => this.pipeNumber.transform(val, this.decimal()),
     },
     {
-      field: 'monto_restante', header: 'SALDO', style: 'min-width:100px;max-width:130px;text-align: end;', tooltip: true,
+      field: 'monto_restante', header: 'SALDO', style: 'min-width:100px;max-width:130px;text-align:center;', class: 'erp-table-cell-center', tooltip: true,
       isValueUpdate: true, tagValue: (val: number) => this.pipeNumber.transform(val, this.decimal()),
     },
     {
-      field: 'total', header: 'TOTAL', style: 'min-width:100px;max-width:130px;text-align: end;', tooltip: true, isTag: true,
+      field: 'total', header: 'TOTAL', style: 'min-width:100px;max-width:130px;text-align:center;', class: 'erp-table-cell-center', tooltip: true, isTag: true,
       tagValue: (val: number) => this.pipeNumber.transform(val, this.decimal()),
       tagColor: (val: number) => 'primary',
       tagIcon: (val: number) => '',
@@ -116,7 +128,11 @@ export class AccountsPayableComponent implements OnInit {
     { field: 'options', header: 'OPCIONES', style: 'min-width:120px;max-width:120px', isButton: true, activeSortable: false }
   ]);
   isTableAbonos = signal(false);
-  searchFor = signal<SearchFor[]>([{ name: 'COMPRA', code: 'input.cod' },]);
+  searchFor = signal<SearchFor[]>([
+    { name: 'PROVEEDOR', code: 'provider.full_names' },
+    { name: 'N° FICHA / BOLETA', code: 'input.registry_number' },
+    { name: 'COMPRA', code: 'input.cod' },
+  ]);
   searchForAbonos = signal<SearchFor[]>([{ name: 'COMPRA', code: 'codes_input' },]);
   searchItems = signal<MenuItem[]>([
     {
@@ -157,6 +173,7 @@ export class AccountsPayableComponent implements OnInit {
     dates: [new Date(), [Validators.required]],
     type_registry: [''],
     id_provider: [''],
+    id_type_provider: [''],
     id_sucursal: [''],
   });
   paramsSearch = signal<FormSearchAccountsPayables>({
@@ -190,6 +207,7 @@ export class AccountsPayableComponent implements OnInit {
   txtSearch = signal('');
 
   ngOnInit(): void {
+    this.providersService.getAllTypesProvider().subscribe({ next: response => this.providerTypes.set(response.typesProvider || []) });
     this.activatedRoute.queryParams.subscribe(params => {
       const { p: id_proveedor, c: id_compra } = params;
       if (!id_proveedor && !id_compra) {
@@ -417,7 +435,7 @@ export class AccountsPayableComponent implements OnInit {
 
   formParamsByForm() {
     this.paramsSearch.update((params) => {
-      const { filterBy, id_sucursal, id_provider, type_registry, id_product, dates } = this.formReport.value;
+      const { filterBy, id_sucursal, id_provider, id_type_provider, type_registry, id_product, dates } = this.formReport.value;
       const formatDate1 = filterBy == 'MONTH' ? 'MM' : filterBy == 'YEAR' ? 'YYYY' : 'DD-MM-YYYY';
       const formatDate2 = filterBy == 'MONTH' ? 'YYYY' : 'DD-MM-YYYY';
       return {
@@ -425,6 +443,7 @@ export class AccountsPayableComponent implements OnInit {
         id_sucursal: id_sucursal ? id_sucursal : '',
         id_product: id_product ? id_product : '',
         id_provider: id_provider ? id_provider : '',
+        id_type_provider: id_type_provider ? id_type_provider : '',
         status_account: params.status_account,
         filterBy: filterBy,
         date1: filterBy == 'RANGE' ? moment(dates[0]).format(formatDate1) : moment(dates).format(formatDate1),
@@ -537,7 +556,11 @@ export class AccountsPayableComponent implements OnInit {
       dates: new Date(),
       type_registry: '',
       id_provider: '',
+      id_type_provider: '',
     });
+    this.type.set('');
+    this.query.set('');
+    this.searchByFilters();
   }
 
   onChangeTypesFilter() {

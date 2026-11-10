@@ -29,7 +29,7 @@ export class StockDiagnosticComponent implements OnInit {
   authorizers = signal<ReconciliationUser[]>([]);
   countResponsibles = signal<ReconciliationUser[]>([]);
   showInvestigation = signal(false);
-  detectionSummary = signal<{ detected: number; created: number } | null>(null);
+  detectionSummary = signal<{ detected: number; created: number; closed: number } | null>(null);
   expanded = new Set<number>();
 
   readonly strategies: Array<{ value: StockReconciliationStrategy; label: string }> = [
@@ -41,7 +41,7 @@ export class StockDiagnosticComponent implements OnInit {
   ];
   formFilter: FormGroup = this.fb.group({
     id_sucursal: [this.validatorsService.id_sucursal() || ''], id_storage: [this.validatorsService.id_storage() || ''],
-    status: [''], direction: [''], query: [''],
+    status: ['ABIERTAS'], direction: [''], query: [''],
   });
   formInvestigation: FormGroup = this.fb.group({
     physical_count: [null], cause: ['', Validators.minLength(5)], notes: ['', Validators.minLength(10)],
@@ -84,8 +84,15 @@ export class StockDiagnosticComponent implements OnInit {
           this.detectionSummary.set({
             detected: Number(result?.detected || 0),
             created: Number(result?.created || 0),
+            closed: Number(result?.closed || 0),
           });
-          return this.kardexService.getReconciliationCases(filters);
+          this.formFilter.patchValue({ status: 'ABIERTAS', direction: '', query: '' }, { emitEvent: false });
+          return this.kardexService.getReconciliationCases({
+            ...filters,
+            status: 'ABIERTAS',
+            direction: '',
+            query: '',
+          });
         }),
       )
       : this.kardexService.getReconciliationCases(filters);
@@ -153,5 +160,5 @@ export class StockDiagnosticComponent implements OnInit {
       });
     });
   }
-  clearFilters(): void { this.formFilter.patchValue({ status: '', direction: '', query: '' }); this.loadCases(false); }
+  clearFilters(): void { this.formFilter.patchValue({ status: 'ABIERTAS', direction: '', query: '' }); this.loadCases(false); }
 }
