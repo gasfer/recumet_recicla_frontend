@@ -58,7 +58,6 @@ export const NAVIGATION_DESTINATIONS = {
   clients: destination('/outputs/clients', 'Clientes', 'CLIENTES'),
   createSale: destination('/outputs/output', 'Realizar ventas', 'VENTAS', 'create'),
   querySales: destination('/outputs/query-outputs', 'Consultar ventas', 'CONSULTAR VENTAS'),
-  salesReport: destination('/outputs/sales-report', 'Reporte de ventas', 'REPORTE VENTAS', 'reports'),
   dispatches: destination('/outputs/dispatches', 'Despachos', 'DESPACHOS'),
   createTransfer: destination('/transfers/transfer', 'Realizar traslado', 'TRASLADOS', 'create'),
   queryTransfers: destination('/transfers/query-transfers', 'Consultar traslados', 'CONSULTAR TRASLADOS'),

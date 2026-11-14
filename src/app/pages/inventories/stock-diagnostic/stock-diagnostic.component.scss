@@ -3,7 +3,7 @@
 }
 
 .table-hover tbody tr:hover {
-  background-color: var(--color-surface-hover);
+  background-color: var(--color-table-row-hover);
 }
 
 .bg-danger-subtle {
@@ -61,7 +61,7 @@
 
 .stock-diagnostic-table tbody td { padding: .72rem .75rem; border-color: var(--color-border); vertical-align: middle; }
 .stock-diagnostic-table tbody tr:nth-child(even) { background: var(--color-surface); }
-.stock-diagnostic-table tbody tr:hover { background: var(--color-info-light); }
+.stock-diagnostic-table tbody tr:hover > * { background: var(--color-table-row-hover) !important; }
 .stock-diagnostic-table td strong { color: var(--color-text); font-size: 1.02em; }
 .stock-diagnostic-table td small { font-size: .88em; }
 .stock-diagnostic-page :is(.erp-btn, .form-control, .form-select) { border-radius: .5rem; }

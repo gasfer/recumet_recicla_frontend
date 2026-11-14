@@ -37,6 +37,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
     {name: 'NEGOCIO', code: 'business_name'},
   ]);
   loading   = signal(false);
+  loadError = signal('');
   filtersForm = inject(FormBuilder).group({ date1: [''], date2: [''], clientType: [''], search: [''] });
   historyVisible = signal(false);
   historyLoading = signal(false);
@@ -66,6 +67,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
 
   getAllAndSearchClients(page: number, limit: number, status:boolean,type: string = '', query: string = '') {
     if(!query) {this.loading.set(true);} //not loading in search
+    this.loadError.set('');
     this.status.set(status);
     this.clientsService.getAllAndSearch(page,limit,status,type,query,this.fieldSort(),this.order(),this.activeFilters()).subscribe({
       next: (resp) => {
@@ -114,7 +116,10 @@ export class ClientsComponent implements OnInit, OnDestroy {
         });
       },
       complete: () =>  this.loading.set(false),
-      error: () => this.loading.set(false)
+      error: (error) => {
+        this.loading.set(false);
+        this.loadError.set(this.apiError(error, 'No se pudo cargar el listado de clientes. Revise los filtros e intente nuevamente.'));
+      }
     });
   }
 
@@ -127,7 +132,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
   exportExcel(): void {
     this.clientsService.exportExcel({ ...this.activeFilters(), status: String(this.status()) }).subscribe({
       next: file => downloadBlobFile(file, 'listado_clientes.xlsx'),
-      error: () => Swal.fire('No se pudo exportar', 'Intenta nuevamente más tarde.', 'error'),
+      error: error => Swal.fire('No se pudo exportar el listado de clientes', this.apiError(error, 'Verifique los filtros e intente nuevamente.'), 'error'),
     });
   }
   openSalesHistory(client: Client): void {
@@ -135,7 +140,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
     const filters = this.activeFilters();
     this.clientsService.getSalesHistory(client.id, { date1: filters['date1'], date2: filters['date2'] }).subscribe({
       next: data => this.history.set(data),
-      error: () => { this.historyLoading.set(false); Swal.fire('Historial no disponible', 'No se pudo cargar el historial de ventas.', 'error'); },
+      error: error => { this.historyLoading.set(false); Swal.fire('Historial no disponible', this.apiError(error, 'No se pudo consultar el historial de ventas de este cliente.'), 'error'); },
       complete: () => this.historyLoading.set(false),
     });
   }
@@ -159,7 +164,7 @@ export class ClientsComponent implements OnInit, OnDestroy {
           this.clientsService.putInactiveOrActive(client.id!,newStatus).subscribe({
             complete: () => resolve(true),
             error: (err) => {
-              Swal.showValidationMessage(`Ops...! Lamentablemente no se puedo realizar la solicitud`);
+              Swal.showValidationMessage(this.apiError(err, `No se pudo ${statusText.toLowerCase()} al cliente ${client.full_names}.`));
               resolve(false);
             }
           });
@@ -210,5 +215,11 @@ export class ClientsComponent implements OnInit, OnDestroy {
     this.clientsService.isEdit = true;
     this.clientsService.editSubs.emit(provider);
     this.clientsService.showModal = true;
+  }
+
+  private apiError(error: any, fallback: string): string {
+    const errors = error?.error?.errors;
+    if (Array.isArray(errors) && errors.length) return errors.map((item: any) => item?.msg).filter(Boolean).join(' ');
+    return error?.error?.msg || error?.error?.message || fallback;
   }
 }

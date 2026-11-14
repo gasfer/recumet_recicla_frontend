@@ -1,12 +1,13 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { EventEmitter, Injectable, inject } from '@angular/core';
-import { Observable, Subject, of, catchError } from 'rxjs';
+import { Observable, Subject, of, catchError, map } from 'rxjs';
 import { AuthService } from 'src/app/auth/auth.service';
 import { Input } from '../interfaces/input.interface';
 import { GetAllProviders, GetAllTypesProvider, Provider } from '../interfaces/provider.interface';
 import { environment } from 'src/environments/environment';
 import { ProviderManagementCatalogs, ProviderManagementQuery } from '../interfaces/provider-management.interface';
 import { GetAllSectorProviders, Sector } from '../interfaces/sector.interface';
+import { sortProviderTypes } from 'src/app/core/constants/provider-type.constants';
 import {
   ProviderBankAccountProfile,
   ProviderCommercialCompaniesResponse,
@@ -153,7 +154,9 @@ getAllAndSearch(
 
   getAllTypesProvider(): Observable<GetAllTypesProvider>{
     let url = `${base_url}/provider/types`;
-    return this.http.get<GetAllTypesProvider>(url);
+    return this.http.get<GetAllTypesProvider>(url).pipe(
+      map(response => ({ ...response, typesProvider: sortProviderTypes(response.typesProvider || []) })),
+    );
   }
 
   getProvidersAutocomplete(query: string = ''): Observable<{ ok: boolean, providers: Provider[] }> {
@@ -170,11 +173,24 @@ getAllAndSearch(
     return this.http.post<{ ok: boolean, provider: Provider }>(`${base_url}/provider/pre-register`, form);
   }
 
-  checkDuplicate(number_document?: string, cellphone?: string | number) {
+  checkDuplicate(number_document?: string, cellphone?: string | number, excludeProviderId?: number, excludeCompanyId?: number, full_names?: string, commercial_name?: string) {
     let params = new HttpParams();
+    if (full_names) params = params.set('full_names', full_names);
+    if (commercial_name) params = params.set('commercial_name', commercial_name);
     if (number_document) params = params.set('number_document', number_document);
     if (cellphone) params = params.set('cellphone', cellphone);
-    return this.http.get<{ ok: boolean, exists: boolean, provider?: Provider }>(`${base_url}/provider/check-duplicate`, { params });
+    if (excludeProviderId) params = params.set('exclude_provider_id', String(excludeProviderId));
+    if (excludeCompanyId) params = params.set('exclude_company_id', String(excludeCompanyId));
+    return this.http.get<{
+      ok: boolean;
+      exists: boolean;
+      provider?: Provider;
+      matches?: {
+        number_document: ({ id: number; full_names?: string; number_document?: string; kind: 'provider' | 'company' } & Record<string, unknown>) | null;
+        cellphone: ({ id: number; full_names?: string; cellphone?: string | number; corporate_cellphone?: string; kind: 'provider' | 'company' } & Record<string, unknown>) | null;
+        full_names: ({ id: number; full_names?: string; commercial_name?: string; number_document?: string; cellphone?: string | number; corporate_cellphone?: string; kind: 'provider' | 'company' } & Record<string, unknown>) | null;
+      };
+    }>(`${base_url}/provider/check-duplicate`, { params });
   }
 
   getCommercialDetails(id: number) {

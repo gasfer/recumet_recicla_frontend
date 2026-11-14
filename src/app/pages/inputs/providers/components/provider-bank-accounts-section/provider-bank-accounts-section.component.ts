@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, Output, signal } from '@angular/core';
-import { FormArray, FormGroup } from '@angular/forms';
+import { AbstractControl, FormArray, FormGroup } from '@angular/forms';
 import { Bank } from 'src/app/pages/managements/interfaces/bank.interface';
 
 interface SelectOption { label: string; value: string; }
@@ -12,11 +12,11 @@ interface SelectOption { label: string; value: string; }
       <button type="button" class="btn btn-sm btn-outline-primary" (click)="add.emit()"><i class="fa-solid fa-plus"></i> Cuenta</button>
     </div>
     <div *ngFor="let account of accounts.controls; let i = index" [formGroup]="asGroup(account)" class="erp-form-grid cols-3 mb-2 p-2.5 bg-white rounded-lg border border-cyan-100 shadow-sm">
-      <div class="erp-field"><label class="erp-label required">Banco</label><p-dropdown [options]="banks" optionLabel="name" optionValue="id" formControlName="id_bank" appendTo="body" class="w-full"></p-dropdown></div>
-      <div class="erp-field"><label class="erp-label required">Titular</label><input pInputText formControlName="account_holder" class="erp-input w-full" placeholder="Nombre titular"></div>
-      <div class="erp-field"><label class="erp-label required">N.º de cuenta</label><input pInputText formControlName="account_number" class="erp-input w-full" placeholder="Ej. 100000000000"></div>
-      <div class="erp-field"><label class="erp-label required">Tipo</label><p-dropdown [options]="accountTypeOptions" optionLabel="label" optionValue="value" formControlName="account_type" appendTo="body" class="w-full"></p-dropdown></div>
-      <div class="erp-field"><label class="erp-label required">Moneda</label><p-dropdown [options]="currencyOptions" optionLabel="label" optionValue="value" formControlName="currency" appendTo="body" class="w-full"></p-dropdown></div>
+      <div class="erp-field"><label class="erp-label required">Banco</label><p-dropdown [options]="banks" optionLabel="name" optionValue="id" formControlName="id_bank" appendTo="body" class="w-full"></p-dropdown><small *ngIf="fieldError(account.get('id_bank'))" class="erp-error-msg">{{ fieldError(account.get('id_bank')) }}</small></div>
+      <div class="erp-field"><label class="erp-label required">Titular</label><input pInputText formControlName="account_holder" class="erp-input w-full" placeholder="Nombre titular"><small *ngIf="fieldError(account.get('account_holder'))" class="erp-error-msg">{{ fieldError(account.get('account_holder')) }}</small></div>
+      <div class="erp-field"><label class="erp-label required">N.º de cuenta</label><input pInputText formControlName="account_number" class="erp-input w-full" placeholder="Ej. 100000000000"><small *ngIf="fieldError(account.get('account_number'))" class="erp-error-msg">{{ fieldError(account.get('account_number')) }}</small></div>
+      <div class="erp-field"><label class="erp-label required">Tipo</label><p-dropdown [options]="accountTypeOptions" optionLabel="label" optionValue="value" formControlName="account_type" appendTo="body" class="w-full"></p-dropdown><small *ngIf="fieldError(account.get('account_type'))" class="erp-error-msg">{{ fieldError(account.get('account_type')) }}</small></div>
+      <div class="erp-field"><label class="erp-label required">Moneda</label><p-dropdown [options]="currencyOptions" optionLabel="label" optionValue="value" formControlName="currency" appendTo="body" class="w-full"></p-dropdown><small *ngIf="fieldError(account.get('currency'))" class="erp-error-msg">{{ fieldError(account.get('currency')) }}</small></div>
       <div class="erp-field flex-row items-end justify-between">
         <label class="text-xs font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer">
           <input type="radio" name="mainBank" [checked]="account.get('is_main')?.value" (change)="main.emit(i)">
@@ -79,6 +79,12 @@ export class ProviderBankAccountsSectionComponent {
   qrEnabledMap = signal<Record<number, boolean>>({});
 
   asGroup(control: unknown): FormGroup { return control as FormGroup; }
+  fieldError(control: AbstractControl | null): string | null {
+    if (!control?.invalid || !control.touched) return null;
+    if (control.errors?.['server']) return String(control.errors['server']);
+    if (control.errors?.['required']) return 'Este campo es obligatorio.';
+    return 'Revise el valor ingresado.';
+  }
   get accountTypeOptions(): SelectOption[] { return [...this.accountTypes]; }
   get currencyOptions(): SelectOption[] { return [...this.currencies]; }
 

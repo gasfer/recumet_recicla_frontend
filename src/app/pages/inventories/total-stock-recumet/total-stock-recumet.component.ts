@@ -151,7 +151,6 @@ export class TotalStockRecumetComponent implements OnInit {
       field: 'index',
       header: 'Nº',
       style: 'min-width:50px;max-width:50px;text-align: center;',
-      isIndex: true,
       activeSortable: false,
     },
     {
@@ -328,6 +327,9 @@ export class TotalStockRecumetComponent implements OnInit {
       query,
       this.fieldSort(),
       this.order()
+    ).pipe(
+      takeUntilDestroyed(this.destroyRef),
+      finalize(() => this.loading.set(false)),
     ).subscribe({
       next: (resp) => {
         const startNum = ((page - 1) * Number(limit)) + 1;
@@ -337,10 +339,10 @@ export class TotalStockRecumetComponent implements OnInit {
 
         this.kardexes.set(resp.kardexes);
       },
-      complete: () => this.loading.set(false),
       error: (err) => {
         console.error('Error cargando stock consolidado:', err);
-        this.loading.set(false);
+        this.kardexes.set(undefined);
+        Swal.fire('Error al consultar stock', 'No se pudo completar la consulta. Revise los filtros e intente nuevamente.', 'error');
       }
     });
   }
@@ -539,5 +541,14 @@ export class TotalStockRecumetComponent implements OnInit {
 
   getSucursalesList(): any[] {
     return Object.values(this.kardexes()?.sucursalTotals || {});
+  }
+
+  formatStockByUnit(values: Record<string, number> | string | number | undefined): string {
+    if (typeof values === 'string') return values || '—';
+    if (typeof values === 'number') return this.pipeNumber.transform(values, this.decimal()) || '0';
+    if (!values || !Object.keys(values).length) return '—';
+    return Object.entries(values).sort(([a], [b]) => a.localeCompare(b, 'es'))
+      .map(([unit, amount]) => `${this.pipeNumber.transform(amount, this.decimal())} ${unit}`)
+      .join(' · ');
   }
 }

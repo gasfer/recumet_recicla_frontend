@@ -31,6 +31,9 @@
     </section>
       </p-accordionTab>
     </p-accordion>
+    <div *ngIf="loadError()" class="alert alert-danger mx-3 mb-3" role="alert">
+      <strong>No se pudo cargar el listado:</strong> {{ loadError() }}
+    </div>
     <p-tabMenu [model]="searchItems()" [styleClass]="loading() ? 'p-disabled' : ''" [activeItem]="searchItems()[0]"></p-tabMenu>
     <app-table responsiveStrategy="scroll" *ngIf="!status()" [cols]="cols()" (customSort$)="customSort($event)"
       [searchFor]="searchFor()" (rows$)="paginate($event)" (search$)="search($event)"

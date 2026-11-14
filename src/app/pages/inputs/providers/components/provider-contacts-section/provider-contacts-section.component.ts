@@ -10,6 +10,7 @@ import { FormArray, FormGroup } from '@angular/forms';
         <button type="button" class="btn btn-sm btn-outline-primary" (click)="add.emit()"><i class="fa-solid fa-plus"></i> Contacto</button>
       </div>
       <div *ngFor="let contact of contacts.controls; let i = index" [formGroup]="asGroup(contact)" class="provider-contact-card mb-2 p-2 bg-white rounded border border-blue-100">
+        <span *ngIf="contact.get('status')?.value === false" class="inline-flex w-fit rounded-full border border-erp-border bg-erp-danger-soft px-2 py-0.5 text-[10px] font-bold text-erp-danger">Inactivo · se conserva en el historial</span>
         <div class="provider-contact-identity">
           <div class="erp-field"><label class="erp-label required">{{ commercial ? 'Nombre persona de contacto' : 'Nombre completo' }}</label><input pInputText formControlName="full_name" class="erp-input w-full"><small *ngIf="contact.get('full_name')?.invalid && contact.get('full_name')?.touched" class="erp-error-msg">El nombre del contacto es obligatorio.</small></div>
         </div>

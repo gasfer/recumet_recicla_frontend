@@ -51,6 +51,9 @@
                         <span class='font-bold text-erp-text'>{{provider.full_names}}</span>
                         <br>
                         <span class="text-erp-text-muted small">NIT/CI: {{provider.number_document }}</span>
+                        <span *ngIf="provider.estado_registro === 'PENDIENTE'" class="block text-erp-warning small font-semibold">
+                            Pendiente de validación comercial · puede registrar compras
+                        </span>
                     </li>
                 </ul>
                 <ul *ngIf="suggestedProviders().length == 0 && txtSearchProvider() && !loadingSearchProvider()" class="list-group shadow">
@@ -73,6 +76,9 @@
                     ✕
                 </button>
             </div>
+            <small *ngIf="providerSelect()?.estado_registro === 'PENDIENTE'" class="text-erp-warning font-semibold">
+                Pendiente de validación comercial; compra permitida.
+            </small>
         </div>
 
     </div>

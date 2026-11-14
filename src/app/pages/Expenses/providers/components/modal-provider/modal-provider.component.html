@@ -63,7 +63,7 @@
         <div class="erp-form-grid mb-2">
           <div class="erp-field erp-col-full">
             <label class="erp-label required">Tipo proveedor</label>
-            <p-dropdown [options]="types()"
+            <p-dropdown [options]="providerTypeOptions()" [disabled]="!canManageProviderClassification()"
               placeholder="Selecciona un tipo"
               optionLabel="name"
               appendTo="body"

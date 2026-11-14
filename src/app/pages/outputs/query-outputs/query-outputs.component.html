@@ -114,6 +114,9 @@
             [activeItem]="searchItems()[0]"></p-tabMenu>
     </div>
 </form>
+<div *ngIf="loadError()" class="alert alert-danger mb-3" role="alert">
+  <strong>No se pudo cargar la consulta:</strong> {{ loadError() }}
+</div>
 <app-table class="erp-filter-table-aligned" responsiveStrategy="scroll" [cols]="cols()" [searchFor]="searchFor()" (rows$)="paginate($event)" (search$)="search($event)"
     [data]="outputs()" [loading]="loading()" (customSort$)="customSort($event)">
 </app-table>

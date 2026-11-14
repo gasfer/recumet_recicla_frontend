@@ -129,7 +129,7 @@ export class ModalSaveOutputComponent implements OnInit {
       id_storage: ['', [Validators.required]],
       type_voucher: ['PREVENTA', [Validators.required]],
       type_registry: ['BOLETA', [Validators.required]],
-      number_registry: [''], // solo informativo
+      number_registry: ['', [Validators.maxLength(50)]],
       pay_to_credit: [false, [Validators.required]], //TRUE:CREDITO  FALSE:CONTADO
       on_account: [0, [Validators.min(0), Validators.required]],
       sub_total: [0, [Validators.min(0), Validators.required]],
@@ -174,6 +174,7 @@ export class ModalSaveOutputComponent implements OnInit {
     this.getAllTrasportCompanies();
   }
 saveOutput() {
+  if (this.loading()) return;
   this.formOutput.markAllAsTouched();
 
   // 🔹 Set datos necesarios
@@ -217,6 +218,7 @@ saveOutput() {
 
   // 🔥 Recién aquí validación global
   if (!this.formOutput.valid) return;
+  if (!this.validateSaleDetails()) return;
 
   this.loading.set(true);
   const releaseWriteLoader = this.validatorsService.beginWriteLoading();
@@ -272,7 +274,11 @@ saveOutput() {
 
       this.componentService.clearInputSearch$.next(true);
     },
-    error: () => { this.loading.set(false); releaseWriteLoader(); },
+    error: (error) => {
+      this.loading.set(false);
+      releaseWriteLoader();
+      this.showSaveError(error, 'No se pudo registrar la venta');
+    },
     complete: () => { this.loading.set(false); releaseWriteLoader(); },
   });
 }
@@ -299,6 +305,7 @@ saveOutput() {
 }
 
   editOutput() {
+  if (this.loading()) return;
   this.formOutput.markAllAsTouched();
 
   // 🔹 Set datos necesarios
@@ -342,6 +349,7 @@ saveOutput() {
 
   // 🔥 VALIDACIÓN GLOBAL DESPUÉS
   if (!this.formOutput.valid) return;
+  if (!this.validateSaleDetails()) return;
 
   this.loading.set(true);
 
@@ -398,7 +406,10 @@ saveOutput() {
 
         this.componentService.clearInputSearch$.next(true);
       },
-      error: () => this.loading.set(false),
+      error: (error) => {
+        this.loading.set(false);
+        this.showSaveError(error, 'No se pudo modificar la venta');
+      },
       complete: () => this.loading.set(false),
     });
 }
@@ -410,6 +421,56 @@ canPrintAfterSave(): boolean {
   if (typeRegistry === 'SIN FICHA') return true;
 
   return !!registryNumber?.toString().trim();
+}
+
+private validateSaleDetails(): boolean {
+  const details = this.outputService.detailSale();
+  if (!details.length) {
+    void Swal.fire('Agregue productos a la venta', 'Seleccione al menos un producto y registre su cantidad antes de continuar.', 'warning');
+    return false;
+  }
+  const invalid = details.find(product => !Number.isFinite(Number(product.quantity)) || Number(product.quantity) <= 0
+    || !Number.isFinite(Number(product.price_select)) || Number(product.price_select) < 0);
+  if (invalid) {
+    void Swal.fire('Detalle de venta inválido', `${invalid.name}: la cantidad debe ser mayor que cero y el precio no puede ser negativo.`, 'warning');
+    return false;
+  }
+  return true;
+}
+
+private showSaveError(error: any, title: string): void {
+  const errors = error?.error?.errors;
+  const message = Array.isArray(errors) && errors.length
+    ? errors.map((item: any) => item?.msg).filter(Boolean).join('\n')
+    : error?.error?.msg || error?.error?.message || 'La operación fue revertida. Revise los datos y vuelva a intentar.';
+  const paths = Array.isArray(errors) ? errors : [];
+  for (const item of paths) {
+    const path = String(item.path || item.param || '').replace(/^body\./, '');
+    const control = this.formOutput.get(path);
+    if (!control || !item.msg) continue;
+    control.setErrors({ ...(control.errors || {}), serverMessage: item.msg });
+    control.markAsTouched();
+  }
+  const details = Array.isArray(error?.error?.details) ? error.error.details : [];
+  const diagnostic = details.map((item: any) => {
+    const product = item.product_cod || `producto ${item.product_id}`;
+    return `${product}, sucursal ${item.sucursal_id}, almacén ${item.storage_id}: Stock ${item.stock ?? item.stock_before ?? 'sin dato'}, Kardex ${item.kardex ?? item.kardex_before ?? 'sin dato'}`;
+  }).join('\n');
+  void Swal.fire(title, diagnostic ? `${message}\n\nDiferencia Stock–Kardex:\n${diagnostic}` : message, 'error');
+}
+
+fieldError(path: string, label: string): string {
+  const control = this.formOutput.get(path);
+  if (!control?.touched || !control.errors) return '';
+  if (control.errors['serverMessage']) return control.errors['serverMessage'];
+  if (control.errors['required']) return `Complete ${label.toLowerCase()}.`;
+  if (control.errors['min']) return `${label} no puede ser menor que ${control.errors['min'].min}.`;
+  if (control.errors['max']) return `${label} no puede superar ${control.errors['max'].max}.`;
+  if (control.errors['registryNumberTaken']) return 'Este número ya está registrado para el tipo de pesaje y sucursal seleccionados.';
+  if (control.errors['registryNumberCheckFailed']) return 'No se pudo comprobar si el número de pesaje está repetido. Revise la conexión y vuelva a verificar.';
+  if (control.errors['minlength']) return `${label} debe tener al menos ${control.errors['minlength'].requiredLength} caracteres.`;
+  if (control.errors['maxlength']) return `${label} no puede superar ${control.errors['maxlength'].requiredLength} caracteres.`;
+  return `Revise ${label.toLowerCase()}.`;
 }
 
   selectTypePay() {

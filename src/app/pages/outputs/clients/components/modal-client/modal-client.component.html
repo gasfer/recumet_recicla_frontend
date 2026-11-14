@@ -13,8 +13,8 @@
                 [pKeyFilter]="validatorsService.expRegValidInput" formControlName="full_names"
                 placeholder="Ej. NOMBRE COMPLETO"
                 [class.ng-dirty]="validatorsService.inputValid('full_names', clientForm)" />
-            <small *ngIf="validatorsService.inputValid('full_names', clientForm)" class="p-error block">
-                {{ validatorsService.inputValidMessage('full_names', clientForm) }}
+            <small *ngIf="fieldError('full_names', 'El nombre completo')" class="p-error block" role="alert">
+                {{ fieldError('full_names', 'El nombre completo') }}
             </small>
         </div>
         <div class="erp-field">
@@ -23,8 +23,8 @@
                 [pKeyFilter]="validatorsService.expRegValidInput" formControlName="number_document"
                 placeholder="Ej. 1234567"
                 [class.ng-dirty]="validatorsService.inputValid('number_document', clientForm)" />
-            <small *ngIf="validatorsService.inputValid('number_document', clientForm)" class="p-error block">
-                {{ validatorsService.inputValidMessage('number_document', clientForm) }}
+            <small *ngIf="fieldError('number_document', 'El CI/NIT')" class="p-error block" role="alert">
+                {{ fieldError('number_document', 'El CI/NIT') }}
             </small>
         </div>
         <div class="erp-field">
@@ -33,8 +33,8 @@
                 placeholder="Selecciona un tipo" optionLabel="name" optionValue="code"
                 appendTo="body" formControlName="type"
                 [class.ng-dirty]="validatorsService.inputValid('type', clientForm)"></p-dropdown>
-            <small *ngIf="validatorsService.inputValid('type', clientForm)" class="p-error block">
-                {{ validatorsService.inputValidMessage('type', clientForm) }}
+            <small *ngIf="fieldError('type', 'El tipo de cliente')" class="p-error block" role="alert">
+                {{ fieldError('type', 'El tipo de cliente') }}
             </small>
         </div>
         <div class="erp-field">
@@ -42,7 +42,7 @@
             <input id="client-cellphone" type="number" pInputText class="erp-input"
                 placeholder="Ej. 70000000" formControlName="cellphone" pKeyFilter="int"
                 [class.ng-dirty]="validatorsService.inputValid('cellphone', clientForm)" />
-            <small *ngIf="validatorsService.inputValid('cellphone', clientForm)" class="p-error block">Celular no válido.</small>
+            <small *ngIf="fieldError('cellphone', 'El celular')" class="p-error block" role="alert">{{ fieldError('cellphone', 'El celular') }}</small>
         </div>
         <div class="erp-field">
             <span class="erp-label">Estado</span>
@@ -60,8 +60,8 @@
                 [pKeyFilter]="validatorsService.expRegValidInput" formControlName="business_name"
                 placeholder="Nombre del negocio"
                 [class.ng-dirty]="validatorsService.inputValid('business_name', clientForm)"></textarea>
-            <small *ngIf="validatorsService.inputValid('business_name', clientForm)" class="p-error block">
-                {{ validatorsService.inputValidMessage('business_name', clientForm) }}
+            <small *ngIf="fieldError('business_name', 'El nombre del negocio')" class="p-error block" role="alert">
+                {{ fieldError('business_name', 'El nombre del negocio') }}
             </small>
         </div>
     </form>

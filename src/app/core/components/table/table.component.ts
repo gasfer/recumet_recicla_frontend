@@ -519,14 +519,17 @@ export class TableComponent implements OnInit, OnDestroy, OnChanges {
         const field = Array.isArray(col.field) ? col.field[0] : col.field;
         if (field && this.data.totals[field] !== undefined) {
           const value = field === 'total' ? this.data.totals.total_amount : field === 'kg_total' ? this.data.totals.kg_total : field === 'kg_purchase_price' ? this.data.totals.kg_purchase_price : this.data.totals[field];
-          col.footerValue = value === null ? '—' : this.pipeNumber.transform(value, this.decimal()) || '0';
+          col.footerValue = value === null ? '—' : typeof value === 'string' ? value : this.pipeNumber.transform(value, this.decimal()) || '0';
         }
       }
     }
     if (this.data?.totals) {
       for (const col of this.cols) {
         const field = Array.isArray(col.field) ? col.field[0] : col.field;
-        if (field && this.data.totals[field] !== undefined) col.footerValue = this.pipeNumber.transform(this.data.totals[field], this.decimal()) || '0';
+        if (field && this.data.totals[field] !== undefined) {
+          const value = this.data.totals[field];
+          col.footerValue = value === null ? '—' : typeof value === 'string' ? value : this.pipeNumber.transform(value, this.decimal()) || '0';
+        }
       }
     }
     if (this.searchTxt) {
@@ -660,12 +663,13 @@ export class TableComponent implements OnInit, OnDestroy, OnChanges {
     return this.groupRowsBy.split('.').reduce((obj, key) => obj?.[key], rowData);
   }
 
-  getGroupTotal(groupValue: any, colField: ColsTable): number {
+  getGroupTotal(groupValue: any, colField: ColsTable): number | string {
     if (this.data && this.data.categoryTotals && this.data.categoryTotals[groupValue]) {
       const fieldStr = Array.isArray(colField.field) ? colField.field[0] : colField.field;
       const fieldName = fieldStr ? fieldStr.split('.').pop() : undefined;
       if (fieldName && this.data.categoryTotals[groupValue][fieldName] !== undefined) {
-        return Number(this.data.categoryTotals[groupValue][fieldName] || 0);
+        const value = this.data.categoryTotals[groupValue][fieldName];
+        return typeof value === 'string' ? value : Number(value || 0);
       }
     }
     if (!this.data || !this.data.data || !colField.field) return 0;
@@ -681,6 +685,7 @@ export class TableComponent implements OnInit, OnDestroy, OnChanges {
 
   formatGroupTotal(groupValue: any, col: ColsTable): string {
     const total = this.getGroupTotal(groupValue, col);
+    if (typeof total === 'string') return total;
     if (col.tagValue) {
       return col.tagValue(total);
     }

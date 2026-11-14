@@ -5,7 +5,7 @@
       <div class="flex flex-wrap erp-layout-row gap-y-3 text-center">
         <h3 class="app-u-color-bg-2665c-99da769"><b>{{ title() }}</b></h3>
       </div>
-      <p-accordion [activeIndex]="-1" styleClass="kardex-stock-filter-accordion">
+      <p-accordion [activeIndex]="-1" styleClass="stock-filter-accordion">
         <p-accordionTab header="Filtros">
           <div class="p-fluid kardex-filters">
 
@@ -171,8 +171,8 @@
             </p-button>
 
             <p-button *ngIf="validatorsService.withPermission('KARDEX','reports')" type="button"
-              label="Exportar algún reporte" icon="fa-solid fa-file-export" styleClass="kardex-fisico-export-trigger"
-              [rounded]="true" [severity]="'danger'" [size]="'small'"
+              label="Exportar algún reporte" icon="fa-solid fa-file-export" styleClass="stock-export-trigger"
+              [rounded]="true" [severity]="'success'" [size]="'small'"
               [disabled]="loading()" (onClick)="exportMenu.toggle($event)">
             </p-button>
             <p-menu #exportMenu [popup]="true"
@@ -273,7 +273,7 @@
   [sortOrder]="'ASC'" [sortField]="'product.cod'" [includeSearch]="false" (rows$)="paginate($event)"
   (search$)="search($event)" [data]="kardexes()" [groupRowsBy]="'product.category.name'" [loading]="loading()">
   <tr *ngIf="activeView() === PHYSICAL_SUMMARY">
-    <th colspan="4"></th>
+    <th colspan="5"></th>
     <th colspan="3" class="text-white text-center background-primary">FÍSICO</th>
   </tr>
 </app-table>

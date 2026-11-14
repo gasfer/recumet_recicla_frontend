@@ -87,6 +87,7 @@ export interface ProviderBankAccountProfile {
 export interface ProviderSiteProfile {
   id?: number;
   id_provider_company?: number | null;
+  id_type_provider?: number | null;
   id_sucursal?: number | null;
   enabled_sucursal_ids?: number[];
   site_role: ProviderSiteRole;

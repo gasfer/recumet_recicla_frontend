@@ -170,15 +170,15 @@
 </app-table>
 
 <div class="card shadow border-0 mt-2 overflow-hidden animate__animated animate__fadeIn stock-branch-totals app-u-border-radius-12px-cc1df68 app-u-background-ffffff-60b34d4"
-  *ngIf="kardexes()?.sucursalTotals && !loading()">
+  *ngIf="kardexes()?.sucursalTotals && kardexes()?.data?.length && !loading()">
   <div class="table-responsive">
     <table class="table m-0 align-middle app-table-scroll app-u-font-size-0-95rem-b28f1d0 app-u-border-collapse-collapse-454826f" tabindex="0" aria-label="Tabla con desplazamiento horizontal">
       <thead>
         <tr class="app-u-background-d2e2f7-ca12813 app-u-border-bottom-2px-solid-bfe2fd-5fedafc app-u-color-0f3d99-2dbab4b font-bold app-u-font-size-0-85rem-1e8f47b uppercase">
           <th class="py-3 text-left pl-6 font-bold app-u-width-30-c66ff2c">SUCURSAL</th>
-          <th class="py-3 text-right pr-12 font-bold">Total (MP)</th>
-          <th class="py-3 text-right pr-12 font-bold">Total (PT)</th>
-          <th class="py-3 pr-6 text-right font-bold app-u-width-250px-ea7fb9f">Total General</th>
+          <th class="py-3 text-right pr-12 font-bold">Total MP por unidad</th>
+          <th class="py-3 text-right pr-12 font-bold">Total PT por unidad</th>
+          <th class="py-3 pr-6 text-right font-bold app-u-width-250px-ea7fb9f">Total por unidad</th>
         </tr>
       </thead>
       <tbody>
@@ -193,14 +193,14 @@
             {{ st.name | uppercase }}
           </td>
           <td class="py-3 text-right pr-12 text-secondary app-u-font-size-0-95rem-b28f1d0 app-u-color-64748b-064028e">
-            {{ pipeNumber.transform(st.quantity_saldo_mp, decimal()) }}
+            {{ st.quantity_saldo_mp_text || formatStockByUnit(st.quantity_saldo_mp) }}
           </td>
           <td class="py-3 text-right pr-12 text-secondary app-u-font-size-0-95rem-b28f1d0 app-u-color-64748b-064028e">
-            {{ pipeNumber.transform(st.quantity_saldo_pt, decimal()) }}
+            {{ st.quantity_saldo_pt_text || formatStockByUnit(st.quantity_saldo_pt) }}
           </td>
           <td class="py-3 pr-6 text-right font-weight-bold text-erp-text font-bold app-u-color-1e293b-49796b3 app-u-font-size-1-05rem-96b6702"
            >
-            {{ pipeNumber.transform(st.quantity_saldo, decimal()) }}
+            {{ st.quantity_saldo_text || formatStockByUnit(st.quantity_saldo) }}
           </td>
         </tr>
 
@@ -212,17 +212,17 @@
           </td>
           <td class="py-3 text-right pr-12">
             <div class="font-weight-bold app-u-font-size-1-15rem-26ac869 app-u-font-weight-800-2b95321 app-u-color-0f3d99-2dbab4b">
-              {{ pipeNumber.transform(kardexes()?.totals?.quantity_saldo_mp, decimal()) }}
+              {{ formatStockByUnit(kardexes()?.totals?.quantity_saldo_mp) }}
             </div>
           </td>
           <td class="py-3 text-right pr-12">
             <div class="font-weight-bold app-u-font-size-1-15rem-26ac869 app-u-font-weight-800-2b95321 app-u-color-0f3d99-2dbab4b">
-              {{ pipeNumber.transform(kardexes()?.totals?.quantity_saldo_pt, decimal()) }}
+              {{ formatStockByUnit(kardexes()?.totals?.quantity_saldo_pt) }}
             </div>
           </td>
           <td class="py-3 pr-6 text-right text-white app-u-background-038b21-important-3ee09bf app-u-font-weight-800-2b95321 app-u-font-size-1-35rem-9097287 app-u-width-250px-ea7fb9f app-u-border-none-important-dfd1bee"
            >
-            {{ pipeNumber.transform(kardexes()?.totals?.quantity_saldo, decimal()) }}
+            {{ formatStockByUnit(kardexes()?.totals?.quantity_saldo) }}
           </td>
         </tr>
       </tbody>

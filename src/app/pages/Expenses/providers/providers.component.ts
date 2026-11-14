@@ -273,7 +273,7 @@ export class ProvidersComponent implements OnInit, OnDestroy {
         name: type.name,
         id: type.id!.toString(),
         code: type.code,
-      })).sort((a, b) => a.name.localeCompare(b.name));
+      })).sort((a, b) => a.code.localeCompare(b.code, 'es', { sensitivity: 'base' }));
       formattedType.unshift(
         {code:'ALL', name:'TODOS',id: ''}
       )
@@ -292,7 +292,7 @@ export class ProvidersComponent implements OnInit, OnDestroy {
 
   clearInputs() {
     this.formReport.patchValue({
-      id_type_provider: '1',
+      id_type_provider: this.types().find(type => type.code === 'A') || null,
     });
   }
 
@@ -319,15 +319,22 @@ export class ProvidersComponent implements OnInit, OnDestroy {
     const columns = this.getDefaultColumns();
     const type = this.formReport.get('id_type_provider')?.value;
     switch (type.code) {
-      case 'A': case 'F':
+      case 'A':
         return [...columns,
-          { field: 'full_names', header: type === 'A' ? 'EMPRESA' : 'EMPRESA PUBLICA', style:'min-width:150px;max-width:300px;', tooltip: true, isText: true },
+          { field: 'full_names', header: 'EMPRESA / INSTITUCIÓN', style:'min-width:150px;max-width:300px;', tooltip: true, isText: true },
           { field: 'number_document', header: 'NIT', style:'min-width:120px;max-width:120px;', tooltip: true, isText: true },
           { field: 'direction', header: 'DIRECCIÓN', style:'min-width:200px;max-width:200px;', tooltip: true, isText: true },
           { field: 'companyContacts', header: 'CONTACTO', style:'min-width:200px;max-width:200px;', tooltip: true, isText: true },
           { field: 'name_contact', header: 'PERSONA NOMBRE', style:'min-width:150px;max-width:200px;', tooltip: true, isText: true },
           { field: 'cellphone_contact', header: 'PERSONA CELULAR', style:'min-width:120px;max-width:150px;', tooltip: true, isText: true },
          // { field: 'workAreaOrPositionOrUnit', header: 'AREA - UNIDAD', style:'min-width:120px;max-width:150px;', tooltip: true, isText: true },
+          { field: 'options', header: 'OPCIONES', style:'min-width:130px;max-width:130px;', isButton: true }
+        ];
+      case 'F':
+        return [...columns,
+          { field: 'full_names', header: 'PRE-REGISTRO SIN CLASIFICAR', style:'min-width:180px;max-width:300px;', tooltip: true, isText: true },
+          { field: 'number_document', header: 'CI / NIT', style:'min-width:120px;max-width:120px;', tooltip: true, isText: true },
+          { field: 'direction', header: 'DIRECCIÓN', style:'min-width:200px;max-width:200px;', tooltip: true, isText: true },
           { field: 'options', header: 'OPCIONES', style:'min-width:130px;max-width:130px;', isButton: true }
         ];
       case 'B':
@@ -337,10 +344,10 @@ export class ProvidersComponent implements OnInit, OnDestroy {
           { field: 'direction', header: 'DIRECCIÓN', style:'min-width:200px;max-width:200px;', tooltip: true, isText: true },
           { field: 'options', header: 'OPCIONES', style:'min-width:130px;max-width:130px;', isButton: true }
         ];
-      case 'C': case 'D':
+      case 'C':
         return [...columns,
           { field: 'number_document', header: 'CI / NIT', style:'min-width:120px;max-width:120px;', tooltip: true, isText: true },
-          { field: 'direction', header: type === 'C' ? 'ACOPIADORA MAYORISTA' : 'DIRECCIÓN ACOPIADORA MINORISTA', style:'min-width:200px;max-width:200px;', tooltip: true, isText: true },
+          { field: 'direction', header: 'ACOPIADORA MAYORISTA', style:'min-width:200px;max-width:200px;', tooltip: true, isText: true },
           { field: 'mayorista', header: 'MAYOR.', style:'min-width:100px;max-width:100px;', tooltip: true, isTag: true,
             tagValue: (val: boolean) => val ? 'SI' : 'NO',
             tagColor: (val: boolean) => val ? 'primary' : 'success',
@@ -348,11 +355,11 @@ export class ProvidersComponent implements OnInit, OnDestroy {
           },
           { field: 'options', header: 'OPCIONES', style:'min-width:130px;max-width:130px;', isButton: true }
         ];
-      case 'E':
+      case 'D':
         return [...columns,
+          { field: 'full_names', header: 'PROVEEDOR', style:'min-width:150px;max-width:300px;', tooltip: true, isText: true },
           { field: 'number_document', header: 'CI / NIT', style:'min-width:120px;max-width:120px;', tooltip: true, isText: true },
-          { field: 'name_contact', header: 'PERSONA NOMBRE', style:'min-width:150px;max-width:200px;', tooltip: true, isText: true },
-          { field: 'cellphone_contact', header: 'PERSONA CELULAR', style:'min-width:120px;max-width:150px;', tooltip: true, isText: true },
+          { field: 'direction', header: 'DIRECCIÓN / UBICACIÓN', style:'min-width:200px;max-width:200px;', tooltip: true, isText: true },
           { field: 'options', header: 'OPCIONES', style:'min-width:130px;max-width:130px;', isButton: true }
         ];
       case 'ALL':

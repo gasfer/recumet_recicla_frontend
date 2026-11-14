@@ -41,6 +41,7 @@ export interface Provider {
     total_inputs: number,
     total_products: number,
     saldo_cuentas_por_pagar: number,
+    estado_registro?: 'PENDIENTE' | 'VALIDADO';
     options?: Options[];
 }
 

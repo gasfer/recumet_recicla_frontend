@@ -1,7 +1,7 @@
 <p-dialog header="Pre-registro rápido de proveedor" [(visible)]="visible" [modal]="true" [draggable]="false"
   [resizable]="false" [dismissableMask]="true" styleClass="app-dialog--sm erp-operational-dialog" transitionOptions="250ms cubic-bezier(0.2, 0, 0, 1)" closeIcon="fa-solid fa-xmark" closeAriaLabel="Cerrar modal">
   <form [formGroup]="form">
-    <p class="erp-text-caption mb-3">Registre lo indispensable para continuar la compra. La validación comercial se completa después.</p>
+    <p class="erp-text-caption mb-3">Registre lo indispensable para continuar la compra. El proveedor quedará como Tipo F, activo en esta sucursal y Pendiente de Validación Comercial; el Área Comercial o un Administrador podrá completar su ficha después.</p>
     
     <div class="erp-form-grid mb-3">
       <div class="erp-field erp-col-full">
@@ -24,7 +24,8 @@
     </div>
 
     <p-message *ngIf="checkingDuplicate()" severity="info" styleClass="w-full mb-2" text="Verificando si el proveedor ya existe..."></p-message>
-    <p-message *ngIf="duplicate()" severity="warn" styleClass="w-full mb-2" text="Ya existe un proveedor con este CI/NIT o celular."></p-message>
+    <p-message *ngIf="duplicate()" severity="warn" styleClass="w-full mb-2" [text]="(duplicate()?.match_quality === 'APPROXIMATE' ? 'Encontramos un nombre parecido: ' : 'Ya existe una ficha coincidente: ') + (duplicate()?.full_names || duplicate()?.commercial_name || 'Proveedor') + '. Revise la ficha antes de continuar.'"></p-message>
+    <p-message *ngIf="possibleNameMatch() && !duplicate()" severity="warn" styleClass="w-full mb-2" [text]="(possibleNameMatch()?.match_quality === 'APPROXIMATE' ? 'El nombre se parece al de ' : 'El nombre coincide con ') + (possibleNameMatch()?.full_names || possibleNameMatch()?.commercial_name || 'otra ficha') + '. Si es otra persona o empresa, complete un CI/NIT o celular distinto.'"></p-message>
   </form>
   <ng-template pTemplate="footer">
     <p-button *ngIf="duplicate()" label="Seleccionar existente" icon="fa-solid fa-check" styleClass="p-button-outlined p-button-sm p-button-rounded" (click)="selectDuplicate()"></p-button>

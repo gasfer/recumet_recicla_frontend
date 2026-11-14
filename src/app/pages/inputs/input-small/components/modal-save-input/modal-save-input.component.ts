@@ -9,6 +9,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { InputsService } from '../../../services/inputs.service';
+import { ProvidersService } from '../../../services/providers.service';
+import { Provider } from '../../../interfaces/provider.interface';
 import { FormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ValidatorsService } from 'src/app/services/validators.service';
 import { ScalesService } from 'src/app/pages/inventories/services/scales.service';
@@ -29,7 +31,7 @@ import {
 import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { RegistryNumberApiService } from 'src/app/core/services/registry-number-api.service';
 import { registryNumberAvailabilityValidator } from 'src/app/core/validators/registry-number-availability.validator';
-import { filter, take, timeout } from 'rxjs';
+import { Subject, catchError, debounceTime, distinctUntilChanged, filter, map, of, switchMap, take, tap, timeout } from 'rxjs';
 import { normalizePurchasePaymentData, resetPaymentFieldsForCondition } from '../../../utils/purchase-payment.util';
 
 @Component({
@@ -39,6 +41,7 @@ import { normalizePurchasePaymentData, resetPaymentFieldsForCondition } from '..
 })
 export class ModalSaveInputComponent implements OnInit {
   inputsService = inject(InputsService);
+  providerService = inject(ProvidersService);
   bankService = inject(BankService);
   scalesService = inject(ScalesService);
   validatorsService = inject(ValidatorsService);
@@ -49,6 +52,7 @@ export class ModalSaveInputComponent implements OnInit {
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
   private registryNumberApi = inject(RegistryNumberApiService);
+  private providerSearchRequests = new Subject<string>();
   private policyRefreshEnabled = false;
   private authorizersLoaded = false;
   private serverRequiresAuthorization = false;
@@ -75,6 +79,9 @@ export class ModalSaveInputComponent implements OnInit {
   voucherFile?: File;
   private pendingVoucherUpload: { id_input: number; operation: 'create' | 'update' } | null = null;
   providerSelect = computed(() => this.inputsService.providerSelect());
+  providerSearch = signal('');
+  providerSuggestions = signal<Provider[]>([]);
+  loadingProviderSearch = signal(false);
   totalSummary = computed(() =>
     this.inputsService
       .detailShopping()
@@ -112,6 +119,26 @@ export class ModalSaveInputComponent implements OnInit {
   });
 
   ngOnInit(): void {
+    this.providerSearchRequests.pipe(
+      map(query => query.trim()),
+      debounceTime(250),
+      distinctUntilChanged(),
+      tap(query => {
+        this.providerSearch.set(query);
+        this.loadingProviderSearch.set(Boolean(query));
+        this.providerSuggestions.set([]);
+      }),
+      switchMap(query => query
+        ? this.providerService.getAvailableProvidersForPurchase(
+          query,
+          Number(this.formInput.get('id_sucursal')?.value || this.validatorsService.id_sucursal()),
+        ).pipe(catchError(() => of({ ok: false, providers: [] as Provider[] })))
+        : of({ ok: true, providers: [] as Provider[] })),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(response => {
+      this.providerSuggestions.set(response.providers || []);
+      this.loadingProviderSearch.set(false);
+    });
     this.formInput.get('registry_number')?.setAsyncValidators(
       registryNumberAvailabilityValidator(this.registryNumberApi, () => ({
         operation: 'input',
@@ -236,6 +263,23 @@ export class ModalSaveInputComponent implements OnInit {
         this.showPurchaseSaveError(err);
       },
     });
+  }
+
+  searchProvider(query: string): void {
+    this.providerSearchRequests.next(query || '');
+  }
+
+  selectProvider(provider: Provider): void {
+    this.inputsService.providerSelect.set(provider);
+    this.formInput.patchValue({ id_provider: provider.id });
+    this.providerSearch.set('');
+    this.providerSuggestions.set([]);
+    this.loadingProviderSearch.set(false);
+  }
+
+  clearSelectedProvider(): void {
+    this.inputsService.providerSelect.set(undefined);
+    this.formInput.patchValue({ id_provider: '' });
   }
 
   afterSaveInput(id_input: number) {

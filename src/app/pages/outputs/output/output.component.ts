@@ -189,10 +189,10 @@ validateStockAndStorage(product: Product) {
   }
 
   // ✅ En edición no validar stock, el producto ya existía en la venta
-  if (!this.outputService.isEdit && product.total_stock! < 0.1) {
+  if (!this.outputService.isEdit && Number(product.total_stock ?? 0) <= 0) {
     Swal.fire({
-      title: 'Ops, Stock insuficiente',
-      text: `No podemos continuar por que no tienes stock, prueba con otra sucursal o almacén.`,
+      title: 'Producto sin stock disponible',
+      text: `${product.cod} - ${product.name} no tiene saldo disponible en el almacén seleccionado. Elija otro almacén o reponga el stock antes de vender.`,
       icon: 'warning',
       showClass: { popup: 'animated animate fadeInDown' },
       customClass: { container: 'swal-alert' },

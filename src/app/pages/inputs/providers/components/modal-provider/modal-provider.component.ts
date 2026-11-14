@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ElementRef, ViewChild } from '@angular/core';
-import { Observable, Subscription, switchMap, forkJoin, of, catchError, map, throwError } from 'rxjs';
+import { Observable, Subscription, switchMap, forkJoin, of, catchError, map, throwError, startWith, timer } from 'rxjs';
 import { ValidatorsService } from 'src/app/services/validators.service';
 import { ProviderPurchaseHistoryInput, ProvidersService } from '../../../services/providers.service';
 import { InputsService } from '../../../services/inputs.service';
@@ -10,6 +10,7 @@ import { PdfDocumentActionsService } from 'src/app/core/services/pdf-document-ac
 import { CategoriesService } from 'src/app/pages/inventories/services/categories.service';
 import { ProductsService } from 'src/app/pages/inventories/services/products.service';
 import { ProductAccessContext, ProductCategoryType } from 'src/app/core/constants/product-category-access.constants';
+import { sortProviderTypes } from 'src/app/core/constants/provider-type.constants';
 import { BOLIVIA_DEPARTMENTS } from 'src/app/core/constants/bolivia-geography.constants';
 import { SucursalesService } from 'src/app/pages/managements/services/sucursales.service';
 import * as L from 'leaflet';
@@ -29,22 +30,23 @@ import {
 type LocationSource = 'stored' | 'imported' | 'manual' | 'device';
 type MaterialFrequencySuggestion = { has_sufficient_history: boolean; frequency: string | null; average_days: number | null; total_deliveries: number; estimated_volume?: number | null; window_days?: number };
 type MapDraft = { values: Record<string, unknown>; center?: L.LatLng; zoom?: number };
+type IdentityField = 'full_names' | 'number_document' | 'cellphone' | 'corporate_cellphone';
+type IdentityCheckStatus = 'idle' | 'checking' | 'available' | 'possible' | 'duplicate' | 'error';
+type IdentityCheckState = { status: IdentityCheckStatus; message: string };
 
 @Component({
   selector: 'app-modal-provider',
   templateUrl: './modal-provider.component.html',
   styles: [`
     .provider-validation-summary { border:1px solid var(--color-danger-border); background:var(--color-danger-light); color:var(--color-danger-text); padding:.65rem .8rem; border-radius:7px; margin-bottom:.7rem; font-size:11px; }
+    .provider-fields > section > div:first-child { width:100%; text-align:left; justify-content:flex-start; text-transform:uppercase; }
     :host ::ng-deep .provider-fields input.ng-invalid.ng-touched,
     :host ::ng-deep .provider-fields textarea.ng-invalid.ng-touched,
     :host ::ng-deep .provider-fields .p-dropdown.ng-invalid.ng-touched,
     :host ::ng-deep .provider-fields .p-multiselect.ng-invalid.ng-touched,
     :host ::ng-deep .provider-fields .p-inputnumber.ng-invalid.ng-touched { border-color:var(--color-danger-border) !important; box-shadow:0 0 0 1px var(--color-danger-light); }
     .provider-final-row { align-items:end; }
-    .smart-frequency-badge { display:inline-flex; align-items:center; gap:.35rem; width:max-content; max-width:100%; padding:.35rem .55rem; border:1px solid var(--color-success-light); border-radius:6px; background:var(--color-success-light); color:var(--color-primary); font-size:11px; font-weight:700; }
     @media(max-width:700px) { .provider-final-row { grid-template-columns:1fr !important; } .provider-final-row .erp-col-3 { grid-column:1/-1; } }
-    .provider-validation-summary ul { margin:.35rem 0 0; padding-left:1.2rem; }
-    .provider-validation-summary button { border:0; background:transparent; color:inherit; text-align:left; padding:.15rem 0; text-decoration:underline; }
     :host ::ng-deep .provider-fields .p-multiselect-label { display:flex; flex-wrap:wrap; gap:.25rem; white-space:normal; }
     :host ::ng-deep .provider-fields .p-multiselect-token { max-width:100%; font-size:11px; background:var(--color-success-light); color:var(--color-primary); }
     :host ::ng-deep .provider-fields .p-multiselect-token-label { white-space:normal; overflow-wrap:anywhere; }
@@ -58,27 +60,102 @@ type MapDraft = { values: Record<string, unknown>; center?: L.LatLng; zoom?: num
     .frequency-summary { display:inline-flex; align-items:flex-start; gap:.3rem; max-width:100%; border:1px solid var(--color-border); border-radius:var(--radius-sm); padding:.3rem .45rem; font-size:.68rem; line-height:1.35; overflow-wrap:anywhere; }
     .frequency-summary--success { background:var(--color-success-light); border-color:var(--color-success-border); color:var(--color-success-text); }
     .frequency-summary--neutral { background:var(--color-surface-secondary); color:var(--color-text-muted); }
+    .provider-operations-section { display:grid; gap:.8rem; min-width:0; padding:.9rem; border:1px solid var(--color-warning-border); border-inline-start:3px solid var(--color-warning); border-radius:var(--radius-lg); background:var(--color-surface-secondary); }
+    .provider-operations-heading,.provider-operations-heading__title,.provider-operations-counts,.provider-material-card__heading,.provider-frequency-heading,.provider-frequency-heading__title,.provider-attention-panel,.provider-attention-panel > div:first-child { display:flex; align-items:center; }
+    .provider-operations-heading { justify-content:space-between; gap:.75rem; padding-bottom:.7rem; border-bottom:1px solid var(--color-border); }
+    .provider-operations-heading__title,.provider-frequency-heading__title { min-width:0; gap:.6rem; }
+    .provider-operations-icon,.provider-material-card__icon,.provider-frequency-icon,.provider-attention-panel__icon,.provider-wholesale-card__icon { display:grid; place-items:center; flex:0 0 auto; width:2rem; height:2rem; border-radius:var(--radius-md); background:var(--color-warning-light); color:var(--color-warning-text); }
+    .provider-operations-heading h3,.provider-frequency-heading h4 { margin:0; color:var(--color-text); font-size:.78rem; font-weight:750; letter-spacing:.025em; text-transform:uppercase; }
+    .provider-operations-heading p,.provider-frequency-heading p { margin:.15rem 0 0; color:var(--color-text-muted); font-size:.68rem; line-height:1.4; }
+    .provider-operations-counts { flex:0 0 auto; gap:.35rem; }
+    .provider-operations-counts span { display:inline-flex; align-items:center; gap:.25rem; padding:.32rem .5rem; border:1px solid var(--color-border); border-radius:999px; background:var(--color-surface); color:var(--color-text-muted); font-size:.65rem; white-space:nowrap; }
+    .provider-operations-counts strong { color:var(--color-text); font-variant-numeric:tabular-nums; }
+    .provider-material-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; }
+    .provider-material-card { min-width:0; padding:.7rem; border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface); box-shadow:var(--shadow-sm); }
+    .provider-material-card__heading { gap:.5rem; margin-bottom:.6rem; }
+    .provider-material-card__heading b,.provider-wholesale-card__product b { display:block; color:var(--color-text); font-size:.72rem; font-weight:700; }
+    .provider-material-card__heading small,.provider-wholesale-card__product small { display:block; margin-top:.08rem; color:var(--color-text-muted); font-size:.64rem; line-height:1.35; }
+    .provider-material-card--products .provider-material-card__icon { background:var(--color-success-light); color:var(--color-success-text); }
+    .provider-material-field { min-width:0; margin:0; padding:0; border:0; border-radius:0; background:transparent; }
+    .provider-material-hint { display:block; margin-top:.3rem; color:var(--color-text-muted); font-size:.63rem; line-height:1.35; }
+    .provider-subsection-heading { display:flex; align-items:center; justify-content:space-between; gap:.5rem; margin-bottom:.45rem; color:var(--color-text); font-size:.7rem; }
+    .provider-subsection-heading span { color:var(--color-text-muted); font-size:.63rem; font-weight:500; }
+    .provider-wholesale-list { display:grid; gap:.45rem; padding:.65rem; border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface); }
+    .provider-wholesale-card { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(8rem,.8fr) minmax(12rem,1.4fr); align-items:end; gap:.65rem; padding:.6rem; border:1px solid var(--color-border-subtle); border-radius:var(--radius-sm); background:var(--color-surface-secondary); }
+    .provider-wholesale-card__product { display:flex; align-items:center; min-width:0; gap:.45rem; min-height:2.25rem; }
+    .provider-wholesale-card__product > div { min-width:0; }
+    .provider-wholesale-card__product b { overflow-wrap:anywhere; }
+    .provider-wholesale-card__icon { width:1.7rem; height:1.7rem; background:var(--color-info-light); color:var(--color-info-text); }
+    .provider-wholesale-card .erp-field { min-width:0; }
+    .provider-wholesale-card .erp-label { font-size:.65rem; }
+    .provider-frequency-panel { display:grid; gap:.65rem; min-width:0; padding:.75rem; border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface); }
+    .provider-frequency-heading { justify-content:space-between; gap:.7rem; }
+    .provider-frequency-icon { background:var(--color-info-light); color:var(--color-info-text); }
+    .smart-frequency-badge { display:inline-flex; align-items:center; gap:.35rem; flex:0 0 auto; width:max-content; max-width:100%; padding:.35rem .55rem; border:1px solid var(--color-success-border); border-radius:999px; background:var(--color-success-light); color:var(--color-success-text); font-size:.64rem; font-weight:700; }
+    .provider-frequency-loading { display:flex; align-items:center; gap:.45rem; padding:.75rem; border:1px dashed var(--color-border); border-radius:var(--radius-sm); color:var(--color-text-muted); font-size:.7rem; }
+    .provider-frequency-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(9rem,1fr)); gap:.45rem; }
+    .provider-frequency-metric { display:grid; align-content:start; gap:.3rem; min-width:0; padding:.6rem .65rem; border:1px solid var(--color-border-subtle); border-radius:var(--radius-sm); background:var(--color-surface-secondary); }
+    .provider-frequency-metric span { color:var(--color-text-muted); font-size:.61rem; font-weight:650; letter-spacing:.035em; text-transform:uppercase; }
+    .provider-frequency-metric strong { color:var(--color-text); font-size:.82rem; font-variant-numeric:tabular-nums; }
+    .provider-frequency-metric strong small { margin-left:.18rem; color:var(--color-text-muted); font-size:.63rem; font-weight:500; }
+    .provider-frequency-metric--primary { border-color:var(--color-success-border); background:var(--color-success-light); }
+    .provider-frequency-metric--primary strong { color:var(--color-success-text); }
+    .provider-frequency-cycle { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:.6rem; padding:.55rem .65rem; border:1px solid var(--color-border-subtle); border-radius:var(--radius-sm); background:var(--color-surface); }
+    .provider-frequency-date { display:flex; align-items:center; min-width:0; gap:.45rem; }
+    .provider-frequency-date__dot { width:.55rem; height:.55rem; flex:0 0 auto; border:2px solid var(--color-info); border-radius:50%; background:var(--color-surface); }
+    .provider-frequency-date > div { display:grid; min-width:0; }
+    .provider-frequency-date small { color:var(--color-text-muted); font-size:.61rem; }
+    .provider-frequency-date strong { color:var(--color-text); font-size:.72rem; font-variant-numeric:tabular-nums; }
+    .provider-frequency-date--overdue strong,.provider-frequency-date--overdue .provider-frequency-date__dot { color:var(--color-danger-text); border-color:var(--color-danger); }
+    .provider-frequency-cycle__connector { color:var(--color-text-muted); font-size:.72rem; }
+    .provider-frequency-alert { display:flex; align-items:flex-start; gap:.4rem; padding:.55rem .65rem; border:1px solid var(--color-warning-border); border-inline-start:3px solid var(--color-warning); border-radius:var(--radius-sm); background:var(--color-warning-light); color:var(--color-warning-text); font-size:.67rem; line-height:1.4; }
+    .provider-frequency-empty { display:flex; align-items:flex-start; gap:.5rem; padding:.65rem; border:1px dashed var(--color-border); border-radius:var(--radius-sm); background:var(--color-surface-secondary); }
+    .provider-frequency-empty__icon { display:grid; place-items:center; flex:0 0 auto; width:1.7rem; height:1.7rem; border-radius:var(--radius-sm); background:var(--color-info-light); color:var(--color-info-text); }
+    .provider-frequency-empty b { color:var(--color-text); font-size:.68rem; }
+    .provider-frequency-empty p { margin:.15rem 0 0; color:var(--color-text-muted); font-size:.64rem; line-height:1.4; }
+    .provider-commercial-section { display:grid; gap:.7rem; min-width:0; padding:.85rem; border:1px solid var(--color-border); border-radius:var(--radius-lg); background:var(--color-surface); }
+    .provider-commercial-heading { display:flex; align-items:center; gap:.6rem; min-width:0; padding:0 0 .65rem; border-bottom:1px solid var(--color-border); }
+    .provider-commercial-heading__icon { display:grid; place-items:center; flex:0 0 auto; width:2rem; height:2rem; border-radius:var(--radius-md); background:var(--color-success-light); color:var(--color-success-text); }
+    .provider-commercial-heading__copy { min-width:0; }
+    .provider-commercial-heading h3 { margin:0; color:var(--color-text); font-size:.78rem; font-weight:750; letter-spacing:.025em; text-transform:uppercase; }
+    .provider-commercial-heading p { margin:.12rem 0 0; color:var(--color-text-muted); font-size:.67rem; line-height:1.4; }
+    .provider-commercial-type { flex:0 0 auto; margin-left:auto; padding:.24rem .5rem; border:1px solid var(--color-success-border); border-radius:999px; background:var(--color-success-light); color:var(--color-success-text); font-size:.65rem; font-weight:700; }
+    .provider-commercial-group { display:grid; gap:.6rem; min-width:0; padding:.7rem; border:1px solid var(--color-border-subtle); border-radius:var(--radius-md); background:var(--color-surface-secondary); }
+    .provider-commercial-group--secondary { background:var(--color-surface); }
+    .provider-commercial-group--terms { border-color:var(--color-info-border); background:var(--color-info-light); }
+    .provider-commercial-group__heading { display:flex; align-items:center; flex-wrap:wrap; gap:.38rem; color:var(--color-text); font-size:.7rem; font-weight:700; }
+    .provider-commercial-group__heading > i { color:var(--color-primary); }
+    .provider-commercial-group__heading small { color:var(--color-text-muted); font-size:.63rem; font-weight:500; }
+    .provider-commercial-group .erp-form-grid { row-gap:.55rem; }
+    @media(max-width:560px) { .provider-commercial-section { padding:.65rem; } .provider-commercial-group { padding:.6rem; } .provider-commercial-heading { align-items:flex-start; } .provider-commercial-type { margin-left:auto; } .provider-commercial-group__heading { align-items:flex-start; } }
+    .provider-attention-panel { justify-content:space-between; gap:.8rem; padding:.7rem; border:1px solid var(--color-border); border-radius:var(--radius-md); background:var(--color-surface); }
+    .provider-attention-panel > div:first-child { min-width:0; gap:.5rem; }
+    .provider-attention-panel__icon { background:var(--color-warning-light); color:var(--color-warning-text); }
+    .provider-attention-panel b { display:block; color:var(--color-text); font-size:.7rem; }
+    .provider-attention-panel small { display:block; margin-top:.08rem; color:var(--color-text-muted); font-size:.63rem; }
+    .provider-attention-panel .erp-field { width:min(100%,22rem); margin:0; }
+    @media(max-width:760px) { .provider-material-grid { grid-template-columns:1fr; } .provider-wholesale-card { grid-template-columns:1fr 1fr; } .provider-wholesale-card__product { grid-column:1/-1; } }
+    @media(max-width:560px) { .provider-operations-section { padding:.65rem; } .provider-operations-heading,.provider-frequency-heading,.provider-attention-panel { align-items:flex-start; flex-direction:column; } .provider-operations-counts { flex-wrap:wrap; } .provider-frequency-heading .smart-frequency-badge { white-space:normal; } .provider-wholesale-card { grid-template-columns:1fr; } .provider-wholesale-card__product { grid-column:auto; } .provider-frequency-cycle { grid-template-columns:1fr; } .provider-frequency-cycle__connector { padding-left:.16rem; transform:rotate(90deg); transform-origin:left center; } .provider-attention-panel .erp-field { width:100%; } }
     .provider-type-theme { --provider-accent:var(--color-primary); --provider-tint:var(--color-success-light); }
     .provider-type-theme[data-provider-type="B"] { --provider-accent:var(--color-info-card); --provider-tint:var(--color-info-light); }
     .provider-type-theme[data-provider-type="C"] { --provider-accent:var(--color-client-icon); --provider-tint:var(--color-warning-light); }
     .provider-type-theme[data-provider-type="D"] { --provider-accent:var(--color-accent-orange); --provider-tint:var(--color-warning-light); }
-    .provider-type-theme[data-provider-type="E"] { --provider-accent:var(--color-accent-violet); --provider-tint:var(--color-accent-violet-light); }
     .provider-type-theme[data-provider-type="F"] { --provider-accent:var(--color-danger); --provider-tint:var(--color-danger-light); }
     .provider-sheet-heading .provider-sheet-icon { background:var(--provider-accent); }
-    .provider-heading-type { font-size:10px; padding:.2rem .45rem; border-radius:4px; background:var(--provider-tint); color:var(--provider-accent); font-weight:700; }
+    .provider-heading-type { font-size:10px; padding:.22rem .5rem; border:1px solid color-mix(in srgb, var(--provider-accent) 32%, transparent); border-radius:999px; background:var(--provider-tint); color:var(--provider-accent); font-weight:750; }
+    .provider-type-theme[data-provider-type="F"] .provider-heading-type { color:var(--color-danger-text); border-color:var(--color-danger-border); }
     :host ::ng-deep .provider-letter-dialog { width:min(96vw,850px) !important; }
     :host ::ng-deep .provider-letter-dialog .p-dialog-header { border-bottom:3px solid var(--color-primary); }
     :host ::ng-deep .provider-template-B .p-dialog-header { border-bottom-color:var(--color-info-card); }
     :host ::ng-deep .provider-template-C .p-dialog-header { border-bottom-color:var(--color-client-icon); }
     :host ::ng-deep .provider-template-D .p-dialog-header { border-bottom-color:var(--color-accent-orange); }
-    :host ::ng-deep .provider-template-E .p-dialog-header { border-bottom-color:var(--color-accent-violet); }
     :host ::ng-deep .provider-template-F .p-dialog-header { border-bottom-color:var(--color-danger); }
     .provider-readonly { max-width:816px; margin:auto; }
     .provider-pdf-frame { display:block; width:100%; height:68vh; min-height:300px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-surface-secondary); }
     @media (max-width:600px) { .provider-pdf-frame { height:65dvh; min-height:240px; } }
     .provider-sheet-heading { display:flex; align-items:center; gap:.65rem; min-width:0; flex-wrap:wrap; }
-    .provider-sheet-heading strong { font-size:14px; }
-    .provider-sheet-heading small { display:block; font-size:10px; color:var(--color-border); margin-top:.2rem; }
+    .provider-sheet-heading strong { display:block; color:var(--color-text-inverse); font-size:15px; font-weight:800; letter-spacing:.01em; line-height:1.25; }
+    .provider-sheet-heading small { display:block; font-size:11px; font-weight:550; color:var(--color-text-inverse); opacity:.84; margin-top:.2rem; }
     .provider-sheet-icon, .provider-avatar { display:flex; align-items:center; justify-content:center; background:var(--color-primary); color:white; flex-shrink:0; }
     .provider-sheet-icon { width:32px; height:32px; border-radius:8px; }
     .provider-status { font-size:10px; border:1px solid var(--color-success-light); background:var(--color-success-light); color:var(--color-primary); border-radius:20px; padding:.15rem .5rem; }
@@ -102,7 +179,7 @@ type MapDraft = { values: Record<string, unknown>; center?: L.LatLng; zoom?: num
     .provider-information-section[data-tone="rose"] { --section-bg: var(--color-danger-light); --section-border: var(--color-danger-border); --section-ink: var(--color-danger-text); }
     .provider-information-section[data-tone="cyan"] { --section-bg: var(--color-accent-cyan-light); --section-border: var(--color-info-border); --section-ink: var(--color-accent-teal-text); }
     .provider-information-section { background:var(--color-surface); border-color:var(--color-border); box-shadow:0 1px 2px color-mix(in srgb, var(--color-text) 3%, transparent); overflow:hidden; }
-    .provider-information-section h3 { margin: -.75rem -.75rem .75rem; padding:.75rem; border-bottom:1px solid var(--section-border); background:var(--section-bg); font-size: 11px; font-weight: 750; text-transform: uppercase; color: var(--section-ink); display: flex; align-items: center; gap: .4rem; }
+    .provider-information-section h3 { margin: -.75rem -.75rem .75rem; padding:.75rem; border-bottom:1px solid var(--section-border); background:var(--section-bg); font-size: 11px; font-weight: 750; text-transform: uppercase; text-align:left; justify-content:flex-start; color: var(--section-ink); display: flex; align-items: center; gap: .4rem; }
     .provider-information-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .8rem; margin: 0; }
     .provider-information-grid dt { font-size: 11px; font-weight: 650; color: var(--color-text-muted); margin-bottom: .25rem; }
     .provider-information-grid dd { margin: 0; padding: .5rem .65rem; min-height: 34px; border: 1px solid var(--color-border); border-radius: 6px; background: var(--color-surface); color: var(--color-text); font-size: 11.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -123,7 +200,7 @@ type MapDraft = { values: Record<string, unknown>; center?: L.LatLng; zoom?: num
     .provider-readonly .provider-information { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1rem; align-items:start; }
     .provider-information-column { display:flex; flex-direction:column; gap:1rem; min-width:0; }
     .provider-readonly .provider-information-section { padding:1rem; border-radius:10px; box-shadow:0 1px 2px color-mix(in srgb, var(--color-text) 3%, transparent); }
-    .provider-readonly .provider-information-section h3 { margin:-1rem -1rem 1rem; padding:.65rem 1rem; font-size:10px; background:var(--color-surface-secondary); border-color:var(--color-border); color:var(--color-text); font-weight:600; }
+    .provider-readonly .provider-information-section h3 { margin:-1rem -1rem 1rem; padding:.7rem 1rem; font-size:10px; background:var(--section-bg); border-color:var(--section-border); color:var(--section-ink); font-weight:800; letter-spacing:.025em; }
     .provider-section-number { display:inline-flex; justify-content:center; align-items:center; height:20px; width:20px; border-radius:5px; background:var(--section-bg); color:var(--section-ink); font-weight:750; flex-shrink:0; }
     .provider-readonly .provider-information-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
     .provider-readonly .provider-information-grid > div { padding:.6rem; border:1px solid var(--color-border-subtle); background:var(--color-surface-secondary); border-radius:7px; min-width:0; }
@@ -168,12 +245,10 @@ type MapDraft = { values: Record<string, unknown>; center?: L.LatLng; zoom?: num
     @media (max-width: 768px) { :host ::ng-deep .type-a-provider-dialog { width: 98vw; } :host ::ng-deep .type-a-provider-dialog .p-dialog-content { max-height: 68vh; padding: 1rem; } }
      :host ::ng-deep .supplier-editor-dialog .p-dialog-header { background:var(--color-table-header); color:var(--color-text-inverse); padding:.85rem 1.1rem; } :host ::ng-deep .supplier-editor-dialog .p-dialog-header-icons button { color:var(--color-text-inverse); } :host ::ng-deep .supplier-editor-dialog .p-dialog-content { padding:0; background:var(--color-surface-secondary); max-height:72vh; overflow:auto; } :host ::ng-deep .supplier-editor-dialog .p-dialog-footer { padding:0; border:0; }
     .location-editor{border:1px solid var(--color-success-light);background:var(--color-surface);border-radius:.65rem;padding:.75rem}.location-toolbar{display:flex;align-items:center;gap:.5rem;margin-bottom:.7rem}.location-toolbar>div{flex:1}.location-toolbar b,.location-toolbar small{display:block;font-size:.72rem}.location-toolbar b{color:var(--color-primary)}.location-toolbar small{color:var(--color-text-muted);margin-top:.15rem}.location-map{width:100%;height:210px;border:1px solid var(--color-border);border-radius:.55rem;margin-top:.65rem}.location-map-empty{height:120px;border:1px dashed var(--color-text-muted);border-radius:.55rem;background:var(--color-surface-secondary);color:var(--color-text-muted);display:flex;align-items:center;justify-content:center;gap:.6rem;font-size:.75rem}.location-map-empty i{font-size:1.25rem;color:var(--color-primary)}
-    :host ::ng-deep .provider-map-pin{background:transparent;border:0}:host ::ng-deep .provider-map-pin__body{position:relative;display:block;width:34px;height:42px}:host ::ng-deep .provider-map-pin__body i{font-size:2.55rem;color:var(--color-primary);filter:drop-shadow(0 3px 3px color-mix(in srgb, var(--color-text) 33%, transparent))}:host ::ng-deep .provider-map-pin__body b{position:absolute;left:0;top:7px;width:34px;text-align:center;color:var(--color-text-inverse);font-size:.61rem;line-height:1;font-weight:900}:host ::ng-deep .provider-map-pin--b i{color:var(--color-info-card)}:host ::ng-deep .provider-map-pin--c i{color:var(--color-client-icon)}:host ::ng-deep .provider-map-pin--d i{color:var(--color-accent-orange)}:host ::ng-deep .provider-map-pin--e i{color:var(--color-accent-violet)}:host ::ng-deep .provider-map-pin--f i{color:var(--color-danger)}.google-map-search{border-top:1px solid var(--color-border);padding-top:.65rem}.location-map-help{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;margin:.55rem 0 .15rem;color:var(--color-text-muted);font-size:.68rem}.location-map-help span{display:inline-flex;align-items:center;gap:.35rem}.location-map-help .pin-legend{border:1px solid var(--color-success-light);background:var(--color-success-light);color:var(--color-primary);border-radius:999px;padding:.22rem .5rem}.location-map-help .pin-legend i{color:var(--color-primary)}.location-map-help .pin-legend--b{border-color:var(--color-info-border);background:var(--color-info-light);color:var(--color-info-text)}.location-map-help .pin-legend--b i{color:var(--color-info-card)}.location-map-help .pin-legend--c{border-color:var(--color-warning-border);background:var(--color-warning-light);color:var(--color-warning-text)}.location-map-help .pin-legend--c i{color:var(--color-client-icon)}.location-map-help .pin-legend--d{border-color:var(--color-warning-border);background:var(--color-warning-light);color:var(--color-warning-text)}.location-map-help .pin-legend--d i{color:var(--color-accent-orange)}.location-map-help .pin-legend--e{border-color:var(--color-border);background:var(--color-accent-violet-light);color:var(--color-sale-operation-text)}.location-map-help .pin-legend--e i{color:var(--color-accent-violet)}.location-map-help .pin-legend--f{border-color:var(--color-danger-border);background:var(--color-danger-light);color:var(--color-danger-text)}.location-map-help .pin-legend--f i{color:var(--color-danger)}.location-status{color:var(--color-primary)!important;font-weight:700}
+    :host ::ng-deep .provider-map-pin{background:transparent;border:0}:host ::ng-deep .provider-map-pin__body{position:relative;display:block;width:34px;height:42px}:host ::ng-deep .provider-map-pin__body i{font-size:2.55rem;color:var(--color-primary);filter:drop-shadow(0 3px 3px color-mix(in srgb, var(--color-text) 33%, transparent))}:host ::ng-deep .provider-map-pin__body b{position:absolute;left:0;top:7px;width:34px;text-align:center;color:var(--color-text-inverse);font-size:.61rem;line-height:1;font-weight:900}:host ::ng-deep .provider-map-pin--b i{color:var(--color-info-card)}:host ::ng-deep .provider-map-pin--c i{color:var(--color-client-icon)}:host ::ng-deep .provider-map-pin--d i{color:var(--color-accent-orange)}:host ::ng-deep .provider-map-pin--f i{color:var(--color-danger)}.google-map-search{border-top:1px solid var(--color-border);padding-top:.65rem}.location-map-help{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;margin:.55rem 0 .15rem;color:var(--color-text-muted);font-size:.68rem}.location-map-help span{display:inline-flex;align-items:center;gap:.35rem}.location-map-help .pin-legend{border:1px solid var(--color-success-light);background:var(--color-success-light);color:var(--color-primary);border-radius:999px;padding:.22rem .5rem}.location-map-help .pin-legend i{color:var(--color-primary)}.location-map-help .pin-legend--b{border-color:var(--color-info-border);background:var(--color-info-light);color:var(--color-info-text)}.location-map-help .pin-legend--b i{color:var(--color-info-card)}.location-map-help .pin-legend--c{border-color:var(--color-warning-border);background:var(--color-warning-light);color:var(--color-warning-text)}.location-map-help .pin-legend--c i{color:var(--color-client-icon)}.location-map-help .pin-legend--d{border-color:var(--color-warning-border);background:var(--color-warning-light);color:var(--color-warning-text)}.location-map-help .pin-legend--d i{color:var(--color-accent-orange)}.location-map-help .pin-legend--f{border-color:var(--color-danger-border);background:var(--color-danger-light);color:var(--color-danger-text)}.location-map-help .pin-legend--f i{color:var(--color-danger)}.location-status{color:var(--color-primary)!important;font-weight:700}
     .supplier-header{display:flex;align-items:center;gap:.8rem;}.supplier-header>i{background:var(--color-primary);border:1px solid var(--color-primary);padding:.65rem;border-radius:.55rem;color:var(--color-success-light)}.supplier-header b,.supplier-header small{display:block}.supplier-header b{font-size:.98rem}.supplier-header small{font-size:.72rem;color:var(--color-info-border);margin-top:.2rem}.supplier-header span{margin-left:auto;border:1px solid var(--color-primary);background:var(--color-primary);color:var(--color-success-light);border-radius:999px;padding:.25rem .55rem;font-size:.68rem}.supplier-tabs{display:flex;background:var(--color-surface);border-bottom:1px solid var(--color-border);overflow:auto}.supplier-tabs button{border:0;border-bottom:2px solid transparent;background:var(--color-surface);padding:.85rem 1.05rem;color:var(--color-text-muted);font-size:.74rem;font-weight:700;white-space:nowrap}.supplier-tabs button.active{border-color:var(--color-primary);background:var(--color-success-light);color:var(--color-primary)}.supplier-tabs b{background:var(--color-primary);color:white;border-radius:999px;padding:.1rem .35rem;margin-left:.25rem}.supplier-body{padding:1.25rem;max-width:1450px;margin:auto}.supplier-notice,.branch-notice{border:1px solid var(--color-info-border);background:var(--color-info-light);color:var(--color-info-text);border-radius:.6rem;padding:.75rem 1rem;font-size:.75rem;margin-bottom:1rem}.branch-notice{background:var(--color-success-light);border-color:var(--color-success-light);color:var(--color-primary)}.supplier-card{background:var(--color-surface);border:1px solid var(--color-border);border-radius:.7rem;padding:1rem;margin-bottom:1rem}.supplier-card h6{font-size:.73rem;font-weight:800;color:var(--color-text);border-bottom:1px solid var(--color-surface-secondary);padding-bottom:.7rem;margin:0 0 .9rem}.supplier-card h6 b{background:var(--color-success-light);color:var(--color-primary);padding:.25rem .45rem;border-radius:.35rem;margin-right:.45rem}.supplier-card h6 small{float:right;color:var(--color-text-muted);font-weight:500}.supplier-card h6 .green{color:var(--color-primary)}.supplier-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.supplier-grid label{display:flex;flex-direction:column;gap:.3rem;font-size:.7rem;font-weight:700;color:var(--color-text)}.span-2{grid-column:span 2}.span-3{grid-column:1/-1}.compliance{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}.compliance div{border:1px solid var(--color-border);background:var(--color-surface-secondary);padding:.75rem;border-radius:.5rem;position:relative}.compliance strong,.compliance span{display:block;font-size:.7rem}.compliance span{color:var(--color-text-muted);margin-top:.25rem}.compliance p-tag{position:absolute;right:.6rem;top:.6rem}.branch-layout{display:grid;grid-template-columns:290px 1fr;gap:1rem}.branch-layout aside>b{font-size:.72rem;color:var(--color-text);margin-bottom:.5rem;display:block}.branch-layout aside button{width:100%;border:1px solid var(--color-border);background:var(--color-surface);border-radius:.55rem;padding:.75rem;margin-bottom:.6rem;display:flex;gap:.55rem;text-align:left;font-size:.72rem;color:var(--color-text)}.branch-layout aside button.active{border-color:var(--color-primary);box-shadow:0 2px 6px color-mix(in srgb, var(--color-primary) 19%, transparent)}.branch-layout aside strong{background:var(--color-success-light);color:var(--color-primary);padding:.25rem;border-radius:.3rem}.branch-layout aside span{flex:1}.branch-layout aside small{display:block;color:var(--color-text-muted);margin-top:.2rem}.branch-layout aside button> :last-child{color:var(--color-primary)}.summary-banner{background:var(--color-table-header);color:var(--color-text-inverse);border-radius:.7rem;padding:1rem;display:flex;gap:.8rem;align-items:center}.summary-banner i{color:var(--color-success-light);font-size:1.3rem}.summary-banner b,.summary-banner small{display:block}.summary-banner small{color:var(--color-text-muted);font-size:.72rem}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem;margin:1rem 0}.kpis div{background:var(--color-surface);border:1px solid var(--color-border);border-radius:.65rem;padding:.9rem}.kpis small,.kpis span{display:block;font-size:.68rem;color:var(--color-text-muted)}.kpis b{display:block;font-size:1.35rem;color:var(--color-primary);margin:.35rem 0}.supplier-card table{width:100%;border-collapse:collapse;font-size:.73rem}.supplier-card th,.supplier-card td{padding:.7rem;border-bottom:1px solid var(--color-border);text-align:left}.supplier-card th{color:var(--color-text-muted);font-size:.65rem}.supplier-footer{background:var(--color-surface);border-top:1px solid var(--color-border);padding:.7rem 1rem;display:flex;justify-content:space-between;align-items:center;font-size:.7rem;color:var(--color-text-muted)}.supplier-footer div{display:flex;gap:.5rem}@media(max-width:800px){.supplier-grid,.kpis,.compliance,.branch-layout{grid-template-columns:1fr}.span-2,.span-3{grid-column:auto}.supplier-header span{display:none}.supplier-footer{flex-direction:column;align-items:stretch}.supplier-footer div{justify-content:flex-end}}
-    .provider-type-theme[data-provider-type] { --provider-accent:var(--color-primary); --provider-tint:var(--color-primary-light); }
-    .provider-information-section[data-tone] { --section-bg:var(--color-primary-light); --section-border:var(--color-success-border); --section-ink:var(--color-success-text); }
-    .provider-readonly .provider-information-section h3 { background:var(--color-primary-light); border-color:var(--color-success-border); color:var(--color-success-text); }
-    .provider-section-number { background:var(--color-success-light); color:var(--color-success-text); }
+    .provider-readonly .provider-information-section h3 { background:var(--section-bg); border-color:var(--section-border); color:var(--section-ink); }
+    .provider-section-number { background:var(--section-bg); color:var(--section-ink); }
     .provider-readonly .information-chip-category { background:var(--color-success-light); border-color:var(--color-success-border); color:var(--color-success-text); }
     .provider-readonly .information-chip-product { background:var(--color-primary-light); border-color:var(--color-success-border); color:var(--color-success-text); }
     .profile-card:nth-of-type(n) { border-top-color:var(--color-success-border); }
@@ -192,13 +267,12 @@ type MapDraft = { values: Record<string, unknown>; center?: L.LatLng; zoom?: num
     :host ::ng-deep .provider-map-pin--b i,
     :host ::ng-deep .provider-map-pin--c i,
     :host ::ng-deep .provider-map-pin--d i,
-    :host ::ng-deep .provider-map-pin--e i,
     :host ::ng-deep .provider-map-pin--f i { color:var(--color-primary); }
     .location-map-help .pin-legend--b,.location-map-help .pin-legend--c,
-    .location-map-help .pin-legend--d,.location-map-help .pin-legend--e,
+    .location-map-help .pin-legend--d,
     .location-map-help .pin-legend--f { border-color:var(--color-success-border); background:var(--color-success-light); color:var(--color-success-text); }
     .location-map-help .pin-legend--b i,.location-map-help .pin-legend--c i,
-    .location-map-help .pin-legend--d i,.location-map-help .pin-legend--e i,
+    .location-map-help .pin-legend--d i,
     .location-map-help .pin-legend--f i { color:var(--color-primary); }
   `]
 })
@@ -223,6 +297,13 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
   readonly productContext = ProductAccessContext.Purchases;
   isEditSub$!: Subscription;
   isReloadSub$!: Subscription;
+  private identityChecksSub = new Subscription();
+  identityChecks = signal<Record<IdentityField, IdentityCheckState>>({
+    full_names: { status: 'idle', message: '' },
+    number_document: { status: 'idle', message: '' },
+    cellphone: { status: 'idle', message: '' },
+    corporate_cellphone: { status: 'idle', message: '' },
+  });
   types = signal<{name:string, code:string, id:string}[]>([]);
   categories = signal<{name:string,code:string}[]>([]);
   rawProducts = signal<{id: number, name:string,code:string,id_category: number, categoryName:string}[]>([]);
@@ -322,15 +403,15 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     id: [''],
     site_name: [''],
     company_id: [null],
-    full_names: [ '', [Validators.minLength(2),Validators.maxLength(174)]],
+    full_names: [ '', [Validators.required, Validators.minLength(2),Validators.maxLength(174)]],
     id_sector: [''],
     number_document: [null, [Validators.maxLength(50)]],
-    cellphone: [ null, [Validators.min(60000000),Validators.max(79999999)]],
+    cellphone: [ null, [Validators.min(60000000),Validators.max(79999999),Validators.pattern(/^[67]\d{7}$/)]],
     direction: [ null, [Validators.maxLength(254)]],
     id_type_provider: ['', [Validators.required]],
     mayorista: [ false, []],
     name_contact: [ null, [Validators.maxLength(174)]],
-    cellphone_contact: [ null, [Validators.min(60000000),Validators.max(79999999)]],
+    cellphone_contact: [ null, [Validators.min(60000000),Validators.max(79999999),Validators.pattern(/^[67]\d{7}$/)]],
     id_category: [ ''],
     id_categories: [[]],
     id_sucursal: [ null],
@@ -359,7 +440,7 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     requires_certificate: [false, []],
     requires_traceability_report: [false, []],
     general_observations: ['', [Validators.maxLength(2000)]],
-    department: [''], city: [''], zone: [''], latitude: [null], longitude: [null], geolocation_text: [''], google_maps_url: [''], contact_email: [''],
+    department: [''], city: ['', [Validators.maxLength(120)]], zone: ['', [Validators.maxLength(120)]], latitude: [null], longitude: [null], geolocation_text: [''], google_maps_url: [''], contact_email: [''],
     id_bank: [''], account_holder: [''], account_number: [''], account_type: [''], currency: ['BOB'],
     frequency:[ 'UNDETERMINED', [Validators.maxLength(254)]],
     frequency_mode: ['automatic'],
@@ -387,6 +468,7 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     workAreaOrPositionOrUnit: { label: '', view: false},
   };
   ngOnInit(): void {
+    this.setupIdentityDuplicateChecks();
     this.getAllCategories();
     this.getAllProducts();
     this.getAllSectors();
@@ -479,6 +561,99 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     });
   }
 
+  private setupIdentityDuplicateChecks() {
+    const fields: IdentityField[] = ['full_names', 'number_document', 'cellphone', 'corporate_cellphone'];
+    for (const field of fields) {
+      const control = this.providerForm.get(field);
+      if (!control) continue;
+      this.identityChecksSub.add(control.valueChanges.pipe(
+        startWith(control.value),
+        map(value => field === 'number_document' ? String(value ?? '').trim()
+          : field === 'full_names' ? String(value ?? '').trim().toUpperCase().replace(/[^\p{L}\p{N}]/gu, '')
+          : this.normalizeCellphoneForDuplicate(value)),
+        switchMap(value => {
+          const shouldCheck = field === 'full_names' ? value.length >= 2
+            : field === 'number_document' ? value.length > 0 && value.length <= 50
+            : /^[67]\d{7}$/.test(value);
+          this.setIdentityCheckState(field, shouldCheck ? 'checking' : 'idle', '');
+          if (!shouldCheck) return of({ match: null, hardDuplicate: false, failed: false });
+          const providerId = Number(this.providerForm.get('id')?.value) || undefined;
+          const companyId = Number(this.providerForm.get('company_id')?.value) || undefined;
+          const document = field === 'number_document' ? value : String(this.providerForm.get('number_document')?.value || '').trim() || undefined;
+          const cellphone = field === 'cellphone' || field === 'corporate_cellphone'
+            ? value
+            : this.normalizeCellphoneForDuplicate(this.providerForm.get('cellphone')?.value || this.providerForm.get('corporate_cellphone')?.value) || undefined;
+          const fullNames = field === 'full_names' ? String(this.providerForm.get('full_names')?.value || '').trim() : undefined;
+          const commercialName = field === 'full_names' ? String(this.providerForm.get('commercial_name')?.value || '').trim() || undefined : undefined;
+          return timer(350).pipe(
+            switchMap(() => this.providersService.checkDuplicate(document, cellphone, providerId, companyId, fullNames, commercialName)),
+            map(response => ({
+              match: response.matches?.[field === 'full_names' ? 'full_names' : field === 'number_document' ? 'number_document' : 'cellphone'] || null,
+              hardDuplicate: field === 'full_names' ? response.exists : Boolean(response.matches?.[field === 'number_document' ? 'number_document' : 'cellphone']),
+              failed: false,
+            })),
+            catchError(() => of({ match: null, hardDuplicate: false, failed: true })),
+          );
+        }),
+      ).subscribe(({ match, hardDuplicate, failed }) => {
+        if (failed) {
+          this.setIdentityCheckState(field, 'error', 'No se pudo verificar este dato. Reintente antes de guardar.');
+          return;
+        }
+        if (match) {
+          const matchedIdentity = match as { full_names?: string; commercial_name?: string; match_quality?: string };
+          if (field === 'full_names' && !hardDuplicate) {
+            const prefix = matchedIdentity.match_quality === 'APPROXIMATE' ? 'El nombre se parece al de ' : 'El nombre coincide con ';
+            this.setIdentityCheckState(field, 'possible', `${prefix}${matchedIdentity.full_names || matchedIdentity.commercial_name || 'otra ficha'}. Confirme que no sea la misma persona o empresa.`);
+            return;
+          }
+          if (field === 'full_names' && matchedIdentity.match_quality === 'APPROXIMATE') {
+            this.setIdentityCheckState(field, 'duplicate', `El nombre se parece al de ${matchedIdentity.full_names || matchedIdentity.commercial_name || 'otra ficha'}. Revise si el proveedor ya está registrado.`);
+            return;
+          }
+          const label = field === 'full_names' ? 'nombre o razón social' : field === 'number_document' ? 'CI/NIT' : 'celular';
+          this.setIdentityCheckState(field, 'duplicate', `Este ${label} ya está asociado a ${matchedIdentity.full_names || matchedIdentity.commercial_name || 'otra ficha'}.`);
+          return;
+        }
+        const value = field === 'number_document' ? control.value : field === 'full_names' ? String(control.value ?? '').trim() : this.normalizeCellphoneForDuplicate(control.value);
+        const shouldCheck = field === 'full_names' ? String(value ?? '').replace(/[^\p{L}\p{N}]/gu, '').length >= 2
+          : field === 'number_document' ? String(value ?? '').trim().length > 0 : /^[67]\d{7}$/.test(String(value ?? ''));
+        this.setIdentityCheckState(field, shouldCheck ? 'available' : 'idle', shouldCheck ? 'Sin coincidencias.' : '');
+        if (field !== 'full_names' && this.identityChecks().full_names.status === 'duplicate') {
+          const nameControl = this.providerForm.get('full_names');
+          if (nameControl) nameControl.setValue(nameControl.value);
+        }
+      }));
+    }
+  }
+
+  private setIdentityCheckState(field: IdentityField, status: IdentityCheckStatus, message: string) {
+    const control = this.providerForm.get(field);
+    if (control) {
+      const errors = { ...(control.errors || {}) };
+      delete errors['duplicate'];
+      delete errors['identityCheck'];
+      if (status === 'duplicate') errors['duplicate'] = true;
+      if (status === 'error') errors['identityCheck'] = true;
+      control.setErrors(Object.keys(errors).length ? errors : null);
+    }
+    this.identityChecks.update(current => ({ ...current, [field]: { status, message } }));
+  }
+
+  identityFieldState(field: IdentityField): IdentityCheckState {
+    return this.identityChecks()[field];
+  }
+
+  private normalizeCellphoneForDuplicate(value: unknown): string {
+    const digits = String(value ?? '').replace(/\D/g, '');
+    return digits.length === 11 && digits.startsWith('591') ? digits.slice(3) : digits;
+  }
+
+  recheckIdentityField(field: IdentityField) {
+    const control = this.providerForm.get(field);
+    if (control) control.setValue(control.value);
+  }
+
   private loadCollections(provider: any) {
     this.contactRows.clear();
     (provider.contacts || []).forEach((contact: ProviderContactProfile) => this.addContact(contact));
@@ -528,9 +703,12 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     this.creatingBranch.set(false);
     this.selectedBranchId.set(site.id || null);
     const location = site.location;
+    const siteType = this.types().find(type => String(type.id) === String(site.id_type_provider || ''));
     this.providerForm.patchValue({
-      id: site.id || null, site_name: site.full_names, cellphone: site.cellphone || null,
-      frequency: 'UNDETERMINED', frequency_mode: 'automatic', service_mode: site.service_mode, status: site.status,
+      id: site.id || null, site_name: site.full_names, number_document: site.number_document ?? this.providerForm.get('number_document')?.value,
+      id_type_provider: siteType || this.providerForm.get('id_type_provider')?.value,
+      cellphone: site.cellphone || null, frequency: site.frequency || 'UNDETERMINED',
+      frequency_mode: site.frequency_mode || 'automatic', service_mode: site.service_mode, status: site.status,
       id_sucursal: (site as ProviderSiteProfile & { id_sucursal?: number }).id_sucursal || this.validatorsService.id_sucursal(),
       enabled_sucursal_ids: (site as ProviderSiteProfile & { enabled_sucursal_ids?: number[] }).enabled_sucursal_ids || [Number((site as ProviderSiteProfile & { id_sucursal?: number }).id_sucursal || this.validatorsService.id_sucursal())].filter(Boolean),
       department: location?.department || '', city: location?.city || '',
@@ -538,6 +716,7 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
       longitude: location?.longitude || null, geolocation_text: location?.geolocation_text || '', google_maps_url: location?.google_maps_url || '',
       material_ids: site.materials.filter(item => item.id_product).map(item => Number(item.id_product)),
     });
+    this.changeLabelAndForm();
     this.loadCollections(site);
     this.refreshMap('stored');
     this.fetchFrequencyAnalysis();
@@ -613,17 +792,19 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     const typeCode = selectedProviderType?.code || '';
     this.updateFormLabels(typeCode);
 
-    const mainBranch = (resp.branches || []).find((item: any) => item.is_main) || {};
+    const providerBranches = (resp.branches || []).filter((item: any) => item.status !== false);
+    const mainBranch = providerBranches.find((item: any) => item.is_main) || providerBranches[0] || {};
     const departmentVal = mainBranch.department || resp.department || '';
     const zoneVal = mainBranch.zone || resp.zone || '';
-    const directionVal = resp.direction || mainBranch.address || '';
+    const directionVal = mainBranch.address || resp.direction || '';
     const latVal = mainBranch.latitude !== undefined && mainBranch.latitude !== null ? mainBranch.latitude : (resp.latitude ?? null);
     const lngVal = mainBranch.longitude !== undefined && mainBranch.longitude !== null ? mainBranch.longitude : (resp.longitude ?? null);
     const geoText = mainBranch.geolocation_text || resp.geolocation_text || '';
     const gMapsUrl = mainBranch.google_maps_url || resp.google_maps_url || '';
 
     const mainBank = (resp.bankAccounts || []).find((item: any) => item.is_main) || {};
-    const mainContact = (resp.contacts || []).find((item: any) => item.is_main_contact) || {};
+    const providerContacts = (resp.contacts || []).filter((item: any) => item.status !== false);
+    const mainContact = providerContacts.find((item: any) => item.is_main_contact) || providerContacts[0] || {};
 
     this.providerForm.patchValue({
       id: resp.id,
@@ -731,6 +912,19 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     return this.providerForm.get('id_type_provider')?.value?.code === 'D';
   }
 
+  isTypeDF() {
+    return ['D', 'F'].includes(this.providerForm.get('id_type_provider')?.value?.code);
+  }
+
+  providerSectionTitle() {
+    const titles: Record<string, string> = {
+      A: 'Información de la entidad',
+      B: 'Información del acopiador mayorista',
+      C: 'Información del acopiador / minorista',
+    };
+    return titles[this.providerForm.get('id_type_provider')?.value?.code] || 'Información del proveedor';
+  }
+
   usesCommercialTerms() {
     const code = this.providerForm.get('id_type_provider')?.value?.code;
     return code === 'B' || code === 'C';
@@ -774,7 +968,7 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     if (!this.isTypeB()) {
       const { contacts, ...legacyProfile } = profile;
       if (this.isTypeD()) {
-        for (const field of ['cellphone', 'companyContacts']) delete legacyProfile[field];
+        delete legacyProfile.companyContacts;
       }
       if (this.isTypeC() || this.isTypeD()) {
         delete legacyProfile.requires_certificate;
@@ -881,7 +1075,7 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
 
   validationMessages(requiredOnly = true): { path: string; message: string }[] {
     if (!this.validationAttempted()) return [];
-    const labels: Record<string, string> = { full_names: 'Nombre completo / Razón social', department: 'Departamento', id_type_provider: 'Tipo de proveedor', id_commercial_user: 'Responsable comercial', origin_channel: 'Canal de origen', relationship_status: 'Estado de relación', material_ids: 'Productos', id_categories: 'Categorías', enabled_sucursal_ids: 'Sucursales RECUMET habilitadas', operating_departments: 'Departamentos donde opera', full_name: 'Nombre del contacto', position_area: 'Área de trabajo o cargo', cellphone: 'Celular', account_holder: 'Titular de cuenta', account_number: 'Número de cuenta', id_bank: 'Banco', frequency: 'Frecuencia', service_mode: 'Modalidad de atención', price_policy: 'Nivel de precio', logistics_condition: 'Condición logística', latitude: 'Latitud del punto geográfico', longitude: 'Longitud del punto geográfico', site_name: 'Nombre de la sucursal' };
+    const labels: Record<string, string> = { full_names: 'Nombre completo / Razón social', department: 'Departamento', city: 'Ciudad', zone: 'Zona / Barrio', direction: 'Dirección', id_type_provider: 'Tipo de proveedor', id_commercial_user: 'Responsable comercial', origin_channel: 'Canal de origen', relationship_status: 'Estado de relación', material_ids: 'Productos', id_categories: 'Categorías', enabled_sucursal_ids: 'Sucursales RECUMET habilitadas', operating_departments: 'Departamentos donde opera', full_name: 'Nombre del contacto', position_area: 'Área de trabajo o cargo', cellphone: 'Celular', account_holder: 'Titular de cuenta', account_number: 'Número de cuenta', id_bank: 'Banco', frequency: 'Frecuencia', service_mode: 'Modalidad de atención', price_policy: 'Nivel de precio', logistics_condition: 'Condición logística', latitude: 'Latitud del punto geográfico', longitude: 'Longitud del punto geográfico', site_name: 'Nombre de la sucursal' };
     const errors: { path: string; message: string }[] = [];
     const visit = (control: AbstractControl, path: string) => {
       if (control.disabled) return;
@@ -896,18 +1090,24 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
       const row = path.match(/\.(\d+)\./);
       const prefix = row ? `${path.startsWith('bankAccounts') ? 'Cuenta' : path.startsWith('contacts') ? 'Contacto' : 'Material'} ${Number(row[1]) + 1}: ` : '';
       const issue = control.errors['server'] ? String(control.errors['server'])
+        : control.errors['duplicate'] ? this.identityFieldState(name as IdentityField).message
+        : control.errors['identityCheck'] ? this.identityFieldState(name as IdentityField).message
         : control.errors['required'] ? 'es obligatorio; complete o seleccione este dato.'
         : control.errors['email'] ? 'debe tener un correo electrónico válido.'
         : control.errors['minlength'] ? `requiere al menos ${control.errors['minlength'].requiredLength} caracteres.`
         : control.errors['maxlength'] ? `admite como máximo ${control.errors['maxlength'].requiredLength} caracteres.`
+        : (control.errors['pattern'] || control.errors['min'] || control.errors['max']) && name === 'cellphone' ? 'debe tener 8 dígitos y comenzar con 6 o 7.'
         : control.errors['min'] ? `debe ser mayor o igual a ${control.errors['min'].min}.`
         : control.errors['max'] ? `debe ser menor o igual a ${control.errors['max'].max}.`
-        : control.errors['pattern'] && name.includes('cellphone') ? 'debe tener 8 dígitos y comenzar con 6 o 7.'
         : 'tiene un formato inválido; revise el valor ingresado.';
       errors.push({ path, message: `${prefix}${label}: ${issue}` });
     };
     visit(this.providerForm, '');
     return errors;
+  }
+
+  inlineValidationMessage(path: string): string | null {
+    return this.validationMessages(false).find(error => error.path === path)?.message || null;
   }
 
   private validationElement(path: string): HTMLElement | undefined {
@@ -941,13 +1141,19 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     clearServerErrors(this.providerForm);
     this.providerForm.markAllAsTouched();
     this.validationAttempted.set(true);
+    const pendingIdentityCheck = (Object.entries(this.identityChecks()) as [IdentityField, IdentityCheckState][])
+      .find(([, state]) => state.status === 'checking');
+    if (pendingIdentityCheck) {
+      this.focusValidationField(pendingIdentityCheck[0]);
+      return false;
+    }
     if (this.providerForm.valid) return true;
     this.saveRegistrationDraft(false);
     const first = this.validationMessages()[0];
     if (first) setTimeout(() => this.focusValidationField(first.path));
     else {
       const invalid = this.validationMessages(false)[0];
-      if (invalid) Swal.fire({ icon: 'warning', title: 'Revise el dato ingresado', text: invalid.message }).then(() => this.focusValidationField(invalid.path));
+      if (invalid) setTimeout(() => this.focusValidationField(invalid.path));
     }
     return false;
   }
@@ -978,34 +1184,37 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
       ...(!branch && (this.isTypeA() || this.usesCommercialTerms()) ? [field(this.isTypeA() ? 'Nombre comercial' : 'Nombre comercial / Acopiadora', value.commercial_name, true)] : []),
       ...(!branch && this.isTypeA() ? [field('Tipo de entidad', option(this.entityTypes, value.entity_type)), field('Teléfono(s) empresa', value.corporate_phone), field('Celular corporativo', value.corporate_cellphone), field('Correo electrónico', value.corporate_email), field('Página web', value.website, true)] : []),
     ])];
-    sections.push(section(2, 'Sector & Ubicación Geográfica', 'emerald', 'fa-map-location-dot', [
+    if (this.isTypeDF() && !branch) {
+      sections[0].fields.push(field('Número celular', value.cellphone), field('Ciudad', value.city), field('Zona / Barrio', value.zone), field('Dirección', value.direction, true));
+    }
+    if (!this.isTypeDF()) sections.push(section(2, 'Sector & Ubicación Geográfica', 'emerald', 'fa-map-location-dot', [
       field('Departamento', value.department), field(this.isTypeB() ? 'Zona / Sector' : 'Zona / Barrio', value.zone),
       field('Dirección empresa', value.direction, true), field('Latitud', value.latitude), field('Longitud', value.longitude),
       field('Referencia geográfica', value.geolocation_text, true),
     ], [], true));
-    {
+    if (!this.isTypeDF()) {
       const repeated = branch || this.supportsMultipleContacts();
       const contactFields = repeated ? [] : [field('Nombre persona de contacto', value.name_contact), field('Celular persona de contacto', value.cellphone_contact),
         ...(this.formP.id_category.view ? [field('Categoría principal', option(this.categories(), value.id_category))] : []),
         ...(this.formP.workAreaOrPositionOrUnit.view ? [field(this.formP.workAreaOrPositionOrUnit.label, value.workAreaOrPositionOrUnit)] : []),
-        field('Frecuencia', this.getFrequencyLabel(value.frequency)), ...(this.formP.companyContacts.view ? [field('Contactos empresa', value.companyContacts)] : []),
+        field('Frecuencia observada (90 días)', this.displayedProviderFrequency()), ...(this.formP.companyContacts.view ? [field('Contactos empresa', value.companyContacts)] : []),
       ];
       if (repeated && !this.supportsBranches()) {
         if (this.formP.id_category.view) contactFields.push(field('Categoría principal', option(this.categories(), value.id_category)));
         if (this.formP.workAreaOrPositionOrUnit.view) contactFields.push(field(this.formP.workAreaOrPositionOrUnit.label, value.workAreaOrPositionOrUnit));
-        contactFields.push(field('Frecuencia', this.getFrequencyLabel(value.frequency)));
+        contactFields.push(field('Frecuencia observada (90 días)', this.displayedProviderFrequency()));
         if (this.formP.companyContacts.view) contactFields.push(field('Contactos empresa', value.companyContacts));
       }
       sections.push(section(3, 'Contacto Comercial', 'blue', 'fa-user-tie', contactFields,
         repeated ? (value.contacts || []).filter((contact: any) => contact.full_name).map((contact: any, index: number) => ({
-          title: `Contacto ${index + 1}${contact.is_main_contact ? ' · Principal' : ''}`,
+          title: `Contacto ${index + 1}${contact.is_main_contact ? ' · Principal' : ''}${contact.status === false ? ' · Inactivo' : ''}`,
           fields: [field('Nombre completo', contact.full_name), field('Celular', contact.cellphone), field('Correo', contact.email), ...(this.supportsBranches() ? [field('Sucursal / departamento habilitado', contact.department)] : []), field('Comentarios', contact.comments, true)],
         })) : []));
     }
     sections.push(section(4, 'Modalidad de Operación y Material', 'amber', 'fa-boxes-stacked', [
       field('Categoría(s) de material entregado', (value.id_categories || []).map((id: string) => option(this.categories(), id)).join(', ')),
       field('Producto(s) según categoría seleccionada', (value.material_ids || []).map((id: number) => this.materialName(id)).join(', ')),
-      field('Frecuencia de venta', this.getFrequencyLabel(value.frequency)), field('Modo de frecuencia', 'Automático'),
+      field('Frecuencia observada (90 días)', this.displayedProviderFrequency()), field('Modo de frecuencia', 'Automático'),
       field('Modalidad de atención', option(this.serviceModes, value.service_mode)),
     ], this.isTypeB() ? (value.wholesale_materials || []).map((material: any) => ({
       title: this.materialName(material.id_product),
@@ -1022,17 +1231,17 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
         field('Instrucciones de manejo comercial', value.commercial_observations),
         ...(this.isTypeA() ? [field('Observaciones de contacto', value.contact_observations, true)] : []),
       ]));
-      if (!this.isTypeA()) sections.push(section(6, 'Requerimientos Documentales', 'rose', 'fa-file-shield', [
+      if (this.isTypeA() || this.isTypeB()) sections.push(section(6, 'Requerimientos Documentales', 'rose', 'fa-file-shield', [
         field('¿Requiere certificado?', value.requires_certificate),
         field('¿Requiere informe de trazabilidad?', value.requires_traceability_report),
       ]));
     }
-    sections.push(section(this.isTypeA() ? 6 : 7, 'Información bancaria de la sede', 'cyan', 'fa-building-columns', [],
+    sections.push(section(this.isTypeA() || this.isTypeB() ? 7 : 6, 'Información bancaria de la sede', 'cyan', 'fa-building-columns', [],
       (value.bankAccounts || []).filter((account: any) => account.status !== false).map((account: any, index: number) => ({
         title: `Cuenta ${index + 1}${account.is_main ? ' · Principal' : ''}`,
         fields: [field('Banco', this.banks().find(bank => Number(bank.id) === Number(account.id_bank))?.name), field('Titular de cuenta', account.account_holder), field('N.º de cuenta', account.account_number), field('Tipo de cuenta', option(this.accountTypes, account.account_type)), field('Moneda', account.currency)],
       }))));
-    sections.push(section(this.isTypeA() ? 7 : 8, 'Observaciones Generales y Estado del Proveedor', 'slate', 'fa-note-sticky', [field('Observaciones generales', value.general_observations, true), field('Estado del proveedor', value.status === false ? 'Inactivo' : 'Activo')]));
+    sections.push(section(this.isTypeA() || this.isTypeB() ? 8 : 7, 'Observaciones Generales y Estado del Proveedor', 'slate', 'fa-note-sticky', [field('Observaciones generales', value.general_observations, true), field('Estado del proveedor', value.status === false ? 'Inactivo' : 'Activo')]));
     return sections;
   }
   exportingSheet = signal(false);
@@ -1092,7 +1301,7 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
 
   initializeLocationMap() {
     setTimeout(() => {
-      if (!this.providersService.showModal || this.activeTab() === 'summary' || !this.locationMap?.nativeElement) return;
+      if (!this.providersService.showModal || this.activeTab() === 'summary' || this.isTypeDF() || !this.locationMap?.nativeElement) return;
       if (this.map?.getContainer() === this.locationMap.nativeElement) {
         this.map.invalidateSize();
         return;
@@ -1155,7 +1364,7 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
 
   providerTypeCode(): string {
     const code = String(this.providerForm.get('id_type_provider')?.value?.code || 'A').toUpperCase();
-    return ['A', 'B', 'C', 'D', 'E', 'F'].includes(code) ? code : 'A';
+    return ['A', 'B', 'C', 'D', 'F'].includes(code) ? code : 'A';
   }
 
   private setMapLocation(latitude: number, longitude: number, center = true, source: LocationSource = 'manual') {
@@ -1337,6 +1546,7 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.identityChecksSub.unsubscribe();
     this.frequencyRequest?.unsubscribe();
     this.map?.remove();
     this.isEditSub$.unsubscribe();
@@ -1373,11 +1583,11 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
   getAllTypes() {
     this.types.set([]);
     this.providersService.getAllTypesProvider().subscribe(resp => {
-      const formattedType = resp.typesProvider.map(type => ({
+      const formattedType = sortProviderTypes(resp.typesProvider.map(type => ({
         name: type.name,
         id: type.id!.toString(),
-        code: type.code,
-      }));
+        code: String(type.code || '').toUpperCase(),
+      }))) as Array<{ name: string; id: string; code: string }>;
       this.types.set(formattedType);
       const selectedTypeId = String(this.providerForm.get('id_type_provider')?.value?.id || '');
       const selectedType = formattedType.find(type => type.id === selectedTypeId);
@@ -1385,14 +1595,44 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
         this.providerForm.get('id_type_provider')?.setValue(selectedType, { emitEvent: false });
         this.changeLabelAndForm();
       } else if(formattedType.length > 0 && !this.providerForm.get('id')?.value) {
-        this.providerForm.get('id_type_provider')?.setValue({
-          name: formattedType[0].name,
-          id: formattedType[0].id!.toString(),
-          code: formattedType[0].code,
-        });
+        const defaultType = this.canManageProviderClassification()
+          ? formattedType.find(type => type.code === 'A') || null
+          : null;
+        this.providerForm.get('id_type_provider')?.setValue(defaultType);
         this.changeLabelAndForm();
       }
     });
+  }
+
+  canManageProviderClassification(): boolean {
+    return ['COMERCIAL', 'ADMINISTRADOR'].includes(this.validatorsService.user()?.role || '');
+  }
+
+  providerTypeOptions() {
+    return this.types().map(type => ({
+      ...type,
+      disabled: !this.canManageProviderClassification() && type.code !== 'F',
+    }));
+  }
+
+  onProviderTypeChanged(event: { value?: { id?: string | number } | string | number }): void {
+    const control = this.providerForm.get('id_type_provider');
+    const value = event?.value ?? control?.value;
+    const selectedId = typeof value === 'object' && value !== null ? value.id : value;
+    const selectedType = this.types().find(type => String(type.id) === String(selectedId));
+    if (!control || !selectedType) return;
+
+    const currentId = String(control.value?.id ?? '');
+    const isEditing = Boolean(this.providerForm.get('id')?.value);
+    if (isEditing && !this.canManageProviderClassification() && currentId !== selectedType.id) {
+      const currentType = this.types().find(type => type.id === currentId);
+      if (currentType) control.setValue(currentType, { emitEvent: false });
+      return;
+    }
+
+    control.setValue(selectedType, { emitEvent: false });
+    this.validationAttempted.set(false);
+    this.changeLabelAndForm();
   }
 
   newProvider() {
@@ -1450,7 +1690,7 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     const draftKey = this.registrationDraftKey();
     this.loading.set(true);
     const formProvider = this.buildProviderPayload();
-    const request$ = id_type_provider?.code === 'A' && formProvider.company_id
+    const request$ = formProvider.company_id
       ? this.uploadPendingDocuments(Number(formProvider.company_id)).pipe(switchMap(() => this.providersService.updateCommercialCompany(Number(formProvider.company_id), { company: this.buildCompanyProfile(id_type_provider), headquarters: this.buildSiteProfile(id_type_provider, 'HEADQUARTERS') })))
       : this.providersService.putUpdate({ ...formProvider, id_type_provider: Number(id_type_provider.id) });
     request$.pipe(
@@ -1498,9 +1738,19 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
 
   loadCommercialUsers() {
     this.providersService.getManagementCatalogs().subscribe({
-      next: ({ catalogs }) => this.commercialUsers.set((catalogs.users || []).filter(user => String(user.role || '').trim().toUpperCase() === 'COMERCIAL')),
+      next: ({ catalogs }) => this.commercialUsers.set((catalogs.users || []).filter(user => ['ADMINISTRADOR', 'ADMINISTRADORA', 'COMERCIAL'].includes(String(user.role || '').trim().toUpperCase()))),
       error: () => this.commercialUsers.set([])
     });
+  }
+
+  selectedCategoryCount(): number {
+    const categories = this.providerForm.get('id_categories')?.value;
+    return Array.isArray(categories) ? categories.length : 0;
+  }
+
+  selectedMaterialCount(): number {
+    const materials = this.providerForm.get('material_ids')?.value;
+    return Array.isArray(materials) ? materials.length : 0;
   }
 
   onCategoriesChange(selectedCategoryCodes: string[]) {
@@ -1621,6 +1871,14 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     if (!freq) return '—';
     const found = PROVIDER_FREQUENCIES.find(f => f.value === freq);
     return found ? found.label : freq;
+  }
+
+  displayedProviderFrequency(): string {
+    const analysis = this.frequencyAnalysis();
+    if (this.providersService?.isInfo && analysis) {
+      return this.getFrequencyLabel(analysis.has_sufficient_history ? analysis.frequency : 'UNDETERMINED');
+    }
+    return this.getFrequencyLabel(this.providerForm.get('frequency')?.value);
   }
 
   loadPurchasesHistory(providerId?: number, page = this.purchaseHistoryPage()) {
@@ -1746,7 +2004,8 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
       is_main_contact: true, status: true,
     }] : []);
     return {
-      id: value.id || undefined, id_provider_company: value.company_id || null, site_role: role,
+      id: value.id || undefined, id_provider_company: value.company_id || null,
+      id_type_provider: Number(providerType.id), site_role: role,
       id_sucursal: Number(value.id_sucursal || this.validatorsService.id_sucursal()) || null,
       enabled_sucursal_ids: (value.enabled_sucursal_ids || []).map(Number),
       full_names: String(value.site_name || value.full_names || '').trim(), number_document: String(value.number_document || '').trim(),
@@ -1782,15 +2041,12 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     });
     this.serverErrors.set(grouped);
     this.markServerErrorControls(grouped);
-    const message = errors[0]?.msg || 'No fue posible guardar la ficha. Revise los campos marcados.';
     this.validationAttempted.set(true);
-    Swal.fire({ icon: 'warning', title: 'Ficha incompleta', text: message }).then(() => {
-      const first = this.validationMessages(false)[0];
-      const field = errors[0]?.field;
-      const path = this.serverErrorField(field || '', message);
-      if (path) this.focusValidationField(path);
-      else if (first) this.focusValidationField(first.path);
-    });
+    const first = this.validationMessages(false)[0];
+    const field = errors[0]?.field || '';
+    const path = this.serverErrorField(field, errors[0]?.msg || '');
+    if (path) setTimeout(() => this.focusValidationField(path));
+    else if (first) setTimeout(() => this.focusValidationField(first.path));
   }
 
   private errorSection(message: string): string {
@@ -1827,8 +2083,13 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     ].filter(([field]) => !String(this.providerForm.get(field)?.value || '').trim());
     if (!missingFields.length) return true;
     this.saveRegistrationDraft(false);
-    missingFields.forEach(([field]) => this.providerForm.get(field)?.setErrors({ required: true }));
-    Swal.fire({ icon: 'warning', title: 'Datos generales incompletos', text: `Para una empresa Tipo A registre ${missingFields.map(([, label]) => label).join(' y ')}.` }).then(() => this.focusValidationField(missingFields[0][0]));
+    missingFields.forEach(([field]) => {
+      const control = this.providerForm.get(field);
+      control?.setErrors({ ...(control.errors || {}), required: true });
+      control?.markAsTouched();
+    });
+    this.validationAttempted.set(true);
+    setTimeout(() => this.focusValidationField(missingFields[0][0]));
     return false;
   }
 
@@ -2011,27 +2272,18 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
       case 'D':
         this.formP = {
           ...defaultFormConfig,
-          full_names: { label: 'Nombre Completo Minorista', view: true },
-          direction: { label: 'Dirección de la acopiadora minorista', view: true },
+          full_names: { label: 'Nombre completo / razón social', view: true },
+          direction: { label: 'Dirección / ubicación', view: true },
           number_document: { label: 'CI / NIT', view: true },
-        };
-        break;
-      case 'E':
-        this.formP = {
-          ...defaultFormConfig,
-          full_names: { label: 'Nombre completo', view: true },
-          number_document: { label: 'CI / NIT', view: true },
-          direction: { label: 'Dirección', view: true },
         };
         break;
       case 'F':
         this.formP = {
           ...defaultFormConfig,
-          full_names: { label: 'Nombre de empresa pública', view: true },
-          number_document: { label: 'NIT empresa', view: true },
-          direction: { label: 'Dirección empresa', view: true },
-          companyContacts: { label: 'Contactos empresa', view: true },
-          workAreaOrPositionOrUnit: { label: 'Área de trabajo o cargo', view: true },
+          full_names: { label: 'Nombre completo / razón social', view: true },
+          number_document: { label: 'CI / NIT', view: true },
+          direction: { label: 'Dirección / ubicación', view: true },
+          cellphone: { label: 'Celular principal', view: true },
         };
         break;
       default:
@@ -2069,7 +2321,7 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
         control?.updateValueAndValidity({ emitEvent: false });
       }
     });
-    for (const field of ['full_names', 'department', 'id_commercial_user', 'origin_channel', 'relationship_status', 'material_ids']) {
+    for (const field of ['full_names', 'department', 'id_commercial_user', 'origin_channel', 'relationship_status', 'material_ids', 'service_mode']) {
       const control = this.providerForm.get(field);
       if (!control) continue;
       if (!control.hasValidator(Validators.required)) control.addValidators(Validators.required);
@@ -2090,7 +2342,7 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     const primaryContact = this.providerForm.get('name_contact');
     for (const field of ['cellphone', 'cellphone_contact', 'name_contact', 'companyContacts', 'workAreaOrPositionOrUnit']) {
       const control = this.providerForm.get(field);
-      if (this.isTypeD() && ['cellphone', 'companyContacts'].includes(field)) control?.disable({ emitEvent: false });
+      if (this.isTypeD() && field === 'companyContacts') control?.disable({ emitEvent: false });
       else control?.enable({ emitEvent: false });
     }
     if (this.supportsMultipleContacts() || this.isTypeD()) primaryContact?.removeValidators(Validators.required);
@@ -2116,5 +2368,6 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     if (!this.supportsBranches() && this.activeTab() === 'branches') {
       this.setActiveTab('company');
     }
+    if (!this.isTypeDF() && this.activeTab() === 'company') this.initializeLocationMap();
   }
 }

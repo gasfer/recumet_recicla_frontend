@@ -177,6 +177,7 @@ describe('SidebarComponent permission filtering', () => {
       .filter(item => item.link === '/outputs/clients');
     expect(clientLinks.length).toBe(1);
     expect(sales?.subItems).toContain(clientLinks[0]);
+    expect(sales?.subItems?.some(item => item.label === 'Reporte de ventas')).toBeFalse();
     for (const label of ['Dashboard', 'Reportes']) {
       const group = component.menuGroups.find(item => item.title === label);
       expect(group?.directItem?.link).toBeTruthy();

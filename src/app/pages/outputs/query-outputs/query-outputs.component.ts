@@ -171,6 +171,7 @@ export class QueryOutputsComponent {
     {name: 'USUARIO', code: 'user.full_names'},
   ]);
   loading      = signal(false);
+  loadError    = signal('');
   rows         = signal(50);
   page         = signal(1);
   type         = signal('');
@@ -204,6 +205,7 @@ export class QueryOutputsComponent {
     if(!this.formReport.valid) return;
     this.formParamsByForm();
     if(!query) {this.loading.set(true);} //not loading in search
+    this.loadError.set('');
     this.outputService.getAllAndSearchOutputs(page,limit,this.paramsSearch(),type,query,this.fieldSort(),this.order()).subscribe({
       next: (resp) => {
         this.outputs.set(resp.outputs);
@@ -295,7 +297,10 @@ export class QueryOutputsComponent {
         this.cols()[8].footer =  this.pipeNumber.transform(totalOutput,this.decimal()) ?? '0';
       },
       complete: () =>  this.loading.set(false),
-      error: () => this.loading.set(false)
+      error: (error) => {
+        this.loading.set(false);
+        this.loadError.set(this.apiError(error, 'No se pudo consultar las ventas. Verifique los filtros e intente nuevamente.'));
+      }
     });
   }
 
@@ -317,7 +322,7 @@ export class QueryOutputsComponent {
           this.outputService.deleteOutput(output.id).subscribe({
             complete: () => resolve(true),
             error: (err) => {
-              Swal.showValidationMessage(`Ops...! Lamentablemente no se puedo realizar la solicitud`);
+              Swal.showValidationMessage(this.apiError(err, `No se pudo anular la venta ${output.cod}.`));
               resolve(false);
             }
           });
@@ -378,7 +383,7 @@ export class QueryOutputsComponent {
     this.clientHistoryLoading.set(true);
     this.clientsService.getSalesHistory(clientId, { ...params }).subscribe({
       next: history => this.clientHistory.set(history),
-      error: () => { this.clientHistoryLoading.set(false); Swal.fire('Historial no disponible', 'No se pudieron cargar las ventas del cliente.', 'error'); },
+      error: error => { this.clientHistoryLoading.set(false); Swal.fire('Historial no disponible', this.apiError(error, 'No se pudieron cargar las ventas de este cliente.'), 'error'); },
       complete: () => this.clientHistoryLoading.set(false),
     });
   }
@@ -439,7 +444,7 @@ export class QueryOutputsComponent {
             next: (data) => { Swal.close(); this.pdfActions.show(data, 'reporte_ventas.pdf', 'Reporte de ventas'); },
             error: (err) => {
               Swal.close();
-              this.showReportError();
+              this.showReportError(err);
             },
           });
         });
@@ -464,7 +469,7 @@ export class QueryOutputsComponent {
             },
             error: (err) => {
               Swal.close();
-              this.showReportError();
+              this.showReportError(err);
             },
           });
         });
@@ -487,7 +492,7 @@ export class QueryOutputsComponent {
             next: (data) => { Swal.close(); this.pdfActions.show(data, 'reporte_ventas_detalle.pdf', 'Detalle de ventas'); },
             error: (err) => {
               Swal.close();
-              this.showReportError();
+              this.showReportError(err);
             },
           });
         });
@@ -512,7 +517,7 @@ export class QueryOutputsComponent {
             },
             error: (err) => {
               Swal.close();
-              this.showReportError();
+              this.showReportError(err);
             },
           });
         });
@@ -520,13 +525,19 @@ export class QueryOutputsComponent {
     });
   }
 
-  private showReportError() {
+  private showReportError(error: any) {
     Swal.fire({
-      title: 'No se pudo generar el reporte',
-      text: 'Verifique los filtros e intente nuevamente.',
+      title: 'No se pudo generar el reporte de ventas',
+      text: this.apiError(error, 'Verifique las fechas, sucursal y filtros seleccionados e intente nuevamente.'),
       icon: 'error',
       customClass: { container: 'sweetalert2' },
     });
+  }
+
+  private apiError(error: any, fallback: string): string {
+    const errors = error?.error?.errors;
+    if (Array.isArray(errors) && errors.length) return errors.map((item: any) => item?.msg).filter(Boolean).join(' ');
+    return error?.error?.msg || error?.error?.message || fallback;
   }
 
   suggestedsClient(txtSearchClient: string){

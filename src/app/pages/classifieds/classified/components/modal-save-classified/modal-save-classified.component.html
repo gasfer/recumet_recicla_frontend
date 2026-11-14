@@ -38,8 +38,8 @@
                     [readonly]="true"
                     class="erp-input">
                 </p-inputNumber>
-                <small *ngIf="validatorsService.inputValid('quantity_product',formClassified)" class="erp-error-msg">
-                    Stock no válido
+                <small *ngIf="fieldError('quantity_product')" class="erp-error-msg" role="alert">
+                    {{ fieldError('quantity_product') }}
                 </small>
             </div>
         </div>
@@ -61,24 +61,22 @@
                   [class.ng-dirty]="validatorsService.inputValid('type_registry',formClassified)"
                   (onChange)="selectTypeRegistry()"
                 ></p-dropdown>
-                <small *ngIf="validatorsService.inputValid('type_registry',formClassified)" class="erp-error-msg">
-                    {{ validatorsService.inputValidMessage("type_registry",formClassified) }}
+                <small *ngIf="fieldError('type_registry')" class="erp-error-msg" role="alert">
+                    {{ fieldError('type_registry') }}
                 </small>
             </div>
 
             @if (formClassified.get('type_registry')?.value != 'SIN FICHA') {
             <div class="erp-field">
-                <label class="erp-label">Nro. de pesaje</label>
+                <label class="erp-label required">Nro. de pesaje</label>
                 <input type="text" pInputText [pKeyFilter]="validatorsService.expRegValidInput"
                     formControlName="number_registry" placeholder="EJ. 0001"
                     class="erp-input uppercase"
                     [class.ng-dirty]="validatorsService.inputValid('number_registry',formClassified)"/>
-                <small *ngIf="validatorsService.inputValid('number_registry',formClassified)" class="erp-error-msg">
-                    {{ validatorsService.inputValidMessage("number_registry",formClassified) }}
+                <small *ngIf="fieldError('number_registry')" class="erp-error-msg" role="alert">
+                    {{ fieldError('number_registry') }}
                 </small>
                 <small *ngIf="formClassified.get('number_registry')?.pending" class="erp-text-caption" aria-live="polite">Verificando número…</small>
-                <small *ngIf="formClassified.get('number_registry')?.hasError('registryNumberTaken')" class="erp-error-msg" role="alert">Este número ya está registrado para este tipo de clasificación en la sucursal.</small>
-                <small *ngIf="formClassified.get('number_registry')?.hasError('registryNumberCheckFailed')" class="erp-error-msg" role="alert">No se pudo verificar el número. Revise la conexión e inténtelo de nuevo.</small>
             </div>
             } @else {
             <div class="erp-field flex justify-end">
@@ -102,8 +100,8 @@
                   class="erp-input"
                   [class.ng-dirty]="validatorsService.inputValid('id_scale',formClassified)"
                 ></p-dropdown>
-                <small *ngIf="validatorsService.inputValid('id_scale',formClassified)" class="erp-error-msg">
-                    {{ validatorsService.inputValidMessage("id_scale",formClassified) }}
+                <small *ngIf="fieldError('id_scale')" class="erp-error-msg" role="alert">
+                    {{ fieldError('id_scale') }}
                 </small>
             </div>
             <div class="erp-field">
@@ -118,8 +116,8 @@
                     class="erp-input"
                     [class.ng-dirty]="validatorsService.inputValid('date_classified',formClassified)">
                 </p-calendar>
-                <small *ngIf="validatorsService.inputValid('date_classified',formClassified)" class="erp-error-msg">
-                    {{ validatorsService.inputValidMessage("date_classified",formClassified) }}
+                <small *ngIf="fieldError('date_classified')" class="erp-error-msg" role="alert">
+                    {{ fieldError('date_classified') }}
                 </small>
             </div>
         </div>

@@ -278,13 +278,13 @@ describe('Formulario de proveedor mayorista B', () => {
     expect(component.providerForm.get('latitude')?.value).toBe(-16.5);
   });
 
-  it('envía productos y varias cuentas para C, D, E y F sin contactos ocultos obligatorios', () => {
+  it('envía productos y varias cuentas para C, D y F sin contactos ocultos obligatorios', () => {
     const component = createComponent();
     component.addContact({ full_name: 'Segundo contacto', cellphone: '70000001', is_main_contact: false });
     const bank = { id_bank: 1, account_holder: 'Ana', account_number: '123', account_type: 'CAJA_AHORRO', currency: 'BOB', is_main: true };
     component.addBankAccount(bank);
     component.addBankAccount({ ...bank, account_number: '456', is_main: false });
-    for (const code of ['C', 'D', 'E', 'F']) {
+    for (const code of ['C', 'D', 'F']) {
       component.providerForm.patchValue({ id_type_provider: { code, id: '3' } });
       component.changeLabelAndForm();
       expect(component.contactRows.enabled).toBeTrue();
@@ -434,7 +434,7 @@ describe('Diseño de la información registrada', () => {
   });
 
   it('ordena tarjetas en dos columnas sin perder ni duplicar secciones por tipo', () => {
-    for (const code of ['A', 'B', 'C', 'D', 'E', 'F']) {
+    for (const code of ['A', 'B', 'C', 'D', 'F']) {
       const component = createInformation(code);
       const columns = component.informationColumns();
       expect(columns.length).toBe(2);
@@ -443,5 +443,47 @@ describe('Diseño de la información registrada', () => {
       expect(columns.flat().map(section => section.id).sort()).toEqual(component.informationSections().map(section => section.id).sort());
       expect(component.trackInformationColumn(0)).toBe(0);
     }
+  });
+});
+
+describe('Coherencia de datos por sede', () => {
+  it('carga el tipo, documento y frecuencia propios de la sede seleccionada', () => {
+    const component = Object.create(ModalProviderComponent.prototype) as ModalProviderComponent;
+    component.providerForm = new FormBuilder().group({
+      id: [1], id_type_provider: [{ id: '1', name: 'Empresa', code: 'A' }], site_name: ['Matriz'],
+      number_document: ['MATRIZ-NIT'], cellphone: ['70000000'], frequency: ['MONTHLY'], frequency_mode: ['automatic'],
+      service_mode: ['BOTH'], status: [true], id_sucursal: [3], enabled_sucursal_ids: [[3]],
+      department: ['Cochabamba'], city: ['Cochabamba'], zone: ['Centro'], direction: ['Dirección antigua'],
+      latitude: [null], longitude: [null], geolocation_text: [''], google_maps_url: [''], material_ids: [[]],
+    });
+    component.types = signal([
+      { id: '1', name: 'Empresa', code: 'A' },
+      { id: '2', name: 'Acopiador', code: 'B' },
+    ]);
+    component.creatingBranch = signal(false);
+    component.selectedBranchId = signal(null);
+    component.providersService = { isInfo: false } as any;
+    component.validatorsService = { id_sucursal: () => 3 } as any;
+    (component as any).mapDrafts = {};
+    spyOn(component, 'changeLabelAndForm');
+    spyOn(component as any, 'loadCollections');
+    spyOn(component, 'refreshMap');
+    spyOn(component, 'fetchFrequencyAnalysis');
+    spyOn(component, 'restoreRegistrationDraft');
+
+    component.selectCompanySite({
+      id: 8, id_type_provider: 2, full_names: 'Sucursal Norte', number_document: 'SUCURSAL-NIT',
+      cellphone: '71111111', frequency: 'WEEKLY', frequency_mode: 'manual', service_mode: 'PICKUP_BY_RECUMET',
+      status: true, site_role: 'BRANCH',
+      location: { branch_name: 'Sucursal Norte', department: 'Santa Cruz', city: 'Santa Cruz', address: 'Av. Nueva', is_main: true, status: true },
+      contacts: [], materials: [], bankAccounts: [],
+    });
+
+    expect(component.providerForm.get('id_type_provider')?.value.code).toBe('B');
+    expect(component.providerForm.get('number_document')?.value).toBe('SUCURSAL-NIT');
+    expect(component.providerForm.get('frequency')?.value).toBe('WEEKLY');
+    expect(component.providerForm.get('direction')?.value).toBe('Av. Nueva');
+    expect(component.changeLabelAndForm).toHaveBeenCalled();
+    expect((component as any).buildSiteProfile({ id: '2' }, 'BRANCH').id_type_provider).toBe(2);
   });
 });

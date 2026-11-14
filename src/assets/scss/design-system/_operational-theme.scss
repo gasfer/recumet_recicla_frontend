@@ -170,8 +170,8 @@ body .reception-query-page__empty-state span { color: var(--color-text-muted); }
 body .reception-query-page app-table { display: block; min-width: 0; }
 /* Confirmación de recepción: modal amplio y tabla desplazable dentro del diálogo. */
 body .p-dialog.reception-approval-dialog {
-  width: min(96vw, 1280px);
-  max-width: calc(100vw - 1rem);
+  width: min(96vw, 1280px) !important;
+  max-width: calc(100vw - 1rem) !important;
   max-height: calc(100dvh - 1rem);
   margin: .5rem;
 }

@@ -23,6 +23,7 @@ export class ModalApprovedTransferComponent {
   decimalFormat     = inject( DecimalFormatService );
   loading           = signal( false );
   mermaProducts     = signal<Product[]>([]);
+  mermaProductsError = signal('');
 
   transfer          = signal<Transfer|undefined>(undefined);
   _id_transfer = 0;
@@ -43,9 +44,13 @@ export class ModalApprovedTransferComponent {
     this.productsService.getDifferenceProducts().subscribe({
       next: ({ products }) => {
         this.mermaProducts.set(products);
+        this.mermaProductsError.set('');
         this.checkObservationsRequirement();
       },
-      error: () => this.mermaProducts.set([])
+      error: (error) => {
+        this.mermaProducts.set([]);
+        this.mermaProductsError.set(this.apiError(error, 'Verifique su conexión e intente volver a cargar el catálogo.'));
+      }
     });
   }
 
@@ -92,7 +97,13 @@ export class ModalApprovedTransferComponent {
           });
         }
         this.checkObservationsRequirement();
-      }
+      },
+      error: (error) => Swal.fire({
+        title: 'No se pudo cargar el traslado',
+        text: this.apiError(error, 'Actualice la lista y vuelva a abrir la recepción.'),
+        icon: 'error',
+        customClass: { container: 'swal-alert' },
+      }),
     });
   }
 
@@ -270,6 +281,12 @@ getTotalDiffClass(): string {
         this.resetModal();
         this.save$.next(true);
       },
+      error: (error) => Swal.fire({
+        title: 'No se pudo confirmar la recepción',
+        text: this.apiError(error, 'La recepción no se guardó. Revise los datos e intente nuevamente.'),
+        icon: 'error',
+        customClass: { container: 'swal-alert' },
+      }),
     })
 
   }
@@ -295,6 +312,29 @@ getTotalDiffClass(): string {
     });
     this.detailsFormArray.clear();
     this.transfer.set(undefined);
+    this.mermaProductsError.set('');
+  }
+
+  private apiError(error: any, fallback: string): string {
+    const errors = error?.error?.errors;
+    const message = Array.isArray(errors) && errors.length
+      ? errors.map((item: any) => item?.msg).filter(Boolean).join(' ')
+      : error?.error?.msg || error?.error?.message || fallback;
+    const diagnostics = errors?.flatMap((item: any) => Array.isArray(item?.details) ? item.details : []) || [];
+    const detailText = diagnostics.map((item: any) => {
+      const product = item.product_cod || `producto ${item.product_id}`;
+      return `${product}, sucursal ${item.sucursal_id}, almacén ${item.storage_id}: Stock ${item.stock ?? 'sin dato'}, Kardex ${item.kardex ?? 'sin dato'}`;
+    }).join('; ');
+    const trackingId = error?.error?.tracking_id;
+    return `${message}${detailText ? ` Diferencias Stock–Kardex: ${detailText}. No se confirmó la recepción.` : ''}${trackingId ? ` Código de seguimiento: ${trackingId}.` : ''}`;
+  }
+
+  fieldError(control: AbstractControl | null, label: string): string {
+    if (!control?.touched || !control.errors) return '';
+    if (control.errors['required']) return `Debe completar ${label.toLowerCase()}.`;
+    if (control.errors['min'] && label === 'La cantidad recibida') return 'La cantidad recibida no puede ser negativa.';
+    if (control.errors['maxlength']) return `${label} no puede superar 500 caracteres.`;
+    return `Revise ${label.toLowerCase()}.`;
   }
 }
 

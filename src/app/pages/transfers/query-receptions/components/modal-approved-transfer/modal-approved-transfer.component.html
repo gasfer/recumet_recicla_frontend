@@ -19,8 +19,8 @@
                         formControlName="id_storage_received"
                         [class.ng-dirty]="validatorsService.inputValid('id_storage_received',approvedForm)"
                     ></p-dropdown>
-                    <small *ngIf="validatorsService.inputValid('id_storage_received',approvedForm)" class="erp-error-msg">
-                        {{ validatorsService.inputValidMessage("id_storage_received",approvedForm) }}
+                    <small *ngIf="fieldError(approvedForm.get('id_storage_received'), 'El almacén de ingreso')" class="erp-error-msg" role="alert">
+                        {{ fieldError(approvedForm.get('id_storage_received'), 'El almacén de ingreso') }}
                     </small>
                 </div>
                 <div class="erp-field">
@@ -35,8 +35,8 @@
                         [hourFormat]="'24'"
                         [class.ng-dirty]="validatorsService.inputValid('date_received',approvedForm)">
                     </p-calendar>
-                    <small *ngIf="validatorsService.inputValid('date_received',approvedForm)" class="erp-error-msg">
-                        {{ validatorsService.inputValidMessage("date_received",approvedForm) }}
+                    <small *ngIf="fieldError(approvedForm.get('date_received'), 'La fecha de recepción')" class="erp-error-msg" role="alert">
+                        {{ fieldError(approvedForm.get('date_received'), 'La fecha de recepción') }}
                     </small>
                 </div>
                 <div class="erp-field erp-col-full">
@@ -49,14 +49,17 @@
                         rows="2"
                         [class.ng-dirty]="validatorsService.inputValid('observations_received',approvedForm)"
                     ></textarea>
-                    <small *ngIf="validatorsService.inputValid('observations_received',approvedForm)" class="erp-error-msg">
-                        {{ validatorsService.inputValidMessage("observations_received",approvedForm) }}
+                    <small *ngIf="fieldError(approvedForm.get('observations_received'), 'La observación de recepción')" class="erp-error-msg" role="alert">
+                        {{ fieldError(approvedForm.get('observations_received'), 'La observación de recepción') }}
                     </small>
                 </div>
             </div>
         </section>
         <section class="erp-section erp-section--reception-differences" *ngIf="hasShortage()">
             <div class="erp-section-title"><i class="fa-solid fa-scale-unbalanced" aria-hidden="true"></i> Diferencia de peso</div>
+            <div *ngIf="mermaProductsError()" class="alert alert-danger mb-2" role="alert">
+                <strong>No se pudo cargar el catálogo de productos de diferencia:</strong> {{ mermaProductsError() }}
+            </div>
             <div class="erp-field">
                 <label class="erp-label required" for="reception-merma-product">Producto para registrar la diferencia</label>
                 <p-dropdown inputId="reception-merma-product" [options]="mermaProducts()"
@@ -106,14 +109,17 @@
 
                                     [locale]="decimalFormat.locale"
                                     mode="decimal"
-                                    [minFractionDigits]="0"
-                                    [maxFractionDigits]="4"
+                                    [minFractionDigits]="decimalFormat.decimals()"
+                                    [maxFractionDigits]="decimalFormat.decimals()"
                                     [showButtons]="true"
                                     decrementButtonClass="p-button-secondary"
                                     incrementButtonClass="p-button-primary"
                                     [placeholder]="decimalFormat.format(0)"
                                     [min]="0"
                                     [class.ng-dirty]="group.get('quantity_received')?.invalid" class="w-full"></p-inputNumber>
+                                <small *ngIf="fieldError(group.get('quantity_received'), 'La cantidad recibida')" class="erp-error-msg" role="alert">
+                                    {{ fieldError(group.get('quantity_received'), 'La cantidad recibida') }}
+                                </small>
                             </td>
                             <td class="text-center align-middle">
                                 <input
@@ -126,8 +132,8 @@
                                     [placeholder]="isProductObservationRequired(group) ? 'OBS. REQUERIDA *' : 'OBS. OPCIONAL'"
                                     [class.ng-dirty]="group.get('observation')?.invalid"
                                 />
-                                <small *ngIf="group.get('observation')?.touched && group.get('observation')?.invalid" class="erp-error-msg">
-                                    Observación requerida
+                                <small *ngIf="fieldError(group.get('observation'), 'La observación del producto')" class="erp-error-msg" role="alert">
+                                    {{ fieldError(group.get('observation'), 'La observación del producto') }}
                                 </small>
                             </td>
                             <td class="text-center align-middle text-erp-text">

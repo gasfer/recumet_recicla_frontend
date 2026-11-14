@@ -130,7 +130,6 @@ export class KardexFisicoComponent {
       field: 'index',
       header: 'Nº',
       style: 'min-width:50px;max-width:50px;text-align: center;',
-      isIndex: true,
       activeSortable: false,
     },
     {
@@ -153,6 +152,13 @@ export class KardexFisicoComponent {
       field: `product.unit.siglas`,
       header: 'UND',
       style: 'min-width:80px;max-width:80px;',
+      tooltip: true,
+      isText: true,
+    },
+    {
+      field: 'storage.name',
+      header: 'ALMACÉN',
+      style: 'min-width:140px;max-width:180px;',
       tooltip: true,
       isText: true,
     },
@@ -203,8 +209,8 @@ export class KardexFisicoComponent {
     { field: 'saldo', header: 'SALDO', style: 'min-width:105px;max-width:120px;text-align:right;', tooltip: true, isValueUpdate: true, tagValue: (value: number) => this.pipeNumber.transform(value, this.decimal()) },
   ]);
 
-  fieldSort = signal('product.category.name');
-  order = signal('desc');
+  fieldSort = signal('product.cod');
+  order = signal('ASC');
 
 
   ngOnInit(): void {
@@ -248,7 +254,7 @@ export class KardexFisicoComponent {
   private configureViews(allProducts: boolean): void {
     if (!allProducts) {
       this.activeView.set(this.PHYSICAL_SUMMARY);
-      this.fieldSort.set('product.category.name');
+      this.fieldSort.set('product.cod');
       this.order.set('ASC');
       const item: MenuItem = { label: 'ENTRADAS Y SALIDAS', icon: 'fa-solid fa-left-right', iconStyle: { color: 'var(--color-info)' } };
       this.searchItems.set([item]);
@@ -257,7 +263,7 @@ export class KardexFisicoComponent {
     }
 
     this.activeView.set(this.PHYSICAL_SUMMARY);
-    this.fieldSort.set('product.category.name');
+    this.fieldSort.set('product.cod');
     this.order.set('ASC');
     const summaryItem: MenuItem = {
       label: 'RESUMEN FÍSICO', icon: 'fa-solid fa-boxes-stacked', iconStyle: { color: 'var(--color-primary)' },
@@ -271,7 +277,7 @@ export class KardexFisicoComponent {
     this.activeView.set(view);
     this.applyCurrentDayToAllHistory();
     this.page.set(1);
-    this.fieldSort.set(view === this.ALL_HISTORY ? 'date' : 'product.category.name');
+    this.fieldSort.set(view === this.ALL_HISTORY ? 'date' : 'product.cod');
     this.order.set(view === this.ALL_HISTORY ? 'DESC' : 'ASC');
     const itemIndex = view === this.ALL_HISTORY ? 0 : 1;
     this.activeSearchItem.set(this.searchItems()[itemIndex] ?? this.searchItems()[0]);
@@ -464,13 +470,13 @@ const request$ = this.activeView() === this.ALL_HISTORY
                 return { ...col, footer: 'TOTALES' };
               }
               if (col.field === 'quantity_input') {
-                return { ...col, footer: this.pipeNumber.transform(totals.quantity_input, this.decimal()) || '0.0000' };
+                return { ...col, footer: String(totals.quantity_input || '—') };
               }
               if (col.field === 'quantity_output') {
-                return { ...col, footer: this.pipeNumber.transform(totals.quantity_output, this.decimal()) || '0.0000' };
+                return { ...col, footer: String(totals.quantity_output || '—') };
               }
               if (col.field === 'quantity_saldo') {
-                return { ...col, footer: this.pipeNumber.transform(totals.quantity_saldo, this.decimal()) || '0.0000' };
+                return { ...col, footer: String(totals.quantity_saldo || '—') };
               }
               return { ...col, footer: '' };
             }));

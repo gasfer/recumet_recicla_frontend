@@ -135,6 +135,7 @@ body[data-bs-theme='light'] {
   --color-border-hover: #9aa2b3;
   --color-sidebar-hover: #162238;
   --color-surface-hover: #f8fafc;
+  --color-table-row-hover: color-mix(in srgb, var(--color-surface) 86%, var(--color-text));
   --color-sidebar-search: color-mix(in srgb, var(--color-sidebar) 92%, var(--color-text-inverse));
   --color-overlay-mask: rgb(15 23 42 / 45%);
   --color-surface: rgb(var(--color-surface-rgb));
@@ -215,6 +216,7 @@ body[data-bs-theme='dark'] {
   --color-danger-soft-rgb: 127 29 29;
   --color-sidebar-hover: #162238;
   --color-surface-hover: color-mix(in srgb, var(--color-surface) 76%, var(--color-table-header));
+  --color-table-row-hover: color-mix(in srgb, var(--color-surface) 78%, black);
   --color-sidebar-search: color-mix(in srgb, var(--color-sidebar) 92%, var(--color-text-inverse));
   --color-overlay-mask: rgb(22 27 39 / 68%);
   --color-surface: rgb(var(--color-surface-rgb));
@@ -318,7 +320,7 @@ body[data-bs-theme='dark'] {
   --sidebar-active-text: #ffffff;
   --sidebar-border: var(--color-sidebar-border);
   --table-header-bg: var(--color-table-header);
-  --table-row-hover: var(--color-surface-hover);
+  --table-row-hover: var(--color-table-row-hover);
   --table-row-selected: var(--color-success-light);
   --overlay-bg: var(--color-overlay-mask);
 }
@@ -730,7 +732,11 @@ p-autocomplete.erp-input .p-inputtext {
 }
 
 .erp-table-row:hover td {
-  background-color: var(--color-surface-hover) !important;
+  background-color: var(--color-table-row-hover) !important;
+}
+
+body :is(table, .p-datatable-table) tbody > tr:is(:hover, :focus-within) > :is(td, th) {
+  background-color: var(--color-table-row-hover) !important;
 }
 
 .erp-table-cell-action {
@@ -891,7 +897,7 @@ body .p-datatable.app-table-scroll .p-datatable-thead > tr > th {
 }
 
 body .p-datatable.app-table-scroll tbody tr:hover .app-table-action-column {
-  background: var(--color-surface-hover) !important;
+  background: var(--color-table-row-hover) !important;
 }
 
 body .p-datatable.app-table-scroll .app-table-action-column .erp-table-cell-action {

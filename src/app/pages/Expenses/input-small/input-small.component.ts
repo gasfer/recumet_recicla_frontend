@@ -59,15 +59,16 @@ export class InputSmallComponent  {
     if(txtSearchProvider.length==0) {
       this.txtSearchProvider.set('');
       this.suggestedProviders.set([]);
+      this.loadingSearchProvider.set(false);
       return;
     }
     this.loadingSearchProvider.set(true);
     this.txtSearchProvider.set(txtSearchProvider);
     this.suggestedProviders.set([]);
-    this.providerService.getAllAndSearch(1, 1000, true, 'pos' ,txtSearchProvider)
+    this.providerService.getAvailableProvidersForPurchase(txtSearchProvider, this.validatorsService.id_sucursal())
         .subscribe({
           next: (resp) => { 
-            this.suggestedProviders.set(resp.providers.data);
+            this.suggestedProviders.set(resp.providers);
             this.loadingSearchProvider.set(false);
           },
           error: (err) => {

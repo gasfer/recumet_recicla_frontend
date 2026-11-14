@@ -66,8 +66,8 @@
   transition:.2s;
 }
 
-.p-datatable tbody tr:hover{
-  background:var(--color-success-light, var(--color-success-light));
+.p-datatable tbody tr:hover > td{
+  background:var(--color-table-row-hover);
 }
 
 .p-datatable td{

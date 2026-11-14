@@ -61,15 +61,6 @@ export class ProviderManagementFiltersComponent implements OnInit {
   branchOptions: Array<{ id: number; name: string; city?: string }> = [];
   userOptions: Array<{ label: string; value: number }> = [];
 
-  readonly grades = [
-    { code: 'A', label: 'A (Empresas)' },
-    { code: 'B', label: 'B (Talleres)' },
-    { code: 'C', label: 'C (Acopiadores)' },
-    { code: 'D', label: 'D (Mineras)' },
-    { code: 'E', label: 'E (Eventuales)' },
-    { code: 'F', label: 'F (Observado)' },
-  ];
-
   ngOnInit() { this.loadCatalogs(); }
 
   loadCatalogs() {

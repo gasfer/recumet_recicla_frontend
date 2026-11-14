@@ -671,7 +671,7 @@ export class ProvidersComponent implements OnInit, OnDestroy {
         name: type.name,
         id: type.id!.toString(),
         code: type.code,
-      })).sort((a, b) => a.name.localeCompare(b.name));
+      })).sort((a, b) => a.code.localeCompare(b.code, 'es', { sensitivity: 'base' }));
       formattedType.unshift(
         {code:'ALL', name:'TODOS',id: ''}
       )
@@ -690,7 +690,7 @@ export class ProvidersComponent implements OnInit, OnDestroy {
 
   clearInputs() {
     this.formReport.patchValue({
-      id_type_provider: '1',
+      id_type_provider: this.types().find(type => type.code === 'A') || null,
     });
   }
 
@@ -731,13 +731,20 @@ export class ProvidersComponent implements OnInit, OnDestroy {
     const columns = this.getDefaultColumns();
     const type = this.formReport.get('id_type_provider')?.value;
     switch (type?.code || 'ALL') {
-      case 'A': case 'F':
+      case 'A':
         return [...columns,
           { field: 'number_document', header: 'NIT', style:'min-width:120px;max-width:120px;', tooltip: true, isText: true },
           { field: 'direction', header: 'DIRECCIÓN', style:'min-width:200px;max-width:200px;', tooltip: true, isText: true },
           { field: 'name_contact', header: 'PERSONA NOMBRE', style:'min-width:150px;max-width:200px;', tooltip: true, isText: true },
           { field: 'cellphone_contact', header: 'PERSONA CELULAR', style:'min-width:120px;max-width:150px;', tooltip: true, isText: true },
          // { field: 'workAreaOrPositionOrUnit', header: 'AREA - UNIDAD', style:'min-width:120px;max-width:150px;', tooltip: true, isText: true },
+          { field: 'options', header: 'OPCIONES', style:'min-width:130px;max-width:130px;', isButton: true }
+        ];
+      case 'F':
+        return [...columns,
+          { field: 'number_document', header: 'CI / NIT', style:'min-width:120px;max-width:120px;', tooltip: true, isText: true },
+          { field: 'cellphone', header: 'CELULAR', style:'min-width:120px;max-width:140px;', tooltip: true, isText: true },
+          { field: 'direction', header: 'DIRECCIÓN', style:'min-width:200px;max-width:200px;', tooltip: true, isText: true },
           { field: 'options', header: 'OPCIONES', style:'min-width:130px;max-width:130px;', isButton: true }
         ];
       case 'B':
@@ -749,14 +756,7 @@ export class ProvidersComponent implements OnInit, OnDestroy {
       case 'C': case 'D':
         return [...columns,
           { field: 'number_document', header: 'CI / NIT', style:'min-width:120px;max-width:120px;', tooltip: true, isText: true },
-          { field: 'direction', header: type === 'C' ? 'ACOPIADORA MAYORISTA' : 'DIRECCIÓN ACOPIADORA MINORISTA', style:'min-width:200px;max-width:200px;', tooltip: true, isText: true },
-          { field: 'options', header: 'OPCIONES', style:'min-width:130px;max-width:130px;', isButton: true }
-        ];
-      case 'E':
-        return [...columns,
-          { field: 'number_document', header: 'CI / NIT', style:'min-width:120px;max-width:120px;', tooltip: true, isText: true },
-          { field: 'name_contact', header: 'PERSONA NOMBRE', style:'min-width:150px;max-width:200px;', tooltip: true, isText: true },
-          { field: 'cellphone_contact', header: 'PERSONA CELULAR', style:'min-width:120px;max-width:150px;', tooltip: true, isText: true },
+          { field: 'direction', header: type?.code === 'C' ? 'ACOPIADORA MAYORISTA' : 'DIRECCIÓN / UBICACIÓN', style:'min-width:200px;max-width:200px;', tooltip: true, isText: true },
           { field: 'options', header: 'OPCIONES', style:'min-width:130px;max-width:130px;', isButton: true }
         ];
       case 'ALL':

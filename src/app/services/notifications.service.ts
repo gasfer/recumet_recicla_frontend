@@ -66,7 +66,10 @@ export class NotificationsService {
       if (!socketUrl) return;
 
       this.socket = io(socketUrl, {
-        transports: ['polling', 'websocket'],
+        // Try WebSocket first to avoid failing the cross-origin polling
+        // handshake used by local development setups; keep polling as fallback.
+        transports: ['websocket', 'polling'],
+        tryAllTransports: true,
         autoConnect: true,
         reconnection: true,
         reconnectionAttempts: 5,

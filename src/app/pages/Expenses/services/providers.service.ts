@@ -1,9 +1,10 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { EventEmitter, Injectable, inject } from '@angular/core';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, map } from 'rxjs';
 import { GetAllProviders, GetAllTypesProvider, Provider } from '../interfaces/provider.interface';
 import { environment } from 'src/environments/environment';
 import { GetAllSectorProviders, Sector } from '../interfaces/sector.interface';
+import { sortProviderTypes } from 'src/app/core/constants/provider-type.constants';
 const base_url = environment.base_url;
 
 @Injectable({
@@ -102,7 +103,14 @@ getAllAndSearch(
 
   getAllTypesProvider(): Observable<GetAllTypesProvider>{
     let url = `${base_url}/provider/types`;
-    return this.http.get<GetAllTypesProvider>(url);
+    return this.http.get<GetAllTypesProvider>(url).pipe(
+      map(response => ({ ...response, typesProvider: sortProviderTypes(response.typesProvider || []) })),
+    );
+  }
+
+  getAvailableProvidersForPurchase(query: string, idSucursal: number): Observable<{ ok: boolean, providers: Provider[] }> {
+    const params = new HttpParams().set('query', query).set('id_sucursal', String(idSucursal));
+    return this.http.get<{ ok: boolean, providers: Provider[] }>(`${base_url}/provider/purchase-autocomplete`, { params });
   }
 
 

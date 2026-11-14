@@ -17,25 +17,28 @@ export interface Kardexes {
     to: number;
     data: Kardex[];
     totals?: {
-        quantity_input: number;
-        quantity_output: number;
-        quantity_saldo: number;
-        quantity_saldo_mp?: number;
-        quantity_saldo_pt?: number;
+        quantity_input: number | string;
+        quantity_output: number | string;
+        quantity_saldo: number | string | Record<string, number>;
+        quantity_saldo_mp?: Record<string, number>;
+        quantity_saldo_pt?: Record<string, number>;
     };
     categoryTotals?: {
         [categoryName: string]: {
-            quantity_input: number;
-            quantity_output: number;
-            quantity_saldo: number;
+            quantity_input: number | string;
+            quantity_output: number | string;
+            quantity_saldo: number | string;
         }
     };
     sucursalTotals?: {
         [sucursalId: string]: {
             name: string;
-            quantity_saldo: number;
-            quantity_saldo_mp: number;
-            quantity_saldo_pt: number;
+            quantity_saldo: Record<string, number>;
+            quantity_saldo_mp: Record<string, number>;
+            quantity_saldo_pt: Record<string, number>;
+            quantity_saldo_text?: string;
+            quantity_saldo_mp_text?: string;
+            quantity_saldo_pt_text?: string;
         }
     };
 }

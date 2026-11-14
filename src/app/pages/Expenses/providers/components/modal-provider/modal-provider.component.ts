@@ -134,15 +134,25 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
         code: type.code,
       }));
       this.types.set(formattedType);
-      if(formattedType.length > 0) {
-        this.providerForm.get('id_type_provider')?.setValue({
-          name: formattedType[0].name,
-          id: formattedType[0].id!.toString(),
-          code: formattedType[0].code,
-        });
+      const selectedTypeId = String(this.providerForm.get('id_type_provider')?.value?.id || '');
+      const selectedType = formattedType.find(type => type.id === selectedTypeId);
+      if (this.providerForm.get('id')?.value && selectedType) {
+        this.providerForm.get('id_type_provider')?.setValue(selectedType, { emitEvent: false });
+      } else if (formattedType.length > 0 && !this.providerForm.get('id')?.value) {
+        const defaultType = formattedType.find(type => type.code === (this.canManageProviderClassification() ? 'A' : 'F')) || formattedType[0];
+        this.providerForm.get('id_type_provider')?.setValue(defaultType);
         this.changeLabelAndForm();
       }
     });
+  }
+
+  canManageProviderClassification(): boolean {
+    return this.validatorsService.user()?.role === 'COMERCIAL';
+  }
+
+  providerTypeOptions() {
+    if (this.canManageProviderClassification() || this.providerForm.get('id')?.value) return this.types();
+    return this.types().filter(type => type.code === 'F');
   }
 
   newProvider() {
@@ -283,21 +293,10 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
       case 'D':
         this.formP = {
           ...defaultFormConfig,
-          full_names: { label: 'Nombre Completo Minorista', view: true },
-          direction: { label: 'Dirección de la acopiadora minorista', view: true },
+          full_names: { label: 'Nombre completo / razón social', view: true },
+          direction: { label: 'Dirección / ubicación', view: true },
           number_document: {label:'CI / NIT', view: true},
           mayorista: {  label: 'Mayorista o minorista', view: false},
-          name_contact: { label: 'Nombre de contacto', view: false },
-          cellphone_contact: { label: 'Celular de contacto', view: false },
-        };
-        break;
-        //domiciliarios nuevos
-      case 'E':
-        this.formP = {
-          ...defaultFormConfig,
-         full_names: { label: 'Nombre completo', view: true },
-          number_document: {label:'CI / Nit', view: true},
-          direction: { label: '', view: true },
           name_contact: { label: 'Nombre de contacto', view: false },
           cellphone_contact: { label: 'Celular de contacto', view: false },
         };
@@ -305,11 +304,11 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
       case 'F':
         this.formP = {
           ...defaultFormConfig,
-          full_names: { label: 'Nombre de empresa publica', view: true },
-          number_document: {label:'Nit empresa', view: true},
-          direction: { label: 'Dirección empresa', view: true },
-          companyContacts: { label: 'Contactos empresa', view:true },
-          workAreaOrPositionOrUnit: {label: 'Área de trabajo o cargo o unidad dependiente', view: true},
+          full_names: { label: 'Nombre completo / razón social', view: true },
+          number_document: {label:'CI / NIT', view: true},
+          direction: { label: 'Dirección / ubicación', view: true },
+          name_contact: { label: 'Nombre de contacto', view: false },
+          cellphone_contact: { label: 'Celular de contacto', view: false },
         };
         break;
       default:

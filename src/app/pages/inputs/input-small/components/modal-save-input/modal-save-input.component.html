@@ -31,15 +31,34 @@
           <label class="erp-label required">Proveedor</label>
           <div class="erp-toggle-pill">
             <i class="fa-solid fa-truck-moving text-erp-text-muted"></i>
-            <span class="grow truncate font-bold text-xs">
-              {{ providerSelect() ? (providerSelect()?.number_document + ' · ' + providerSelect()?.full_names) : 'SELECCIONE UN PROVEEDOR' }}
+            <span class="grow min-w-0 flex flex-col text-left">
+              <strong class="truncate text-xs">{{ providerSelect() ? ((providerSelect()?.number_document || 'Sin CI/NIT') + ' · ' + providerSelect()?.full_names) : 'SELECCIONE UN PROVEEDOR' }}</strong>
+              <small *ngIf="providerSelect()" class="text-erp-text-muted text-[10px]">
+                Tipo {{ providerSelect()?.type?.code || 'F' }} · {{ providerSelect()?.estado_registro === 'PENDIENTE' ? 'Pendiente de validación comercial' : providerSelect()?.estado_registro === 'VALIDADO' ? 'Validado comercialmente' : 'Estado comercial sin registrar' }}
+              </small>
             </span>
             <button *ngIf="providerSelect()" type="button" class="erp-btn erp-btn-sm erp-btn-outline-danger py-0 px-1 border-0"
-              (click)="inputsService.providerSelect.set(undefined)" pTooltip="Quitar Proveedor" tooltipPosition="top">
+              (click)="clearSelectedProvider()" pTooltip="Quitar Proveedor" tooltipPosition="top">
               <i class="fa-solid fa-xmark"></i>
             </button>
           </div>
           <small *ngIf="!providerSelect()" class="erp-error-msg">Selecciona un proveedor</small>
+          <div *ngIf="inputsService.isEdit" class="provider-edit-provider-picker">
+            <label class="erp-label" for="purchaseEditProviderSearch">Cambiar proveedor</label>
+            <input id="purchaseEditProviderSearch" pInputText type="search" autocomplete="off"
+              [value]="providerSearch()" (input)="searchProvider($any($event.target).value)"
+              placeholder="Buscar por nombre, CI o NIT" class="erp-input w-full">
+            <small *ngIf="loadingProviderSearch()" class="text-erp-text-muted" role="status">Buscando proveedores…</small>
+            <ul *ngIf="providerSuggestions().length" class="provider-edit-provider-results" role="listbox" aria-label="Proveedores disponibles">
+              <li *ngFor="let provider of providerSuggestions()" role="option" aria-selected="false">
+                <button type="button" class="provider-edit-provider-option" (click)="selectProvider(provider)">
+                  <span><strong>{{ provider.full_names }}</strong><small>{{ provider.number_document || 'Sin CI/NIT' }} · {{ provider.type?.code || 'F' }}</small></span>
+                  <i class="fa-solid fa-arrow-turn-down-left" aria-hidden="true"></i>
+                </button>
+              </li>
+            </ul>
+            <small *ngIf="providerSearch() && !loadingProviderSearch() && !providerSuggestions().length" class="text-erp-text-muted" role="status">No hay otros proveedores disponibles que coincidan con la búsqueda.</small>
+          </div>
         </div>
 
         <div class="erp-field">

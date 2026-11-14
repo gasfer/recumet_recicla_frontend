@@ -34,6 +34,7 @@ export class QueryReceptionsComponent implements OnInit {
   pdfActions             = inject(PdfDocumentActionsService);
 
   loading         = signal(false);
+  loadError       = signal('');
   rows            = signal(50);
   page            = signal(1);
   type            = signal('');
@@ -134,6 +135,7 @@ export class QueryReceptionsComponent implements OnInit {
       this.setColsStatusReceived();
     }
      if(!query) {this.loading.set(true);} //not loading in search
+    this.loadError.set('');
     this.transfersService.getAllAndSearchTransfers(page,limit,this.paramsSearch(),type,query,this.fieldSort(),this.order()).subscribe({
       next: (resp) => {
         this.transfers.set(resp.transfers);
@@ -240,7 +242,10 @@ export class QueryReceptionsComponent implements OnInit {
         });
       },
       complete: () => this.loading.set(false),
-      error: () => this.loading.set(false)
+      error: (error) => {
+        this.loading.set(false);
+        this.loadError.set(this.apiError(error, 'No se pudo consultar las recepciones. Verifique los filtros y vuelva a intentar.'));
+      }
     });
   }
 
@@ -289,7 +294,7 @@ export class QueryReceptionsComponent implements OnInit {
         ).subscribe({
           next: () => resolve(true),
           error: (error) => {
-            const message = error?.error?.errors?.[0]?.msg || 'No se pudo anular la recepción.';
+            const message = this.apiError(error, 'No se anuló la recepción. Actualice la lista y verifique que siga habilitada para anulación.');
             Swal.showValidationMessage(message);
             resolve(false);
           },
@@ -330,6 +335,7 @@ export class QueryReceptionsComponent implements OnInit {
             next: (data) => { Swal.close(); this.pdfActions.show(data, 'reporte_recepciones.pdf', 'Reporte de recepciones'); },
             error: (err) => {
               Swal.close();
+              Swal.fire('No se pudo generar el reporte PDF', this.apiError(err, 'Verifique el período y las sucursales seleccionadas e intente nuevamente.'), 'error');
             },
           });
         });
@@ -354,6 +360,7 @@ export class QueryReceptionsComponent implements OnInit {
             },
             error: (err) => {
               Swal.close();
+              Swal.fire('No se pudo generar el reporte Excel', this.apiError(err, 'Verifique el período y las sucursales seleccionadas e intente nuevamente.'), 'error');
             },
           });
         });
@@ -406,6 +413,16 @@ export class QueryReceptionsComponent implements OnInit {
     this.query.set(query);
     this.getAllAndSearchTransfers(1,this.rows(),this.type(),this.query());
   }
+
+  private apiError(error: any, fallback: string): string {
+    const errors = error?.error?.errors;
+    const message = Array.isArray(errors) && errors.length
+      ? errors.map((item: any) => item?.msg).filter(Boolean).join(' ')
+      : error?.error?.msg || error?.error?.message || fallback;
+    const trackingId = error?.error?.tracking_id;
+    return trackingId ? `${message} Código de seguimiento: ${trackingId}.` : message;
+  }
+
   setColsStatusPending() {
     this.cols.set([{ field: 'cod', header: 'Código' , style:'min-width:100px;max-width:100px;', tooltip: true},
       { field: 'date_send', header: 'Fecha de envío' , style:'min-width:110px;max-width:150px;', tooltip: true, isDate: true},

@@ -17,7 +17,8 @@ export class ModalPreRegisterProviderComponent implements OnInit, OnDestroy {
   private validatorsService = inject(ValidatorsService);
   loading = signal(false);
   checkingDuplicate = signal(false);
-  duplicate = signal<Provider | undefined>(undefined);
+  duplicate = signal<(Provider & { match_quality?: string }) | undefined>(undefined);
+  possibleNameMatch = signal<{ full_names?: string; commercial_name?: string; match_quality?: string } | undefined>(undefined);
   private duplicateSubscription?: Subscription;
 
   form = this.fb.group({
@@ -29,26 +30,30 @@ export class ModalPreRegisterProviderComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.duplicateSubscription = this.form.valueChanges.pipe(
       map(value => ({
+        full_names: String(value.full_names || '').trim(),
         number_document: String(value.number_document || '').trim(),
         cellphone: String(value.cellphone || '').trim(),
       })),
-      distinctUntilChanged((previous, current) => previous.number_document === current.number_document && previous.cellphone === current.cellphone),
+      distinctUntilChanged((previous, current) => previous.full_names === current.full_names && previous.number_document === current.number_document && previous.cellphone === current.cellphone),
       switchMap((value) => {
-        if (!value.number_document && !value.cellphone) {
+        if (!value.full_names && !value.number_document && !value.cellphone) {
           this.checkingDuplicate.set(false);
           this.duplicate.set(undefined);
-          return of({ provider: undefined });
+          this.possibleNameMatch.set(undefined);
+          return of({ provider: undefined, matches: undefined });
         }
 
         this.checkingDuplicate.set(true);
         this.duplicate.set(undefined);
+        this.possibleNameMatch.set(undefined);
         return timer(350).pipe(
-          switchMap(() => this.providersService.checkDuplicate(value.number_document || undefined, value.cellphone || undefined)),
-          catchError(() => of({ provider: undefined })),
+          switchMap(() => this.providersService.checkDuplicate(value.number_document || undefined, value.cellphone || undefined, undefined, undefined, value.full_names || undefined)),
+          catchError(() => of({ provider: undefined, matches: undefined })),
         );
       }),
     ).subscribe((response) => {
       this.duplicate.set(response.provider);
+      this.possibleNameMatch.set(response.matches?.full_names || undefined);
       this.checkingDuplicate.set(false);
     });
   }
@@ -71,7 +76,7 @@ export class ModalPreRegisterProviderComponent implements OnInit, OnDestroy {
         this.reset();
       },
       error: (error) => {
-        if (error?.status === 409 && error?.error?.provider) this.duplicate.set(error.error.provider as Provider);
+        if (error?.status === 409 && error?.error?.provider) this.duplicate.set(error.error.provider as Provider & { match_quality?: string });
         this.loading.set(false);
       },
       complete: () => this.loading.set(false),
@@ -89,6 +94,7 @@ export class ModalPreRegisterProviderComponent implements OnInit, OnDestroy {
   reset() {
     this.form.reset();
     this.duplicate.set(undefined);
+    this.possibleNameMatch.set(undefined);
   }
 
   get visible() {

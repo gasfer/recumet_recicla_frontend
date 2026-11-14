@@ -41,7 +41,7 @@
                         <td class="app-u-min-width-100px-e79a03c">{{abono.monto_abono      | number:decimal()}}</td>
                         <!-- <td class="app-u-min-width-130px-b62dc2d">{{abono.total_abonado    | number:decimal()}}</td> -->
                         <!-- <td class="app-u-min-width-130px-b62dc2d">{{abono.restante_credito | number:decimal()}}</td> -->
-                        <td [pTooltip]="abono.user?.full_names" >{{abono.user?.full_names || 'Usuario no disponible'}}</td>
+                        <td [pTooltip]="abono.user.full_names">{{abono.user.full_names || 'Usuario no disponible'}}</td>
                         <td [pTooltip]="abono.comments" >{{abono.comments || '—'}}</td>
                         <td [pTooltip]="abono.type_payment" >{{abono.type_payment || '—' }}</td>
                         <td>

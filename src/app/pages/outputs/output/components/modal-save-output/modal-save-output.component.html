@@ -27,7 +27,7 @@
         <!-- Fila 1: Cliente + Tipo Venta + Camión abierto -->
         <div class="erp-form-grid mb-2">
           <div class="erp-field">
-            <label class="erp-label required">Cliente</label>
+            <label class="erp-label" [class.required]="formOutput.get('output_data.pay_to_credit')?.value">Cliente</label>
             <div class="erp-toggle-pill">
               <i class="fa-solid fa-truck-moving text-erp-text-muted"></i>
               <span class="grow truncate font-bold text-xs">
@@ -38,8 +38,8 @@
                 <i class="fa-solid fa-xmark"></i>
               </button>
             </div>
-            <small *ngIf="!clientSelect() && formOutput.get('output_data.pay_to_credit')!.value" class="erp-error-msg">
-              Selecciona un cliente para venta a crédito.
+            <small *ngIf="!clientSelect() && formOutput.get('output_data.pay_to_credit')!.value" class="erp-error-msg" role="alert">
+              Seleccione un cliente para registrar la venta a crédito.
             </small>
           </div>
 
@@ -57,8 +57,8 @@
                 <span class="text-xs font-semibold whitespace-nowrap">{{ formOutput.get('output_data.open_truck')!.value ? 'CAMIÓN ABIERTO' : 'CERRADO' }}</span>
               </div>
             </div>
-            <small *ngIf="validatorsService.inputValid('output_data.voucher',formOutput)" class="erp-error-msg">
-              {{ validatorsService.inputValidMessage("output_data.voucher",formOutput) }}
+            <small *ngIf="fieldError('output_data.voucher', 'el tipo de venta')" class="erp-error-msg" role="alert">
+              {{ fieldError('output_data.voucher', 'El tipo de venta') }}
             </small>
           </div>
         </div>
@@ -70,8 +70,8 @@
             <p-dropdown [options]="types_comprobante()" placeholder="Selecciona opción" optionLabel="name"
               optionValue="name" appendTo="body" formControlName="type_voucher" class="erp-input w-full"
               [class.ng-dirty]="validatorsService.inputValid('output_data.type_voucher',formOutput)"></p-dropdown>
-            <small *ngIf="validatorsService.inputValid('output_data.type_voucher',formOutput)" class="erp-error-msg">
-              {{ validatorsService.inputValidMessage("output_data.type_voucher",formOutput) }}
+            <small *ngIf="fieldError('output_data.type_voucher', 'el comprobante')" class="erp-error-msg" role="alert">
+              {{ fieldError('output_data.type_voucher', 'El comprobante') }}
             </small>
           </div>
 
@@ -80,8 +80,8 @@
             <p-dropdown [options]="scalas()" placeholder="Selecciona balanza" optionLabel="name" optionValue="id"
               appendTo="body" formControlName="id_scale" class="erp-input w-full"
               [class.ng-dirty]="validatorsService.inputValid('output_data.id_scale',formOutput)"></p-dropdown>
-            <small *ngIf="validatorsService.inputValid('output_data.id_scale',formOutput)" class="erp-error-msg">
-              {{ validatorsService.inputValidMessage("output_data.id_scale",formOutput) }}
+            <small *ngIf="fieldError('output_data.id_scale', 'la balanza')" class="erp-error-msg" role="alert">
+              {{ fieldError('output_data.id_scale', 'La balanza') }}
             </small>
           </div>
 
@@ -91,8 +91,8 @@
               optionValue="code" appendTo="body" placeholder="Selecciona pesaje" class="erp-input w-full"
               (onChange)="selectTypeRegistry($event.value)">
             </p-dropdown>
-            <small *ngIf="validatorsService.inputValid('output_data.type_registry', formOutput)" class="erp-error-msg">
-              {{ validatorsService.inputValidMessage('output_data.type_registry', formOutput) }}
+            <small *ngIf="fieldError('output_data.type_registry', 'el tipo de pesaje')" class="erp-error-msg" role="alert">
+              {{ fieldError('output_data.type_registry', 'El tipo de pesaje') }}
             </small>
           </div>
 
@@ -105,12 +105,10 @@
               placeholder="EJ. 0001" [pKeyFilter]="validatorsService.expRegValidInput" class="erp-input w-full uppercase"
               [class.ng-dirty]="validatorsService.inputValid('output_data.number_registry', formOutput)"/>
             <input *ngIf="formOutput.get('output_data.type_registry')?.value == 'SIN FICHA'" type="text" pInputText class="erp-input w-full" [disabled]="true" placeholder="Automático" />
-            <small *ngIf="formOutput.get('output_data.number_registry')?.enabled && validatorsService.inputValid('output_data.number_registry', formOutput)" class="erp-error-msg">
-              {{ validatorsService.inputValidMessage('output_data.number_registry', formOutput) }}
+            <small *ngIf="formOutput.get('output_data.number_registry')?.enabled && fieldError('output_data.number_registry', 'el número de pesaje')" class="erp-error-msg" role="alert">
+              {{ fieldError('output_data.number_registry', 'El número de pesaje') }}
             </small>
             <small *ngIf="formOutput.get('output_data.number_registry')?.pending" class="erp-text-caption" aria-live="polite">Verificando número…</small>
-            <small *ngIf="formOutput.get('output_data.number_registry')?.hasError('registryNumberTaken')" class="erp-error-msg" role="alert">Este número ya está registrado para este tipo de venta en la sucursal.</small>
-            <small *ngIf="formOutput.get('output_data.number_registry')?.hasError('registryNumberCheckFailed')" class="erp-error-msg" role="alert">No se pudo verificar el número. Revise la conexión e inténtelo de nuevo.</small>
           </div>
         </div>
       </section>
@@ -141,8 +139,8 @@
               [min]="0" [max]="formOutput.get('output_data.sub_total')?.value" class="w-full"
               [class.ng-dirty]="validatorsService.inputValid('output_data.discount',formOutput)">
             </p-inputNumber>
-            <small *ngIf="validatorsService.inputValid('output_data.discount',formOutput)" class="erp-error-msg">
-              Descuento no válido
+            <small *ngIf="fieldError('output_data.discount', 'El descuento')" class="erp-error-msg" role="alert">
+              {{ fieldError('output_data.discount', 'El descuento') }}
             </small>
           </div>
 
@@ -180,7 +178,7 @@
               class="w-full" [class.ng-dirty]="validatorsService.inputValid('on_account',formOutput)">
             </p-inputNumber>
             <small *ngIf="blockedOutputCredit()" class="erp-error-msg">Monto bloqueado por abonos existentes.</small>
-            <small *ngIf="validatorsService.inputValid('on_account',formOutput)" class="erp-error-msg">Monto no válido</small>
+            <small *ngIf="fieldError('output_data.on_account', 'El monto a cuenta')" class="erp-error-msg" role="alert">{{ fieldError('output_data.on_account', 'El monto a cuenta') }}</small>
           </div>
 
           <!-- Fecha Registro -->
@@ -190,8 +188,8 @@
               [showTime]="true" [hourFormat]="'24'" class="erp-input w-full"
               [class.ng-dirty]="validatorsService.inputValid('date_output',formOutput)">
             </p-calendar>
-            <small *ngIf="validatorsService.inputValid('date_output',formOutput)" class="erp-error-msg">
-              {{ validatorsService.inputValidMessage("date_output",formOutput) }}
+            <small *ngIf="fieldError('output_data.date_output', 'La fecha de venta')" class="erp-error-msg" role="alert">
+              {{ fieldError('output_data.date_output', 'La fecha de venta') }}
             </small>
           </div>
 
@@ -202,8 +200,8 @@
               optionValue="name" appendTo="body" (onChange)="selectTypePay()" [virtualScrollItemSize]="38"
               [lazy]="true" formControlName="type_payment" class="erp-input w-full"
               [class.ng-dirty]="validatorsService.inputValid('output_data.type_payment',formOutput)"></p-dropdown>
-            <small *ngIf="validatorsService.inputValid('output_data.type_payment',formOutput)" class="erp-error-msg">
-              {{ validatorsService.inputValidMessage("output_data.type_payment",formOutput) }}
+            <small *ngIf="fieldError('output_data.type_payment', 'el medio de pago')" class="erp-error-msg" role="alert">
+              {{ fieldError('output_data.type_payment', 'El medio de pago') }}
             </small>
           </div>
         </div>
@@ -215,8 +213,8 @@
             <p-dropdown [options]="banks()" placeholder="Selecciona banco" optionLabel="name" optionValue="id"
               appendTo="body" [virtualScrollItemSize]="38" [lazy]="true" formControlName="id_bank" class="erp-input w-full"
               [class.ng-dirty]="validatorsService.inputValid('output_data.id_bank',formOutput)"></p-dropdown>
-            <small *ngIf="validatorsService.inputValid('output_data.id_bank',formOutput)" class="erp-error-msg">
-              {{ validatorsService.inputValidMessage("output_data.id_bank",formOutput) }}
+            <small *ngIf="fieldError('output_data.id_bank', 'el banco')" class="erp-error-msg" role="alert">
+              {{ fieldError('output_data.id_bank', 'El banco') }}
             </small>
           </div>
 
@@ -225,8 +223,8 @@
             <input type="text" pInputText class="erp-input w-full uppercase"
               [pKeyFilter]="validatorsService.expRegValidInput" formControlName="account_output" placeholder="EJ. 12345678"
               [class.ng-dirty]="validatorsService.inputValid('output_data.account_output',formOutput)"/>
-            <small *ngIf="validatorsService.inputValid('output_data.account_output',formOutput)" class="erp-error-msg">
-              {{ validatorsService.inputValidMessage("output_data.account_output",formOutput) }}
+            <small *ngIf="fieldError('output_data.account_output', 'el número de cheque o cuenta')" class="erp-error-msg" role="alert">
+              {{ fieldError('output_data.account_output', 'El número de cheque o cuenta') }}
             </small>
           </div>
         </div>

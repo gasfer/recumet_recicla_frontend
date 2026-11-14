@@ -642,7 +642,7 @@ export class QueryInputsComponent implements OnInit {
         name: type.name,
         id: type.id!.toString(),
         code: type.code,
-      })).sort((a, b) => a.name.localeCompare(b.name));
+      })).sort((a, b) => a.code.localeCompare(b.code, 'es', { sensitivity: 'base' }));
       formattedType.unshift(
         {code:'ALL', name:'TODOS',id: ''}
       )

@@ -58,6 +58,7 @@ export class ModalSaveClassifiedComponent implements OnInit {
   }
 
   saveClassified() {
+    if (this.loading()) return;
     this.formClassified.markAllAsTouched();
     this.formClassified.patchValue({
       id_product: this.productSelect()?.id,
@@ -108,7 +109,29 @@ export class ModalSaveClassifiedComponent implements OnInit {
         this.componentService.clearInputSearch$.next(true);
       },
       complete: () => { this.loading.set(false); releaseWriteLoader(); },
-      error: () => { this.loading.set(false); releaseWriteLoader(); }
+      error: (error) => {
+        this.loading.set(false);
+        releaseWriteLoader();
+        const errors = error?.error?.errors || [];
+        for (const item of errors) {
+          const path = String(item.path || item.param || '')
+            .replace(/^classified_data\./, '')
+            .replace(/^body\./, '');
+          const control = this.formClassified.get(path);
+          if (control) {
+            control.setErrors({ ...(control.errors || {}), serverMessage: item.msg || 'El servidor rechazó este dato; revíselo antes de guardar.' });
+            control.markAsTouched();
+          }
+        }
+        const message = errors.map((item: any) => item.msg).filter(Boolean).join('\n')
+          || 'No se guardó la clasificación. Actualice los datos e inténtelo nuevamente.';
+        const diagnostics = Array.isArray(error?.error?.details) ? error.error.details : [];
+        const integrity = diagnostics.map((item: any) => {
+          const location = `producto ${item.product_cod || item.product_id}, sucursal ${item.sucursal_id}, almacén ${item.storage_id}`;
+          return `${location}: Stock ${item.stock ?? item.stock_before ?? 'sin dato'}, Kardex ${item.kardex ?? item.kardex_before ?? 'sin dato'}`;
+        }).join('\n');
+        void Swal.fire({ title: 'No se pudo guardar', text: integrity ? `${message}\n\nDiferencias Stock–Kardex:\n${integrity}\nNo se aplicó la clasificación.` : message, icon: 'error', customClass: { container: 'swal-alert' } });
+      }
     });
   }
 
@@ -153,6 +176,26 @@ export class ModalSaveClassifiedComponent implements OnInit {
       this.formClassified.get('number_registry')?.setValidators([Validators.required]);
     }
     this.formClassified.get('number_registry')?.updateValueAndValidity();
+  }
+
+  fieldError(controlName: string): string {
+    const control = this.formClassified.get(controlName);
+    if (!control?.touched || !control.errors) return '';
+    if (control.errors['serverMessage']) return control.errors['serverMessage'];
+    if (control.errors['required']) {
+      const labels: Record<string, string> = {
+        quantity_product: 'Ingrese la cantidad de stock que se reducirá.',
+        type_registry: 'Seleccione el tipo de pesaje.',
+        number_registry: 'Ingrese el número de pesaje o seleccione “SIN FICHA”.',
+        id_scale: 'Seleccione la balanza usada para el pesaje.',
+        date_classified: 'Indique la fecha y hora del registro.',
+      };
+      return labels[controlName] || 'Complete este campo obligatorio.';
+    }
+    if (control.errors['min'] && controlName === 'quantity_product') return 'La cantidad a reducir debe ser mayor que cero en la unidad del producto.';
+    if (control.errors['registryNumberTaken']) return 'Este número de pesaje ya está registrado para el tipo y la sucursal seleccionados.';
+    if (control.errors['registryNumberCheckFailed']) return 'No se pudo comprobar si el número está repetido. Revise la conexión y vuelva a verificarlo.';
+    return 'Revise el valor ingresado para este campo.';
   }
 
 }
