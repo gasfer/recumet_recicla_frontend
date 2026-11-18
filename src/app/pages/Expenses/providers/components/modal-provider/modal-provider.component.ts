@@ -65,6 +65,7 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     workAreaOrPositionOrUnit: { label: '', view: true},
   };
   ngOnInit(): void {
+    this.syncProviderTypeControl();
     this.getAllCategories();
     this.getAllSectors();
     this.getAllTypes();
@@ -90,12 +91,21 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
         id_category: resp.id_category.toString(),
         status: resp.status,
       });
+      this.syncProviderTypeControl();
     });
     this.isReloadSub$ = this.providersService.reloadCategoriesSectors$
                             .subscribe(resp=>{
                                 this.providerForm.patchValue({id_sector: ''});
                                 this.getAllSectors()
                             });
+  }
+
+  private syncProviderTypeControl(): void {
+    const control = this.providerForm.get('id_type_provider');
+    if (!control) return;
+    const shouldBeDisabled = !this.canManageProviderClassification();
+    if (shouldBeDisabled && control.enabled) control.disable({ emitEvent: false });
+    else if (!shouldBeDisabled && control.disabled) control.enable({ emitEvent: false });
   }
 
   ngOnDestroy(): void {

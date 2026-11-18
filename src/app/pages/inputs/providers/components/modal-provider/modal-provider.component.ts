@@ -2301,6 +2301,14 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
   }
 
   changeLabelAndForm() {
+    const providerTypeControl = this.providerForm.get('id_type_provider');
+    const providerTypeShouldBeDisabled = this.providersService?.isInfo
+      || (!this.canManageProviderClassification() && !!this.providerForm.get('id')?.value);
+    if (providerTypeShouldBeDisabled && providerTypeControl?.enabled) {
+      providerTypeControl.disable({ emitEvent: false });
+    } else if (!providerTypeShouldBeDisabled && providerTypeControl?.disabled) {
+      providerTypeControl.enable({ emitEvent: false });
+    }
     const type = this.providerForm.get('id_type_provider')?.value;
     this.updateFormLabels(type?.code);
     if (!this.providersService?.isInfo) {

@@ -3,6 +3,6 @@ export const environment = {
     truckScaleReaderUrl: 'http://localhost:3000/api/v1/scale/read-weight',
     truckScaleReaderMode: 'backend',
     features: {
-          transferReconciliationAlert: false,
+          transferReconciliationAlert: true,
         },
 };

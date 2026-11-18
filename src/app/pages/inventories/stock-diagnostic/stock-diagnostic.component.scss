@@ -1,89 +1,25 @@
-.bg-purple {
-  background-color: var(--color-info-light) !important;
-}
+.stock-diagnostic-page { display: grid; gap: 12px; min-width: 0; color: var(--color-text); }
+.stock-diagnostic-page__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border: 1px solid var(--color-border); border-radius: .65rem; background: var(--color-surface); }
+.stock-diagnostic-page__heading h1 { margin: 0 0 4px; color: var(--color-text); font-size: 1.25rem; font-weight: 800; }
+.stock-diagnostic-page__heading p { margin: 0; color: var(--color-text-muted); }
+.stock-diagnostic-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 10px; padding: 12px; border: 1px solid var(--color-border); border-radius: .65rem; background: var(--color-surface); }
+.stock-diagnostic-filters__actions { display: flex; justify-content: flex-end; }
+.stock-diagnostic-summary { padding: 8px 12px; border-radius: .45rem; background: var(--color-info-light); color: var(--color-text); }
+.stock-diagnostic-table-wrap { min-width: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: .65rem; background: var(--color-surface); }
+.stock-diagnostic-table-scroll { max-width: 100%; overflow-x: auto; }
+.stock-diagnostic-table { width: 100%; border-collapse: collapse; }
+.stock-diagnostic-table th, .stock-diagnostic-table td { padding: 8px 10px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: middle; }
+.stock-diagnostic-table th { background: var(--color-header-modal); color: var(--color-text-inverse); font-size: .78rem; font-weight: 800; }
+.stock-diagnostic-table tbody tr:hover { background: var(--color-table-row-hover); }
+.stock-diagnostic-table .text-right { text-align: right; font-variant-numeric: tabular-nums; }
+.stock-diagnostic-product-name { display: block; color: var(--color-text-muted); font-size: .88em; }
+.stock-diagnostic-difference { color: var(--color-danger); font-weight: 700; }
+.stock-diagnostic-state { padding: 24px 12px; color: var(--color-text-muted); text-align: center; }
+.stock-diagnostic-page .erp-btn { min-height: 36px; }
 
-.table-hover tbody tr:hover {
-  background-color: var(--color-table-row-hover);
-}
-
-.bg-danger-subtle {
-  background-color: var(--color-danger-light) !important;
-}
-
-.bg-success-subtle {
-  background-color: var(--color-success-light) !important;
-}
-
-.bg-warning-subtle {
-  background-color: var(--color-warning-light) !important;
-}
-
-.bg-info-subtle {
-  background-color: var(--color-info-light) !important;
-}
-
-.table > :not(caption) > * > * {
-  padding: 0.65rem 0.75rem;
-}
-
-.stock-diagnostic-page {
-  color: var(--color-text);
-  font-size: clamp(.92rem, .88rem + .16vw, 1.03rem);
-}
-
-.stock-diagnostic-page__heading {
-  border: 0;
-  border-radius: .85rem;
-  box-shadow: var(--shadow-md);
-}
-
-.stock-diagnostic-page__heading h3 {
-  color: var(--color-text);
-  font-size: clamp(1.18rem, 1.05rem + .25vw, 1.45rem);
-  font-weight: 800;
-}
-
-.stock-diagnostic-page__heading p { color: var(--color-text-muted); font-size: .95em; }
-.stock-diagnostic-page__button { border-radius: 999px; font-weight: 700; padding: .55rem 1rem; }
-.stock-diagnostic-page__alert { border: 1px solid var(--color-warning-border); border-radius: .55rem; background: var(--color-warning-light); color: var(--color-warning-text); font-size: .94em; }
-.stock-diagnostic-page__table-card { overflow: hidden; border-radius: .8rem; }
-
-.stock-diagnostic-table thead th {
-  padding: .72rem .75rem;
-  border: 0;
-  background: var(--color-header-modal);
-  color: var(--color-text-inverse);
-  font-size: .76em;
-  font-weight: 800;
-  letter-spacing: .02em;
-  vertical-align: middle;
-}
-
-.stock-diagnostic-table tbody td { padding: .72rem .75rem; border-color: var(--color-border); vertical-align: middle; }
-.stock-diagnostic-table tbody tr:nth-child(even) { background: var(--color-surface); }
-.stock-diagnostic-table tbody tr:hover > * { background: var(--color-table-row-hover) !important; }
-.stock-diagnostic-table td strong { color: var(--color-text); font-size: 1.02em; }
-.stock-diagnostic-table td small { font-size: .88em; }
-.stock-diagnostic-page :is(.erp-btn, .form-control, .form-select) { border-radius: .5rem; }
-.stock-diagnostic-page .erp-btn { font-weight: 700; }
-
-.reconciliation-preview__heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
-.reconciliation-preview__heading small, .reconciliation-preview__grid section > span, .reconciliation-preview__result small { color: var(--color-text-muted); font-size: .75rem; font-weight: 800; letter-spacing: .05em; }
-.reconciliation-preview__heading h6 { margin: .2rem 0; color: var(--color-text); font-size: 1.05rem; font-weight: 800; }
-.reconciliation-preview__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
-.reconciliation-preview__grid section { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: .35rem .7rem; padding: .9rem; border: 1px solid var(--color-border); border-radius: .65rem; background: var(--color-surface); }
-.reconciliation-preview__grid section > span, .reconciliation-preview__grid section > p { grid-column: 1 / -1; margin: 0; }
-.reconciliation-preview__grid section > p { margin-top: .35rem; padding-top: .55rem; border-top: 1px solid var(--color-border); }
-.reconciliation-preview__grid strong { font-size: 1.05rem; }
-.reconciliation-preview__grid .fa-arrow-right { color: var(--color-text-muted); }
-.reconciliation-preview__result { display: flex; align-items: center; gap: .75rem; margin-top: .85rem; padding: .8rem 1rem; border-radius: .6rem; background: var(--color-success-light); color: var(--color-success); }
-.reconciliation-preview__result i { font-size: 1.35rem; }
-.reconciliation-preview__result div { display: flex; flex-direction: column; }
-.reconciliation-preview__result strong { font-size: 1rem; }
-
-@media (max-width: 768px) {
-  .stock-diagnostic-page { font-size: .92rem; }
-  .stock-diagnostic-page__heading .card-body { align-items: stretch !important; }
-  .stock-diagnostic-page__button { width: 100%; }
-  .reconciliation-preview__grid { grid-template-columns: 1fr; }
+@media (max-width: 767px) {
+  .stock-diagnostic-filters { grid-template-columns: minmax(0, 1fr); }
+  .stock-diagnostic-filters__actions, .stock-diagnostic-filters__actions .erp-btn { width: 100%; }
+  .stock-diagnostic-page__heading { align-items: stretch; }
+  .stock-diagnostic-page__heading .erp-btn { width: 100%; }
 }

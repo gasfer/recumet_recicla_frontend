@@ -4,9 +4,9 @@ import { AbstractControl, FormArray, FormBuilder, FormGroup, Validators } from '
 import { ValidatorsService } from 'src/app/services/validators.service';
 import Swal from 'sweetalert2';
 import { Transfer } from '../../../interfaces/transfers.interface';
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { ProductsService } from 'src/app/pages/inventories/services/products.service';
 import { Product } from 'src/app/pages/inventories/interfaces/products.interface';
-import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { finalize } from 'rxjs';
 
 @Component({
@@ -19,40 +19,27 @@ export class ModalApprovedTransferComponent {
   transfersService  = inject( TransfersService );
   validatorsService = inject( ValidatorsService );
   fb                = inject( FormBuilder );
-  productsService   = inject( ProductsService );
   decimalFormat     = inject( DecimalFormatService );
+  productsService   = inject( ProductsService );
   loading           = signal( false );
   mermaProducts     = signal<Product[]>([]);
-  mermaProductsError = signal('');
 
   transfer          = signal<Transfer|undefined>(undefined);
   _id_transfer = 0;
-  private readonly defaultMermaProductName = 'DIFERENCIA DE PESO POR TRASLADO – EN REVISIÓN';
 
   constructor() {
     this.detailsFormArray.valueChanges.subscribe(() => this.checkObservationsRequirement());
   }
 
  onDialogShow() {
-  this.loadMermaProducts();
+  this.productsService.getDifferenceProducts('', 100).subscribe({
+    next: ({ products }) => this.mermaProducts.set(products || []),
+    error: () => this.mermaProducts.set([]),
+  });
   if (this._id_transfer) {
     this.loadTransferDetails(this._id_transfer);
   }
 }
-
-  loadMermaProducts() {
-    this.productsService.getDifferenceProducts().subscribe({
-      next: ({ products }) => {
-        this.mermaProducts.set(products);
-        this.mermaProductsError.set('');
-        this.checkObservationsRequirement();
-      },
-      error: (error) => {
-        this.mermaProducts.set([]);
-        this.mermaProductsError.set(this.apiError(error, 'Verifique su conexión e intente volver a cargar el catálogo.'));
-      }
-    });
-  }
 
 @Input({required:true}) set id_transfer(val: number) {
   this._id_transfer = val;
@@ -111,8 +98,8 @@ export class ModalApprovedTransferComponent {
     const detailsArray = this.detailsFormArray;
     for (let i = 0; i < detailsArray.length; i++) {
       const group = detailsArray.at(i) as FormGroup;
-      const sent = group.get('quantity_sent')?.value || 0;
-      const received = group.get('quantity_received')?.value || 0;
+      const sent = Number(group.get('quantity_sent')?.value) || 0;
+      const received = Number(group.get('quantity_received')?.value) || 0;
       const obsControl = group.get('observation');
 
       let requiresObservation = false;
@@ -132,21 +119,8 @@ export class ModalApprovedTransferComponent {
     }
     const mermaControl = this.approvedForm.get('id_merma_product');
     if (this.hasShortage()) mermaControl?.setValidators([Validators.required]);
-    else {
-      mermaControl?.clearValidators();
-      mermaControl?.setValue('', { emitEvent: false });
-    }
-    this.selectDefaultMermaProduct(mermaControl);
+    else mermaControl?.clearValidators();
     mermaControl?.updateValueAndValidity({ emitEvent: false });
-  }
-
-  private selectDefaultMermaProduct(mermaControl: AbstractControl | null) {
-    if (!this.hasShortage() || mermaControl?.value) return;
-
-    const defaultProduct = this.mermaProducts().find(
-      ({ name }) => name === this.defaultMermaProductName
-    );
-    if (defaultProduct) mermaControl?.setValue(defaultProduct.id, { emitEvent: false });
   }
 
   hasShortage(): boolean {
@@ -257,7 +231,7 @@ getTotalDiffClass(): string {
       id_storage_received: formValue.id_storage_received,
       date_received: formValue.date_received,
       observations_received: formValue.observations_received,
-      id_merma_product: formValue.id_merma_product || null,
+      id_merma_product: this.hasShortage() ? Number(formValue.id_merma_product) : null,
       details: formValue.details.map((d: any) => ({
         id_detail: d.id_detail,
         quantity_received: d.quantity_received,
@@ -312,7 +286,6 @@ getTotalDiffClass(): string {
     });
     this.detailsFormArray.clear();
     this.transfer.set(undefined);
-    this.mermaProductsError.set('');
   }
 
   private apiError(error: any, fallback: string): string {

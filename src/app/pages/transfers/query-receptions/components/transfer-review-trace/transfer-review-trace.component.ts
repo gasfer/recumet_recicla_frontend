@@ -5,7 +5,6 @@ import {
   AssignableReviewUser,
   AutomaticResolutionPreview,
   BulkReviewPreview,
-  HistoricalCompletionPreview,
   HistoricalDifferenceItem,
   ReviewDetail,
   ReviewStatus,
@@ -72,14 +71,6 @@ export class TransferReviewTraceComponent {
   readonly assignmentNoteId = signal<number | null>(null);
   readonly assignmentSaving = signal(false);
   readonly assignmentError = signal('');
-  readonly historicalSelectedItem = signal<HistoricalDifferenceItem | null>(null);
-  readonly historicalPreview = signal<HistoricalCompletionPreview | null>(null);
-  readonly historicalPreviewLoading = signal(false);
-  readonly historicalSaving = signal(false);
-  readonly historicalError = signal('');
-  readonly historicalNotice = signal('');
-  readonly historicalMermaProducts = signal<SelectableProduct[]>([]);
-  readonly historicalMermaProductsLoading = signal(false);
 
   readonly reconciliationCases: ReconciliationCase[] = [
     {
@@ -137,11 +128,6 @@ export class TransferReviewTraceComponent {
   readonly assignmentForm = this.fb.group({
     id_assigned_user: [null as number | null, Validators.required],
     assignment_observation: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(500)]],
-  });
-
-  readonly historicalCompletionForm = this.fb.group({
-    reason: ['', [Validators.required, Validators.minLength(5), Validators.maxLength(500)]],
-    id_merma_product: [null as number | null],
   });
 
   get documentReferences(): FormArray {
@@ -304,114 +290,7 @@ export class TransferReviewTraceComponent {
     if (!visible) {
       this.cancelDocumentaryClose();
       this.cancelAssignment();
-      this.cancelHistoricalCompletion();
-      this.historicalNotice.set('');
     }
-  }
-
-  beginHistoricalCompletion(item: HistoricalDifferenceItem): void {
-    if (!item.allowed_action) return;
-    this.historicalSelectedItem.set(item);
-    this.historicalPreview.set(null);
-    this.historicalError.set('');
-    this.historicalNotice.set('');
-    this.historicalCompletionForm.reset({
-      reason: '',
-      id_merma_product: item.registered_product?.id || null,
-    });
-    const mermaControl = this.historicalCompletionForm.controls.id_merma_product;
-    if (item.allowed_action.requires_merma_product) {
-      mermaControl.setValidators([Validators.required, Validators.min(1)]);
-      this.loadHistoricalMermaProducts();
-    } else {
-      mermaControl.clearValidators();
-      this.loadHistoricalPreview();
-    }
-    mermaControl.updateValueAndValidity();
-  }
-
-  cancelHistoricalCompletion(): void {
-    this.historicalSelectedItem.set(null);
-    this.historicalPreview.set(null);
-    this.historicalError.set('');
-    this.historicalCompletionForm.reset();
-  }
-
-  onHistoricalMermaChange(): void {
-    this.historicalPreview.set(null);
-    this.historicalError.set('');
-    if (this.historicalCompletionForm.controls.id_merma_product.value) this.loadHistoricalPreview();
-  }
-
-  private loadHistoricalMermaProducts(): void {
-    if (this.historicalMermaProductsLoading() || this.historicalMermaProducts().length) return;
-    this.historicalMermaProductsLoading.set(true);
-    this.productsService.getDifferenceProducts('', 500).pipe(
-      finalize(() => this.historicalMermaProductsLoading.set(false)),
-    ).subscribe({
-      next: ({ products }) => this.historicalMermaProducts.set(products.map((product) => ({
-        ...product,
-        display_name: `${product.cod} - ${product.name}`,
-      }))),
-      error: (error: any) => this.historicalError.set(this.apiError(error, 'No se pudo cargar el catálogo de productos MERMAS.')),
-    });
-  }
-
-  private loadHistoricalPreview(): void {
-    const trace = this.reviewService.traceability();
-    const item = this.historicalSelectedItem();
-    if (!trace || !item) return;
-    this.historicalPreviewLoading.set(true);
-    this.reviewService.previewHistoricalDifference(
-      trace.id,
-      item.id,
-      this.historicalCompletionForm.controls.id_merma_product.value,
-    ).pipe(finalize(() => this.historicalPreviewLoading.set(false))).subscribe({
-      next: (preview) => this.historicalPreview.set(preview),
-      error: (error: any) => this.historicalError.set(this.apiError(error, 'No se pudo preparar la regularización histórica.')),
-    });
-  }
-
-  async confirmHistoricalCompletion(): Promise<void> {
-    const trace = this.reviewService.traceability();
-    const item = this.historicalSelectedItem();
-    const preview = this.historicalPreview();
-    if (!trace || !item || !preview || this.historicalCompletionForm.invalid) {
-      this.historicalCompletionForm.markAllAsTouched();
-      this.historicalError.set('Indique el motivo y complete la previsualización antes de confirmar.');
-      return;
-    }
-    const inventory = preview.inventory;
-    const target = document.querySelector('.transfer-review-trace-dialog') as HTMLElement | null;
-    const confirmation = await Swal.fire({
-      target: target || document.body,
-      icon: 'warning',
-      title: item.allowed_action?.label || 'Completar registro histórico',
-      text: inventory
-        ? `Producto ${preview.product?.cod}. Stock ${inventory.before_stock} → ${inventory.after_stock}; Kardex ${inventory.before_kardex} → ${inventory.after_kardex}.`
-        : 'Revise los datos antes de confirmar.',
-      showCancelButton: true,
-      confirmButtonText: 'Sí, completar registro',
-      cancelButtonText: 'Volver a revisar',
-      confirmButtonColor: 'var(--color-primary)',
-      allowOutsideClick: false,
-    });
-    if (!confirmation.isConfirmed) return;
-    this.historicalSaving.set(true);
-    const releaseWriteLoader = this.validatorsService.beginWriteLoading();
-    this.historicalError.set('');
-    this.reviewService.completeHistoricalDifference(trace.id, item.id, {
-      preview_fingerprint: preview.fingerprint,
-      reason: this.historicalCompletionForm.controls.reason.value?.trim() || '',
-      id_merma_product: this.historicalCompletionForm.controls.id_merma_product.value,
-    }).pipe(finalize(() => { this.historicalSaving.set(false); releaseWriteLoader(); })).subscribe({
-      next: () => {
-        this.historicalNotice.set('El registro histórico fue completado y quedó vinculado a la boleta. La investigación operativa permanece separada.');
-        this.cancelHistoricalCompletion();
-        this.reviewChanged.emit();
-      },
-      error: (error: any) => this.historicalError.set(this.apiError(error, 'No se pudo completar el registro histórico.')),
-    });
   }
 
   beginAssignment(note: TransferReview): void {

@@ -97,15 +97,6 @@ export interface HistoricalDifferenceProjection {
   summary: { exact: number; surplus: number; shortage: number; undetermined: number; actionable: number };
   items: HistoricalDifferenceItem[];
 }
-export interface HistoricalCompletionPreview {
-  fingerprint: string;
-  action: HistoricalCompletionAction;
-  requires_merma_product?: boolean;
-  product?: ReviewProduct;
-  location?: { id_sucursal: number; id_storage: number };
-  inventory?: { before_stock: number; before_kardex: number; after_stock: number; after_kardex: number };
-  allocations: Array<{ id_detail_transfer: number; product: ReviewProduct; quantity: number }>;
-}
 export interface StockKardexIrregularity {
   cod: string;
   name: string;
@@ -485,33 +476,6 @@ export class TransferReviewService {
       `${baseUrl}/transfer-review-notes/${noteId}/bulk-preview`,
       { items: detailIds.map((detail_id) => ({ detail_id })) },
     ).pipe(map(({ preview }) => preview));
-  }
-
-  previewHistoricalDifference(transferId: number, detailId: number, mermaProductId?: number | null): Observable<HistoricalCompletionPreview> {
-    let params = new HttpParams();
-    if (mermaProductId) params = params.set('id_merma_product', mermaProductId);
-    return this.http.get<{ ok: boolean; preview: HistoricalCompletionPreview }>(
-      `${baseUrl}/transfer-review-notes/transfer/${transferId}/details/${detailId}/historical-completion-preview`,
-      { params },
-    ).pipe(map(({ preview }) => preview));
-  }
-
-  completeHistoricalDifference(
-    transferId: number,
-    detailId: number,
-    payload: { preview_fingerprint: string; reason: string; id_merma_product?: number | null },
-  ): Observable<unknown> {
-    const idempotencyKey = typeof crypto !== 'undefined' && crypto.randomUUID
-      ? crypto.randomUUID()
-      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-    return this.http.post(
-      `${baseUrl}/transfer-review-notes/transfer/${transferId}/details/${detailId}/historical-completion`,
-      { ...payload, idempotency_key: idempotencyKey },
-      { headers: { 'Idempotency-Key': idempotencyKey } },
-    ).pipe(tap(() => {
-      this.refreshCurrentTrace();
-      this.checkCurrentContext(true).subscribe();
-    }));
   }
 
   listReconciliations(filters: Record<string, string | number | undefined>): Observable<ReconciliationPage> {

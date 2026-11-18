@@ -1,0 +1,43 @@
+<main class="mx-auto max-w-4xl p-4 md:p-6">
+  <section class="rounded-xl border border-erp-border bg-erp-surface p-5 shadow-sm">
+    <header class="mb-5">
+      <h1 class="text-xl font-bold text-erp-text">Movimiento manual de Kardex</h1>
+      <p class="mt-1 text-sm text-erp-text-muted">Registra un ingreso o salida con motivo. La fecha y hora se asignan automáticamente.</p>
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div class="erp-field">
+        <label class="erp-label required" for="manual-storage">Almacén</label>
+        <p-dropdown inputId="manual-storage" class="erp-input w-full" [options]="validators.storages()"
+          optionLabel="name" optionValue="id" formControlName="id_storage" placeholder="Seleccione almacén" appendTo="body"></p-dropdown>
+      </div>
+      <div class="erp-field">
+        <label class="erp-label required" for="manual-product">Producto</label>
+        <p-dropdown inputId="manual-product" class="erp-input w-full" [options]="products()"
+          optionLabel="name" optionValue="id" formControlName="id_product" [filter]="true" filterBy="cod,name"
+          placeholder="Seleccione producto" appendTo="body">
+          <ng-template pTemplate="item" let-product>{{ product.cod }} · {{ product.name }}</ng-template>
+          <ng-template pTemplate="selectedItem" let-product>{{ product?.cod }} · {{ product?.name }}</ng-template>
+        </p-dropdown>
+      </div>
+      <div class="erp-field">
+        <label class="erp-label required" for="manual-direction">Tipo de movimiento</label>
+        <p-dropdown inputId="manual-direction" class="erp-input w-full" [options]="[{label:'INGRESO',value:'INPUT'},{label:'SALIDA',value:'OUTPUT'}]"
+          optionLabel="label" optionValue="value" formControlName="direction" appendTo="body"></p-dropdown>
+      </div>
+      <div class="erp-field">
+        <label class="erp-label required" for="manual-quantity">Cantidad (kg)</label>
+        <p-inputNumber inputId="manual-quantity" class="erp-input w-full" formControlName="quantity" mode="decimal"
+          [min]="0.0001" [minFractionDigits]="4" [maxFractionDigits]="4"></p-inputNumber>
+      </div>
+      <div class="erp-field md:col-span-2">
+        <label class="erp-label required" for="manual-reason">Motivo</label>
+        <textarea id="manual-reason" pInputTextarea class="erp-input w-full" rows="3" maxlength="500"
+          formControlName="reason" placeholder="Explique la causa del movimiento (mínimo 10 caracteres)"></textarea>
+      </div>
+      <div class="flex justify-end md:col-span-2">
+        <p-button type="submit" label="Registrar movimiento" icon="fa-solid fa-check" [loading]="loading()"></p-button>
+      </div>
+    </form>
+  </section>
+</main>

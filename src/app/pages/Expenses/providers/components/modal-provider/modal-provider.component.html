@@ -63,7 +63,7 @@
         <div class="erp-form-grid mb-2">
           <div class="erp-field erp-col-full">
             <label class="erp-label required">Tipo proveedor</label>
-            <p-dropdown [options]="providerTypeOptions()" [disabled]="!canManageProviderClassification()"
+            <p-dropdown [options]="providerTypeOptions()"
               placeholder="Selecciona un tipo"
               optionLabel="name"
               appendTo="body"
@@ -315,7 +315,7 @@
           </div>
           <div class="erp-field erp-col-2" *ngIf="providerForm.get('has_branches')?.value">
             <label class="erp-label">Proveedores que son sucursales</label>
-            <p-multiSelect [options]="availableProviders()" optionLabel="full_names" optionValue="id" formControlName="provider_ids" defaultLabel="Seleccione proveedores existentes" appendTo="body" class="w-full" (onChange)="onBranchSelectionChange($event.value)"></p-multiSelect>
+            <p-multiSelect [options]="availableProviders()" optionLabel="full_names" optionValue="id" formControlName="provider_ids" placeholder="Seleccione proveedores existentes" appendTo="body" class="w-full" (onChange)="onBranchSelectionChange($event.value)"></p-multiSelect>
           </div>
         </div>
 

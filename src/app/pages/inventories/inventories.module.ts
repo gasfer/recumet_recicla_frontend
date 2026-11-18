@@ -1,5 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { CoreModule } from 'src/app/core/core.module';
 
 import { InventoriesRoutingModule } from './inventories-routing.module';
 import { ProductsComponent } from './products/products.component';
@@ -23,6 +24,7 @@ import { ListCostsProductComponent } from './list-costs-product/list-costs-produ
 import { PaginatorModule } from 'primeng/paginator';
 import { TableListCostsProductsComponent } from './list-costs-product/components/table-list-costs-products/table-list-costs-products.component';
 import { TotalStockRecumetComponent } from './total-stock-recumet/total-stock-recumet.component';
+import { ManualKardexMovementComponent } from './manual-kardex-movement/manual-kardex-movement.component';
 import { StockDiagnosticComponent } from './stock-diagnostic/stock-diagnostic.component';
 import { InputsModule } from '../inputs/inputs.module';
 import { OutputsModule } from '../outputs/outputs.module';
@@ -50,12 +52,14 @@ import { TransfersModule } from '../transfers/transfers.module';
     ListCostsProductComponent,
     TableListCostsProductsComponent,
     TotalStockRecumetComponent,
-    StockDiagnosticComponent
+    StockDiagnosticComponent,
+    ManualKardexMovementComponent
   ],
   imports: [
     CommonModule,
     InventoriesRoutingModule,
     PagesModule,
+    CoreModule,
     PipesModule,
     PaginatorModule,
     InputsModule,

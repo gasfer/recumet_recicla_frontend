@@ -139,7 +139,7 @@ export class ModalNewDetailCajaComponent {
 
     // clasificación
     tipoRegistro:       [null, [Validators.required]],
-    clasificacionGasto: [null, [Validators.required]],
+    clasificacionGasto: [{ value: null, disabled: true }, [Validators.required]],
 
     // condicionales de clasificación
     tipoUso:         [null],   // LUBRICANTES
@@ -223,6 +223,7 @@ export class ModalNewDetailCajaComponent {
     this.clasificacionGastoOptions = this.clasificacionOptions.filter(
       c => c.tipoRegistro === event.value
     );
+    this.form.get('clasificacionGasto')?.enable({ emitEvent: false });
     this.form.patchValue({ clasificacionGasto: null });
     this._resetCondicionales();
   }
@@ -348,6 +349,7 @@ export class ModalNewDetailCajaComponent {
 
     this.form.get('cuentaBancaria')!.clearValidators();
     this.form.get('cuentaBancaria')!.updateValueAndValidity();
+    this.form.get('clasificacionGasto')?.disable({ emitEvent: false });
     this._resetCondicionales();
   }
 }

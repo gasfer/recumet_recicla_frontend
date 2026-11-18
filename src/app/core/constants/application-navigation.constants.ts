@@ -87,7 +87,8 @@ export const NAVIGATION_DESTINATIONS = {
   resaleItemKardex: destination('/inventories/kardex-fisico/ar', 'Kardex Artículos de Reventa', 'KARDEX-AR'),
   allProductKardex: destination('/inventories/kardex-fisico/all', 'Kardex de todos los productos', 'KARDEX-ALL'),
   totalStock: destination('/inventories/total-stock-recumet', 'Total Stock Recumet', 'KARDEX-ALL-FILTRO'),
-  stockDiagnostic: destination('/inventories/stock-diagnostic', 'Ajuste diferencia Stock–Kardex', 'STOCK_RECONCILIATION'),
+  stockDiagnostic: destination('/inventories/stock-diagnostic', 'Diagnóstico Stock–Kardex', 'STOCK_RECONCILIATION'),
+  manualKardexMovement: destination('/inventories/kardex-movement-manual', 'Movimiento manual de Kardex'),
   kardexReport: destination('/inventories/kardex-report', 'Reporte de Kardex', 'REPORTE KARDEX', 'reports'),
 
   units: destination('/inventories/units', 'Unidades de medida', 'UND MEDIDA'),

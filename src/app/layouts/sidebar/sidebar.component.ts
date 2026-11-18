@@ -388,6 +388,12 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnChanges, OnDes
       return;
     }
     this.menuItems = this.cloneMenuDefinition();
+    if (!isAdmin) {
+      const removeAdminOnly = (items: MenuItem[]): MenuItem[] => items
+        .filter((item) => !item.adminOnly)
+        .map((item) => ({ ...item, subItems: item.subItems ? removeAdminOnly(item.subItems) : undefined }));
+      this.menuItems = removeAdminOnly(this.menuItems);
+    }
     if (isAdmin) {
       this.buildMenuGroups();
       return;

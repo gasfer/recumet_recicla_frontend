@@ -15,4 +15,5 @@ export interface MenuItem {
     parentId?: number;
     isLayout?: boolean;
     isExpanded?: boolean;
+    adminOnly?: boolean;
 }

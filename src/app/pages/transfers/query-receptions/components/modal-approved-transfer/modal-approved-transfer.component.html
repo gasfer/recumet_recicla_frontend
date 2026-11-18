@@ -55,24 +55,23 @@
                 </div>
             </div>
         </section>
-        <section class="erp-section erp-section--reception-differences" *ngIf="hasShortage()">
-            <div class="erp-section-title"><i class="fa-solid fa-scale-unbalanced" aria-hidden="true"></i> Diferencia de peso</div>
-            <div *ngIf="mermaProductsError()" class="alert alert-danger mb-2" role="alert">
-                <strong>No se pudo cargar el catálogo de productos de diferencia:</strong> {{ mermaProductsError() }}
-            </div>
+        <section *ngIf="hasShortage()" class="erp-section">
+            <div class="erp-section-title"><i class="fa-solid fa-recycle" aria-hidden="true"></i> Producto MERMAS para faltantes</div>
             <div class="erp-field">
-                <label class="erp-label required" for="reception-merma-product">Producto para registrar la diferencia</label>
-                <p-dropdown inputId="reception-merma-product" [options]="mermaProducts()"
-                    class="erp-input w-full"
-                    placeholder="Selecciona el producto de diferencia"
-                    optionLabel="name" optionValue="id" appendTo="body"
-                    [filter]="true" filterBy="name,cod"
-                    formControlName="id_merma_product"
-                    [class.ng-dirty]="approvedForm.get('id_merma_product')?.invalid && approvedForm.get('id_merma_product')?.touched">
-                    <ng-template pTemplate="item" let-product>{{ product.cod }} - {{ product.name }}</ng-template>
+                <label class="erp-label required" for="reception-merma-product">Producto donde se registrará el faltante</label>
+                <p-dropdown inputId="reception-merma-product" class="erp-input w-full"
+                    [options]="mermaProducts()" optionLabel="name" optionValue="id"
+                    formControlName="id_merma_product" [filter]="true" filterBy="cod,name"
+                    placeholder="Seleccione un producto MERMAS" appendTo="body">
+                    <ng-template pTemplate="item" let-product>
+                        {{ product.cod }} · {{ product.name }}
+                    </ng-template>
+                    <ng-template pTemplate="selectedItem" let-product>
+                        {{ product?.cod }} · {{ product?.name }}
+                    </ng-template>
                 </p-dropdown>
-                <small *ngIf="approvedForm.get('id_merma_product')?.invalid && approvedForm.get('id_merma_product')?.touched" class="erp-error-msg">
-                    Seleccione un producto activo de MERMAS (Materia Prima).
+                <small class="erp-error-msg" *ngIf="approvedForm.get('id_merma_product')?.touched && approvedForm.get('id_merma_product')?.hasError('required')" role="alert">
+                    Seleccione un producto MERMAS para contabilizar el faltante.
                 </small>
             </div>
         </section>

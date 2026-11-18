@@ -10,6 +10,8 @@ import { KardexExistenciaComponent } from './kardex-existencia/kardex-existencia
 import { ListCostsProductComponent } from './list-costs-product/list-costs-product.component';
 import { TotalStockRecumetComponent } from './total-stock-recumet/total-stock-recumet.component';
 import { StockDiagnosticComponent } from './stock-diagnostic/stock-diagnostic.component';
+import { ManualKardexMovementComponent } from './manual-kardex-movement/manual-kardex-movement.component';
+import { administratorGuard } from 'src/app/core/guards/administrator.guard';
 import {
   NAVIGATION_DESTINATIONS as NAV,
   childPath,
@@ -56,6 +58,12 @@ export const INVENTORY_ROUTES: Routes = [
     path: 'kardex',
     component: KardexComponent,
     data: { data: breadcrumb('Almacén', 'Kardex'), name: 'KARDEX' },
+  },
+  {
+    path: 'kardex-movement-manual',
+    component: ManualKardexMovementComponent,
+    canActivate: [administratorGuard],
+    data: { data: breadcrumb('Inventario', 'Movimiento manual de Kardex'), name: 'KARDEX' },
   },
   {
     path: childPath(NAV.rawMaterialKardex, '/inventories'),

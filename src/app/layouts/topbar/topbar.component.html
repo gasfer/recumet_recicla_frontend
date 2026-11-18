@@ -68,7 +68,7 @@
 
         <div class="dropdown d-none d-lg-inline-block ms-1">
           <button type="button" class="btn header-item noti-icon" data-toggle="fullscreen" aria-label="Pantalla completa" (click)="fullscreen()">
-            <i class="bx bx-fullscreen"></i>
+            <i class="fa-solid fa-expand"></i>
           </button>
         </div>
 
@@ -80,7 +80,7 @@
                   aria-label="Abrir notificaciones"
                   [attr.aria-expanded]="notificationsDropdownOpen()"
                   (click)="toggleNotificationsDropdown($event)">
-            <i class="bx bx-bell" [ngClass]="{'bx-tada text-danger': notificationsService.hasDangerAlert()}"></i>
+            <i class="fa-solid fa-bell" [ngClass]="{'fa-shake text-danger': notificationsService.hasDangerAlert()}"></i>
             <span *ngIf="notificationsService.notifications().length > 0"
                   class="badge rounded-pill"
                   [ngClass]="notificationsService.hasDangerAlert() ? 'bg-danger' : 'bg-info'">
@@ -114,7 +114,7 @@
                   <div class="avatar-xs me-2 mt-1">
                     <span class="avatar-title rounded-circle font-size-14"
                           [ngClass]="item.level === 'DANGER' ? 'bg-danger text-white' : 'bg-primary text-white'">
-                      <i [ngClass]="item.level === 'DANGER' ? 'bx bx-error' : 'bx bx-transfer'"></i>
+                      <i [ngClass]="item.level === 'DANGER' ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-right-left'"></i>
                     </span>
                   </div>
                   <div class="flex-grow-1 ms-1">
@@ -131,7 +131,7 @@
             </ngx-simplebar>
             <div class="p-2 border-top d-grid bg-light text-center">
               <a routerLink="/notifications" class="btn btn-sm btn-link font-size-13 text-primary fw-bold text-decoration-none" (click)="closeNotificationsDropdown()">
-                <i class="bx bx-history me-1"></i> Ver todo el historial
+                <i class="fa-solid fa-clock-rotate-left me-1"></i> Ver todo el historial
               </a>
             </div>
           </div>
@@ -144,7 +144,7 @@
                   [attr.title]="themeMode() === 'dark' ? 'Tema claro' : 'Tema oscuro'"
                   [attr.aria-pressed]="themeMode() === 'dark'"
                   (click)="toggleTheme()">
-            <i class="bx" [ngClass]="themeMode() === 'dark' ? 'bx-sun' : 'bx-moon'" aria-hidden="true"></i>
+            <i class="fa-solid" [ngClass]="themeMode() === 'dark' ? 'fa-sun' : 'fa-moon'" aria-hidden="true"></i>
           </button>
         </div>
         <div class="dropdown d-inline-block position-relative" [class.show]="userDropdownOpen()">
@@ -167,12 +167,12 @@
                [style.display]="userDropdownOpen() ? 'block' : 'none'"
                style="position: absolute; right: 0; top: 100%; min-width: 180px; z-index: 1050; margin-top: 2px;">
             <a class="dropdown-item cursor-pointer py-2" routerLink="/profile" (click)="closeUserDropdown()">
-              <i class="bx bx-user font-size-16 align-middle me-2 text-primary"></i>
+              <i class="fa-solid fa-user font-size-16 align-middle me-2 text-primary"></i>
               Mi Perfil
             </a>
             <div class="dropdown-divider my-1"></div>
             <a class="dropdown-item text-danger cursor-pointer py-2" (click)="logout()">
-              <i class="bx bx-power-off font-size-16 align-middle me-2 text-danger"></i>
+              <i class="fa-solid fa-right-from-bracket font-size-16 align-middle me-2 text-danger"></i>
               {{ 'HEADER.LOGIN.LOGOUT' | translate}}
             </a>
           </div>

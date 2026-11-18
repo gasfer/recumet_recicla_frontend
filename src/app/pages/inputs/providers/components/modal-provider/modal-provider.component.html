@@ -88,7 +88,6 @@
           <div class="erp-field erp-col-full">
             <label class="erp-label required">Tipo proveedor</label>
             <p-dropdown [options]="providerTypeOptions()" optionDisabled="disabled" dataKey="id"
-              [disabled]="!canManageProviderClassification() && !!providerForm.get('id')?.value"
               placeholder="Selecciona un tipo"
               optionLabel="name"
               appendTo="body"
@@ -162,7 +161,7 @@
             <div class="erp-field"><label class="erp-label">¿Tiene sucursales o presencia en otros departamentos?</label><p-inputSwitch formControlName="has_branches" (onChange)="hasBranchesChanged($event.checked)"></p-inputSwitch></div>
             <div class="erp-field" *ngIf="supportsBranches() && providerForm.get('has_branches')?.value">
               <label class="erp-label required">Departamentos donde opera (Bolivia)</label>
-              <p-multiSelect [options]="departments" optionLabel="name" optionValue="code" formControlName="operating_departments" display="chip" [filter]="true" [showClear]="true" defaultLabel="Seleccione uno o más departamentos" appendTo="body" class="w-full" (onChange)="operatingDepartmentsChanged($event.value)"></p-multiSelect>
+              <p-multiSelect [options]="departments" optionLabel="name" optionValue="code" formControlName="operating_departments" display="chip" [filter]="true" [showClear]="true" placeholder="Seleccione uno o más departamentos" appendTo="body" class="w-full" (onChange)="operatingDepartmentsChanged($event.value)"></p-multiSelect>
               <small *ngIf="inlineValidationMessage('operating_departments')" class="erp-error-msg">{{ inlineValidationMessage('operating_departments') }}</small>
             </div>
           </div>
@@ -314,7 +313,7 @@
             <div class="erp-field provider-material-field">
               <label class="erp-label" [class.required]="providersService.isEdit">Categorías de material entregado</label>
               <p-multiSelect [options]="categories()" optionLabel="name" optionValue="code"
-                display="chip" [maxSelectedLabels]="3" selectedItemsLabel="{0} categorías seleccionadas" [filter]="true" [showClear]="true" formControlName="id_categories" defaultLabel="Seleccione una o más categorías"
+                display="chip" [maxSelectedLabels]="3" selectedItemsLabel="{0} categorías seleccionadas" [filter]="true" [showClear]="true" formControlName="id_categories" placeholder="Seleccione una o más categorías"
                 appendTo="body" class="w-full provider-material-select" (onChange)="onCategoriesChange($event.value)"></p-multiSelect>
               <small class="provider-material-hint">La selección filtra los productos disponibles.</small>
             </div>
@@ -328,7 +327,7 @@
             <div class="erp-field provider-material-field">
               <label class="erp-label required">Productos entregados</label>
               <p-multiSelect [options]="products()" optionLabel="name" optionValue="code"
-                display="chip" [maxSelectedLabels]="3" selectedItemsLabel="{0} productos seleccionados" [filter]="true" [showClear]="true" formControlName="material_ids" defaultLabel="Seleccione productos del catálogo"
+                display="chip" [maxSelectedLabels]="3" selectedItemsLabel="{0} productos seleccionados" [filter]="true" [showClear]="true" formControlName="material_ids" placeholder="Seleccione productos del catálogo"
                 appendTo="body" class="w-full provider-material-select" (onChange)="onMaterialSelectionChange()"></p-multiSelect>
               <small *ngFor="let error of serverErrorsFor('materials')" class="erp-error-msg block mt-1">{{ error }}</small>
               <small *ngIf="validationAttempted() && providerForm.get('material_ids')?.hasError('required')" class="erp-error-msg block mt-1">Seleccione al menos un producto.</small>
@@ -513,7 +512,7 @@
           </div>
           <div class="erp-field erp-col-2" *ngIf="providerForm.get('has_branches')?.value">
             <label class="erp-label">Proveedores que son sucursales</label>
-            <p-multiSelect [options]="availableProviders()" optionLabel="full_names" optionValue="id" formControlName="provider_ids" defaultLabel="Seleccione proveedores existentes" appendTo="body" class="w-full" (onChange)="onBranchSelectionChange($event.value)"></p-multiSelect>
+            <p-multiSelect [options]="availableProviders()" optionLabel="full_names" optionValue="id" formControlName="provider_ids" placeholder="Seleccione proveedores existentes" appendTo="body" class="w-full" (onChange)="onBranchSelectionChange($event.value)"></p-multiSelect>
           </div>
         </div>
 
@@ -592,8 +591,8 @@
               <div class="erp-field"><label class="erp-label">Frecuencia</label><span class="smart-frequency-badge"><i class="fa-solid fa-robot"></i> Automática según historial</span></div>
               <div class="erp-field"><label class="erp-label required">Modalidad</label><p-dropdown [options]="serviceModes" optionLabel="label" optionValue="value" formControlName="service_mode" appendTo="body" class="w-full"></p-dropdown></div>
               <div class="erp-col-full erp-form-grid provider-fields">
-              <div class="erp-field provider-material-field"><label class="erp-label" [class.required]="providersService.isEdit">Categoría(s) de material entregado</label><p-multiSelect [options]="categories()" optionLabel="name" optionValue="code" display="chip" [maxSelectedLabels]="1000" [filter]="true" [showClear]="true" formControlName="id_categories" defaultLabel="Seleccione categorías" appendTo="body" class="w-full provider-material-select" (onChange)="onCategoriesChange($event.value)"></p-multiSelect><small *ngIf="inlineValidationMessage('id_categories')" class="erp-error-msg">{{ inlineValidationMessage('id_categories') }}</small></div>
-                <div class="erp-field provider-material-field"><label class="erp-label required">Producto(s) según categoría seleccionada</label><p-multiSelect [options]="products()" optionLabel="name" optionValue="code" display="chip" [maxSelectedLabels]="1000" [filter]="true" [showClear]="true" formControlName="material_ids" defaultLabel="Seleccione productos" appendTo="body" class="w-full provider-material-select" (onChange)="onMaterialSelectionChange()"></p-multiSelect></div>
+              <div class="erp-field provider-material-field"><label class="erp-label" [class.required]="providersService.isEdit">Categoría(s) de material entregado</label><p-multiSelect [options]="categories()" optionLabel="name" optionValue="code" display="chip" [maxSelectedLabels]="1000" [filter]="true" [showClear]="true" formControlName="id_categories" placeholder="Seleccione categorías" appendTo="body" class="w-full provider-material-select" (onChange)="onCategoriesChange($event.value)"></p-multiSelect><small *ngIf="inlineValidationMessage('id_categories')" class="erp-error-msg">{{ inlineValidationMessage('id_categories') }}</small></div>
+                <div class="erp-field provider-material-field"><label class="erp-label required">Producto(s) según categoría seleccionada</label><p-multiSelect [options]="products()" optionLabel="name" optionValue="code" display="chip" [maxSelectedLabels]="1000" [filter]="true" [showClear]="true" formControlName="material_ids" placeholder="Seleccione productos" appendTo="body" class="w-full provider-material-select" (onChange)="onMaterialSelectionChange()"></p-multiSelect></div>
               </div>
             </div>
             <section class="border border-cyan-200 bg-cyan-50 rounded p-2">

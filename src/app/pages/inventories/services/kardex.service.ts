@@ -11,6 +11,10 @@ const base_url = environment.base_url;
 export class KardexService {
   private http = inject(HttpClient);
 
+  createManualMovement(payload: { idempotency_key: string; id_product: number; id_sucursal: number; id_storage: number; direction: 'INPUT' | 'OUTPUT'; quantity: number; reason: string }): Observable<any> {
+    return this.http.post<any>(`${base_url}/kardex/manual-movement`, payload);
+  }
+
   getStockDiagnostic(params: { id_sucursal?: number | string, id_storage?: number | string, limit?: number } = {}): Observable<any> {
     let httpParams = new HttpParams();
     if (params.id_sucursal) httpParams = httpParams.set('id_sucursal', String(params.id_sucursal));
@@ -18,11 +22,6 @@ export class KardexService {
     if (params.limit) httpParams = httpParams.set('limit', String(params.limit));
     return this.http.get<any>(`${base_url}/kardex/diagnostic`, { params: httpParams });
   }
-
-  syncStocksFromKardex(body: { id_sucursal?: number | string, id_storage?: number | string } = {}): Observable<any> {
-    return this.http.put<any>(`${base_url}/kardex/sync-stocks`, body);
-  }
-
 
   getAllAndSearchKardex(page: number, limit: number, params: FormSearchKardex, type: string = '', query?: string, field_sort: string = 'id', order: string = 'DESC'): Observable<GetAllKardexes> {
     let url = '';
@@ -233,36 +232,5 @@ getDailyKardex(page: number, limit: number, params: FormSearchKardex, type: stri
     });
   }
 
-  detectReconciliationCases(filters: any): Observable<any> {
-    return this.http.post(`${base_url}/kardex/reconciliation-cases/detect`, filters);
-  }
-
-  getReconciliationCases(filters: any): Observable<any> {
-    return this.http.get(`${base_url}/kardex/reconciliation-cases`, { params: filters });
-  }
-
-  getReconciliationCountResponsibles(id_sucursal?: any): Observable<any> {
-    const params: any = {};
-    if (id_sucursal) params.id_sucursal = id_sucursal;
-    return this.http.get(`${base_url}/kardex/reconciliation-count-responsibles`, { params });
-  }
-
-  investigateReconciliationCase(id: any, payload: any): Observable<any> {
-    return this.http.put(`${base_url}/kardex/reconciliation-cases/${id}/investigation`, payload);
-  }
-
-  previewReconciliationCase(id: any): Observable<any> {
-    return this.http.post(`${base_url}/kardex/reconciliation-cases/${id}/preview`, {});
-  }
-
-  getReconciliationAuthorizers(id_sucursal?: any): Observable<any> {
-    const params: any = {};
-    if (id_sucursal) params.id_sucursal = id_sucursal;
-    return this.http.get(`${base_url}/kardex/reconciliation-authorizers`, { params });
-  }
-
-  resolveReconciliationCase(id: any, payload: any): Observable<any> {
-    return this.http.post(`${base_url}/kardex/reconciliation-cases/${id}/resolve`, payload);
-  }
 }
 
