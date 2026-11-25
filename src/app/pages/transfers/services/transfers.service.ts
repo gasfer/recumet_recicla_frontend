@@ -9,6 +9,11 @@ import { Sucursal } from '../../managements/interfaces/sucursales.interface';
 import { PdfDocumentActionsService } from 'src/app/core/services/pdf-document-actions.service';
 const base_url = environment.base_url;
 
+const availableStockOf = (product: Product): number => {
+  const available = Number(product.total_available_stock ?? 0);
+  return Number.isFinite(available) ? Math.max(available, 0) : 0;
+};
+
 @Injectable({
   providedIn: 'root'
 })
@@ -162,10 +167,8 @@ export class TransfersService {
         return details.map((prod) => {
           if(prod.id != product.id) return prod;
           if(updateQuantity){
-            prod.quantity = newQuantity ? product.quantity : prod.quantity + 1;
-            if(prod.quantity > product.total_stock!) {
-              prod.quantity = product.total_stock!;
-            }
+            const requestedQuantity = newQuantity ? Number(product.quantity) : Number(prod.quantity) + 1;
+            prod.quantity = Math.min(Math.max(Number.isFinite(requestedQuantity) ? requestedQuantity : 0, 0), availableStockOf(product));
           } 
           prod.import = prod.quantity * prod.costo!;
           return prod;
@@ -173,8 +176,8 @@ export class TransfersService {
       });
     } else {
       //primera agregación al carrito
-      product.quantity = product.total_stock! > 1  ? Number(product.total_stock) : product.total_stock!;
-      product.import = product.costo!;
+      product.quantity = availableStockOf(product);
+      product.import = product.quantity * product.costo!;
       this.detailTransfer.update((detail) =>  [...detail, product] );
     }
   }

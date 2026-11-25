@@ -26,6 +26,7 @@ import { ComponentsService } from 'src/app/core/services/components.service';
 import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { RegistryNumberApiService } from 'src/app/core/services/registry-number-api.service';
 import { registryNumberAvailabilityValidator } from 'src/app/core/validators/registry-number-availability.validator';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-modal-save-output',
@@ -43,6 +44,7 @@ export class ModalSaveOutputComponent implements OnInit {
   transportCompanyService = inject(TransportCompanyService);
   componentService = inject(ComponentsService);
   private registryNumberApi = inject(RegistryNumberApiService);
+  private route = inject(ActivatedRoute);
   types_pay = signal([
     { name: 'EFECTIVO' },
     { name: 'CHEQUE' },
@@ -234,6 +236,8 @@ saveOutput() {
   }));
 
   const { output_data, output_big } = this.formOutput.getRawValue();
+  const selectedCashbox = String(this.route.snapshot.queryParamMap.get('cashbox_type') || 'CHICA').toUpperCase();
+  output_data.cashbox_type = selectedCashbox === 'MAYOR' ? 'MAYOR' : 'CHICA';
   delete output_big.id_transport_company;
 
   // 🔹 SIN FICHA → eliminar número

@@ -58,19 +58,19 @@ body .p-button.p-button-success:not(.p-button-outlined):not(.p-button-text):not(
 body .p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-secondary):not(.p-button-danger):not(.p-button-warning):not(.p-button-info):not(#{$table-action-selectors} *):not(.header-item):not(#vertical-menu-btn) {
   background-color: var(--color-action-primary) !important;
   border-color: var(--color-action-primary) !important;
-  color: var(--color-text-inverse) !important;
+  color: var(--color-action-primary-text) !important;
 }
 body :is(#{$primary-actions}):not(#{$table-action-selectors} *) :is(i, span),
 body .p-button.p-button-success:not(.p-button-outlined):not(.p-button-text):not(#{$table-action-selectors} *) :is(.p-button-label, .p-button-icon, i),
 body .p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-secondary):not(.p-button-danger):not(.p-button-warning):not(.p-button-info):not(#{$table-action-selectors} *):not(.header-item) :is(.p-button-label, .p-button-icon, i) {
-  color: var(--color-text-inverse) !important;
+  color: var(--color-action-primary-text) !important;
 }
 body :is(#{$primary-actions}):not(:disabled):not(.disabled):not(#{$table-action-selectors} *):hover,
 body .p-button.p-button-success:not(.p-button-outlined):not(.p-button-text):not(#{$table-action-selectors} *):enabled:hover,
 body .p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-secondary):not(.p-button-danger):not(.p-button-warning):not(.p-button-success):not(.p-button-info):not(#{$table-action-selectors} *):not(.header-item):enabled:hover {
   background-color: var(--color-action-primary-hover) !important;
   border-color: var(--color-action-primary-hover) !important;
-  color: var(--color-text-inverse) !important;
+  color: var(--color-action-primary-text) !important;
 }
 body :is(#{$primary-actions}):not(#{$table-action-selectors} *):active,
 body :is(#{$primary-actions}):not(#{$table-action-selectors} *).active,
@@ -79,7 +79,7 @@ body .p-button.p-button-success:not(#{$table-action-selectors} *):enabled:active
 body .p-button.p-button-success:not(#{$table-action-selectors} *).p-highlight {
   background-color: var(--color-action-primary-active) !important;
   border-color: var(--color-action-primary-active) !important;
-  color: var(--color-text-inverse) !important;
+  color: var(--color-action-primary-text) !important;
 }
 
 body :is(#{$secondary-actions}):not(#{$table-action-selectors} *):not(.header-item) {
@@ -410,7 +410,7 @@ body :is(.erp-btn, .btn, .p-button).disabled:not(#{$table-action-selectors} *) {
 /* Keep primary labels readable, including disabled/loading actions in both themes. */
 body :is(#{$primary-actions}):not(#{$table-action-selectors} *) {
   background-image: none !important;
-  -webkit-text-fill-color: var(--color-text-inverse);
+  -webkit-text-fill-color: var(--color-action-primary-text);
   &:is(:disabled, .disabled, .p-disabled) {
     opacity: 1;
     filter: none;

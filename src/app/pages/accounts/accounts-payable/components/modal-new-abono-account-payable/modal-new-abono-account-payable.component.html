@@ -70,6 +70,10 @@
                     {{ validatorsService.inputValidMessage("type_payment",abonoForm) }}
                 </small>
             </div>
+            <div class="erp-field" *ngIf="canChooseMajorCashbox">
+                <label class="erp-label required">Caja destino del pago</label>
+                <p-dropdown [options]="cashboxOptions" optionLabel="name" optionValue="code" formControlName="cashbox_type" appendTo="body" class="erp-input w-full"></p-dropdown>
+            </div>
             <div class="erp-field">
                 <label class="erp-label">Concepto</label>
                 <textarea pInputTextarea

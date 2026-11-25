@@ -1,0 +1,112 @@
+<main class="personnel-page">
+  <header class="personnel-heading">
+    <div>
+      <span class="personnel-eyebrow"><i class="fa-solid fa-users-gear"></i> ADMINISTRACIÓN DE CAJA</span>
+      <h1>Gestión personal de planta</h1>
+      <p>Consulta y administra las fichas del personal asignado a las sucursales.</p>
+    </div>
+    <button class="primary-action" type="button" *ngIf="can('create')" (click)="openNew()"><i class="fa-solid fa-user-plus"></i> Registrar personal</button>
+  </header>
+
+  <section class="personnel-filters">
+    <label class="search-field"><i class="fa-solid fa-magnifying-glass"></i><input type="search" [(ngModel)]="search" (keyup.enter)="loadPeople(1)" placeholder="Buscar por nombre, CI, celular o cargo"></label>
+    <label><span>Sucursal</span><select [value]="branchId" (change)="onBranchSelection($event)"><option *ngFor="let branch of branches()" [value]="branch.id">{{ branch.name }}</option></select></label>
+    <label><span>Estado</span><select [(ngModel)]="status" (change)="loadPeople(1)"><option value="ACTIVE">Activos</option><option value="INACTIVE">Dados de baja</option></select></label>
+    <button type="button" class="filter-button" (click)="loadPeople(1)"><i class="fa-solid fa-filter"></i> Aplicar filtros</button>
+  </section>
+
+  <section class="personnel-card">
+    <div class="personnel-card__header"><div><h2>Personal registrado</h2><p>{{ page().total }} fichas en esta sucursal</p></div><button type="button" class="icon-button" (click)="loadPeople(page().current)" aria-label="Actualizar"><i class="fa-solid fa-rotate"></i></button></div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Persona</th><th>CI</th><th>Contacto</th><th>Cargo / área</th><th>Ingreso</th><th>Estado</th><th class="actions-col">Acciones</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let person of people()">
+            <td><div class="person-cell"><span class="person-avatar"><i class="fa-solid fa-user"></i></span><span><b>{{ person.full_name }}</b><small>{{ person.record_number || ('PP-' + person.id) }}</small><span class="profile-state" [class.is-complete]="isProfileComplete(person)"><i [class]="isProfileComplete(person) ? 'fa-solid fa-circle-check' : 'fa-regular fa-circle'" aria-hidden="true"></i>{{ isProfileComplete(person) ? 'Ficha completa' : 'Ficha por completar' }}</span></span></div></td>
+            <td>{{ person.ci }}</td><td>{{ person.cellphone }}</td><td>{{ person.job_title || '—' }}<small class="muted-block">{{ person.area || 'Sin área' }}</small></td><td>{{ person.hire_date ? (person.hire_date | date:'dd/MM/yyyy') : '—' }}</td>
+            <td><span class="status-pill" [class.is-inactive]="!person.is_active">{{ person.is_active ? 'Activo' : 'Inactivo' }}</span></td>
+            <td class="row-actions">
+              <button type="button" title="Ver ficha" aria-label="Ver ficha" (click)="view(person)"><i class="fa-regular fa-eye"></i></button>
+              <button type="button" title="Imprimir / PDF" aria-label="Imprimir ficha" (click)="print(person)"><i class="fa-solid fa-print"></i></button>
+              <button type="button" *ngIf="person.is_active && can('update')" [title]="isProfileComplete(person) ? 'Editar ficha' : 'Completar ficha'" [attr.aria-label]="isProfileComplete(person) ? 'Editar ficha' : 'Completar ficha'" (click)="openEdit(person)"><i [class]="isProfileComplete(person) ? 'fa-solid fa-pen' : 'fa-solid fa-list-check'"></i></button>
+              <button type="button" *ngIf="person.is_active && can('delete')" class="danger" title="Dar de baja" aria-label="Dar de baja" (click)="remove(person)"><i class="fa-regular fa-trash-can"></i></button>
+            </td>
+          </tr>
+          <tr *ngIf="!loading() && !people().length"><td colspan="7" class="empty-state"><i class="fa-regular fa-folder-open"></i><b>No hay personal para estos filtros</b><span>Prueba otra búsqueda o registra una nueva ficha.</span></td></tr>
+          <tr *ngIf="loading()"><td colspan="7" class="loading-state"><i class="fa-solid fa-circle-notch fa-spin"></i> Cargando personal…</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="personnel-pagination"><span>{{ page().total ? ((page().current - 1) * page().limit + 1) : 0 }}–{{ pageEnd() }} de {{ page().total }}</span><div><button type="button" [disabled]="page().current <= 1" (click)="changePage(page().current - 1)"><i class="fa-solid fa-chevron-left"></i></button><span>Página {{ page().current }} de {{ pageCount() }}</span><button type="button" [disabled]="page().current >= page().pages" (click)="changePage(page().current + 1)"><i class="fa-solid fa-chevron-right"></i></button></div></footer>
+  </section>
+</main>
+
+<p-dialog [visible]="showEditor()" (visibleChange)="showEditor.set($event)" [modal]="true" [draggable]="false" [resizable]="false" [style]="{width:'min(1100px, 96vw)'}" [breakpoints]="{'760px':'98vw'}" [header]="editingId ? 'Editar ficha de personal' : 'Registrar personal de planta'" styleClass="personnel-editor-dialog">
+  <form [formGroup]="form" (ngSubmit)="save()" class="personnel-form">
+    <div class="editor-banner"><div class="editor-banner__icon"><i class="fa-solid fa-id-card-clip"></i></div><div><strong>{{ editingId ? 'Actualiza la ficha del empleado' : 'Registra a tu colaborador' }}</strong><span>Empieza con los datos esenciales y completa el expediente cuando lo necesites.</span></div><span class="editor-record" *ngIf="editingId">{{ selected()?.record_number || ('PP-' + editingId) }}</span></div>
+    <div class="form-intro"><i class="fa-solid fa-id-card-clip"></i><span>Completa la ficha integral del empleado. Nombre, CI, celular y al menos una sucursal son obligatorios.</span></div>
+    <div class="section-helper"><i class="fa-solid fa-circle-info"></i><span>Ficha progresiva: puedes guardar aunque falte completar información y volver desde el listado.</span></div>
+    <ng-container>
+    <section class="form-section"><h3><i class="fa-solid fa-address-card"></i> Datos personales</h3><div class="form-grid">
+      <label class="span-2">Nombre completo *<input pInputText formControlName="full_name" maxlength="160"><small *ngIf="form.get('full_name')?.touched && form.get('full_name')?.invalid">Ingresa el nombre completo.</small></label>
+      <label>CI *<input pInputText formControlName="ci" maxlength="32"><small *ngIf="form.get('ci')?.touched && form.get('ci')?.invalid">CI no válido.</small></label>
+      <label>Celular *<input pInputText formControlName="cellphone" maxlength="24"><small *ngIf="form.get('cellphone')?.touched && form.get('cellphone')?.invalid">Número no válido.</small></label>
+      <label>N° registro<input pInputText formControlName="record_number" placeholder="Se asigna al guardar" [readonly]="!editingId"></label>
+      <label>Fecha de registro<input pInputText type="date" formControlName="registration_date"></label>
+      <label>Fecha de nacimiento<input pInputText type="date" formControlName="birth_date"></label>
+      <label>Nacionalidad<input pInputText formControlName="nationality"></label>
+      <label>Estado civil<input pInputText formControlName="marital_status"></label>
+      <label>Celular corporativo<input pInputText formControlName="corporate_phone"></label>
+      <label>Teléfono de casa<input pInputText formControlName="home_phone"></label>
+      <label>Correo electrónico<input pInputText type="email" formControlName="email"></label>
+      <label>Correo corporativo<input pInputText type="email" formControlName="corporate_email"></label>
+      <label class="span-2">Dirección actual<input pInputText formControlName="address"></label>
+      <label>Ciudad<input pInputText formControlName="city"></label><label>Provincia<input pInputText formControlName="province"></label><label>Zona<input pInputText formControlName="zone"></label>
+      <label class="span-2">Sucursales asignadas<select multiple [value]="selectedBranchIds" (change)="onEditBranchSelection($event)"><option *ngFor="let branch of branches()" [value]="branch.id">{{ branch.name }}</option></select><small>Usa Ctrl o Cmd para seleccionar varias sucursales.</small></label>
+    </div></section>
+
+    <section class="form-section"><h3><i class="fa-solid fa-people-roof"></i> Hijos y familiares en RECUMET</h3><label class="check-row"><input type="checkbox" formControlName="has_children"> Tiene hijos/as</label>
+      <div class="repeat-row" *ngFor="let child of children(); index as i"><input pInputText [value]="child.name" (input)="updateChild(i,'name',$any($event.target).value)" placeholder="Nombre y apellidos del hijo/a"><input pInputText type="number" min="0" max="120" [value]="child.age ?? ''" (input)="updateChild(i,'age',$any($event.target).value)" placeholder="Edad"><button type="button" (click)="removeChild(i)" aria-label="Quitar"><i class="fa-solid fa-xmark"></i></button></div><button type="button" class="add-row" *ngIf="children().length < 5" (click)="addChild()"><i class="fa-solid fa-plus"></i> Añadir hijo/a</button>
+      <label class="check-row"><input type="checkbox" formControlName="has_company_family"> Tiene familiares en RECUMET</label><div class="repeat-row" *ngFor="let relative of family(); index as i"><input pInputText [value]="relative.name" (input)="updateFamily(i,'name',$any($event.target).value)" placeholder="Nombre del familiar"><input pInputText [value]="relative.job_title" (input)="updateFamily(i,'job_title',$any($event.target).value)" placeholder="Cargo"></div>
+    </section>
+
+    <section class="form-section"><h3><i class="fa-solid fa-phone-volume"></i> Contactos de emergencia</h3><div class="form-grid"><label>Contacto 1<input pInputText formControlName="emergency_name" placeholder="Nombre completo"></label><label>Teléfono celular<input pInputText formControlName="emergency_phone"></label><label>Parentesco<input pInputText formControlName="emergency_relationship"></label><label>Contacto 2<input pInputText formControlName="emergency2_name" placeholder="Nombre completo"></label><label>Teléfono celular<input pInputText formControlName="emergency2_phone"></label></div></section>
+
+    <section class="form-section"><h3><i class="fa-solid fa-graduation-cap"></i> Información académica</h3><div class="form-grid"><label>Título / profesión<input pInputText formControlName="profession"></label><label>Institución<input pInputText formControlName="academic_institution"></label><label>Año de titulación<input pInputText formControlName="graduation_year"></label><label>Nacionalidad de estudios<input pInputText formControlName="study_nationality"></label><label>Experiencia general (años)<input pInputText type="number" min="0" step="0.5" formControlName="general_experience_years"></label><label>Experiencia específica (años)<input pInputText type="number" min="0" step="0.5" formControlName="specific_experience_years"></label><label class="check-row"><input type="checkbox" formControlName="studying"> Actualmente cursando una carrera</label></div></section>
+
+    <section class="form-section"><h3><i class="fa-solid fa-briefcase"></i> Información laboral</h3><div class="form-grid"><label>Fecha de ingreso<input pInputText type="date" formControlName="hire_date"></label><label>Fecha de retiro<input pInputText type="date" formControlName="retirement_date"></label><label>Cargo<input pInputText formControlName="job_title"></label><label>Área laboral<input pInputText formControlName="area"></label><label>Sueldo percibido (Bs)<input pInputText type="number" min="0" step="0.01" formControlName="salary"></label><label>Tipo de contrato<input pInputText formControlName="contract_type"></label><label>N° cuenta bancaria<input pInputText formControlName="bank_account"></label><label>Entidad financiera<input pInputText formControlName="bank_name"></label></div></section>
+
+    <section class="form-section"><h3><i class="fa-solid fa-shield-halved"></i> Información de la garantía</h3><div class="form-grid"><label>Nombre completo del garante<input pInputText formControlName="guarantor_name"></label><label>CI del garante<input pInputText formControlName="guarantor_ci"></label><label class="span-2">Dirección del garante<input pInputText formControlName="guarantor_address"></label><label>Celular o teléfono<input pInputText formControlName="guarantor_phone"></label></div></section>
+
+    <section class="form-section"><h3><i class="fa-solid fa-clipboard-check"></i> Verificación de documentos</h3><div class="checklist-grid"><label *ngFor="let item of documentItems" class="check-row"><input type="checkbox" [checked]="isDocumentChecked(item)" (change)="toggleDocument(item,$any($event.target).checked)">{{ item }}</label></div></section>
+    <section class="form-section"><h3><i class="fa-regular fa-note-sticky"></i> Observaciones</h3><textarea pInputTextarea formControlName="observations" rows="3" maxlength="4000" placeholder="Anotaciones de Recursos Humanos"></textarea></section>
+    <footer class="form-footer"><button type="button" class="secondary-action" (click)="showEditor.set(false)">Cancelar</button><button type="submit" class="primary-action" [disabled]="saving()"><i class="fa-solid fa-floppy-disk"></i> {{ saving() ? 'Guardando…' : (editingId ? 'Guardar cambios' : 'Guardar ficha') }}</button></footer>
+    </ng-container>
+  </form>
+</p-dialog>
+
+<p-dialog [visible]="showDetail()" (visibleChange)="showDetail.set($event)" [modal]="true" [draggable]="false" [style]="{width:'min(900px, 95vw)'}" header="Ficha del personal" styleClass="personnel-detail-dialog">
+  <ng-container *ngIf="selected() as person">
+    <div class="detail-top"><div><span class="record-tag">{{ person.record_number || ('PP-' + person.id) }}</span><h2>{{ person.full_name }}</h2><p>{{ person.job_title || 'Sin cargo' }} · {{ person.area || 'Sin área asignada' }}</p></div><span class="status-pill" [class.is-inactive]="!person.is_active">{{ person.is_active ? 'Activo' : 'Inactivo' }}</span></div>
+    <div class="detail-grid"><div><small>CI</small><b>{{ person.ci }}</b></div><div><small>Celular</small><b>{{ person.cellphone }}</b></div><div><small>Correo</small><b>{{ person.email || '—' }}</b></div><div><small>Nacimiento</small><b>{{ person.birth_date ? (person.birth_date | date:'dd/MM/yyyy') : '—' }}</b></div><div><small>Nacionalidad</small><b>{{ person.nationality || '—' }}</b></div><div><small>Estado civil</small><b>{{ person.marital_status || '—' }}</b></div><div class="span-2"><small>Dirección</small><b>{{ personAddress(person) }}</b></div><div class="span-2"><small>Sucursales</small><b>{{ branchNames(person) }}</b></div>
+      <div class="detail-subhead">Emergencias</div><div><small>Contacto 1</small><b>{{ person.emergency_name || '—' }} · {{ person.emergency_phone || '—' }} · {{ person.emergency_relationship || '—' }}</b></div><div><small>Contacto 2</small><b>{{ person.emergency2_name || '—' }} · {{ person.emergency2_phone || '—' }}</b></div>
+      <div class="detail-subhead">Académico y laboral</div><div><small>Formación</small><b>{{ person.profession || '—' }} · {{ person.academic_institution || '—' }}</b></div><div><small>Experiencia</small><b>{{ person.general_experience_years || 0 }} general · {{ person.specific_experience_years || 0 }} específica</b></div><div><small>Ingreso / retiro</small><b>{{ person.hire_date || '—' }} / {{ person.retirement_date || '—' }}</b></div><div><small>Contrato / sueldo</small><b>{{ person.contract_type || '—' }} · Bs {{ person.salary || 0 }}</b></div>
+      <div class="detail-subhead">Garantía y observaciones</div><div><small>Garante</small><b>{{ person.guarantor_name || '—' }} · CI {{ person.guarantor_ci || '—' }} · {{ person.guarantor_phone || '—' }}</b></div><div class="span-2"><small>Observaciones</small><b>{{ person.observations || person.notes || '—' }}</b></div>
+      <div class="span-2"><small>Documentos verificados</small><b>{{ (person.document_checklist || []).length }} de {{ documentItems.length }}</b></div>
+    </div>
+    <div class="detail-grid detail-grid--additional">
+      <div class="detail-subhead">Hijos y familiares en RECUMET</div>
+      <div><small>Tiene hijos/as</small><b>{{ person.has_children ? 'Sí' : 'No' }}</b></div>
+      <div class="span-2" *ngFor="let child of (person.children || []); index as i"><small>Hijo/a {{ i + 1 }}</small><b>{{ child.name }} · {{ child.age ?? '—' }} años</b></div>
+      <div><small>Tiene familiares en RECUMET</small><b>{{ person.has_company_family ? 'Sí' : 'No' }}</b></div>
+      <div class="span-2" *ngFor="let relative of (person.company_family || []); index as i"><small>Familiar {{ i + 1 }}</small><b>{{ relative.name }} · {{ relative.job_title }}</b></div>
+      <div class="detail-subhead">Datos complementarios</div>
+      <div><small>Teléfono corporativo</small><b>{{ person.corporate_phone || '—' }}</b></div><div><small>Teléfono de casa</small><b>{{ person.home_phone || '—' }}</b></div><div><small>Correo corporativo</small><b>{{ person.corporate_email || '—' }}</b></div>
+      <div><small>Ciudad / provincia / zona</small><b>{{ person.city || '—' }} / {{ person.province || '—' }} / {{ person.zone || '—' }}</b></div><div><small>Fecha de registro</small><b>{{ person.registration_date || '—' }}</b></div><div><small>Estudios en curso / nacionalidad</small><b>{{ person.studying ? 'Sí' : 'No' }} · {{ person.study_nationality || '—' }}</b></div>
+      <div><small>Año de titulación</small><b>{{ person.graduation_year || '—' }}</b></div><div><small>Cuenta bancaria</small><b>{{ person.bank_account || '—' }}</b></div><div><small>Entidad financiera</small><b>{{ person.bank_name || '—' }}</b></div>
+      <div class="span-2"><small>Dirección del garante</small><b>{{ person.guarantor_address || '—' }}</b></div>
+      <div class="span-2"><small>Documentos revisados</small><b>{{ (person.document_checklist || []).join(' · ') || 'Ninguno marcado' }}</b></div>
+    </div>
+    <footer class="form-footer"><button type="button" class="secondary-action" (click)="showDetail.set(false)">Cerrar</button><button type="button" class="primary-action" (click)="print(person)"><i class="fa-solid fa-file-pdf"></i> Imprimir / guardar PDF</button></footer>
+  </ng-container>
+</p-dialog>

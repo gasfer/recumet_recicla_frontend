@@ -1,0 +1,44 @@
+<main class="cash-expenses-page">
+  <header class="expenses-header">
+    <div>
+      <span class="eyebrow"><i class="fa-solid fa-receipt"></i> ADMINISTRACIÓN DE CAJA</span>
+      <h1>Gestión de gastos · Caja {{ cashboxType === 'MAYOR' ? 'Mayor' : 'Chica' }}</h1>
+      <p>Consulta los egresos, su cuenta de origen y los documentos adjuntos de la sucursal seleccionada.</p>
+    </div>
+    <button type="button" *ngIf="canCreateExpense()" class="btn-new-expense" (click)="newExpense()"><i class="fa-solid fa-plus"></i> Nuevo gasto</button>
+  </header>
+
+  <section class="filter-card" aria-label="Filtros de gastos">
+    <label class="search-field"><span>Buscar</span><input pInputText [(ngModel)]="filters.search" placeholder="Concepto, proveedor, comprobante o responsable" (keyup.enter)="loadExpenses()"></label>
+    <label><span>Categoría</span><p-dropdown [options]="categories()" [(ngModel)]="filters.id_categoria" optionLabel="name" optionValue="id" [showClear]="true" placeholder="Todas"></p-dropdown></label>
+    <label><span>Desde</span><input type="date" [(ngModel)]="filters.date_from"></label>
+    <label><span>Hasta</span><input type="date" [(ngModel)]="filters.date_to"></label>
+    <label><span>Estado</span><select [(ngModel)]="filters.status"><option value="">Todos</option><option value="ACTIVE">Vigentes</option><option value="REVERSED">Revertidos</option></select></label>
+    <button type="button" class="btn-filter" (click)="loadExpenses()" [disabled]="loading()"><i class="fa-solid fa-magnifying-glass"></i> Aplicar</button>
+  </section>
+
+  <section class="expenses-table-card">
+    <div class="table-heading"><div><h2>Registros de gastos</h2><span>{{ page().total }} registros encontrados</span></div><button type="button" class="btn-refresh" (click)="loadExpenses(page().current)" [disabled]="loading()" aria-label="Actualizar"><i class="fa-solid fa-rotate" [class.fa-spin]="loading()"></i></button></div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Fecha</th><th>Concepto / comprobante</th><th>Proveedor</th><th>Categoría</th><th>Cuenta</th><th>Responsable</th><th class="amount-col">Importe</th><th>Documentos</th><th>Estado</th></tr></thead>
+        <tbody>
+          <tr *ngFor="let expense of expenses()">
+            <td>{{ expense.expense_date | date:'dd/MM/yyyy' }}</td>
+            <td><strong>{{ expense.concept || expense.description }}</strong><small>{{ expense.receipt_type || 'Sin tipo' }} · {{ expense.receipt_number || 'Sin número' }}</small><small *ngIf="expense.description">{{ expense.description }}</small></td>
+            <td>{{ expense.provider_name || '—' }}<small *ngIf="expense.provider_tax_id">NIT/CI: {{ expense.provider_tax_id }}</small></td>
+            <td>{{ expense.category?.name || '—' }}<small>{{ expense.register_type === 'ACTIVO' ? 'Activo' : 'Gasto' }}</small></td>
+            <td>{{ expense.account?.name || '—' }}<small>{{ expense.account?.currency || expense.currency }}</small></td>
+            <td>{{ expense.responsible || expense.user?.full_names || '—' }}</td>
+            <td class="amount-col">{{ expense.amount | number:'1.2-2' }} {{ expense.currency }}</td>
+            <td><button *ngFor="let attachment of expense.attachments" type="button" class="attachment-link" (click)="openAttachment(expense, attachment)" [title]="attachment.file_name"><i class="fa-solid fa-paperclip"></i> {{ attachment.file_name }}</button><span *ngIf="!expense.attachments?.length">—</span></td>
+            <td><span class="status-pill" [class.status-pill--reversed]="expense.status === 'REVERSED'">{{ expense.status === 'REVERSED' ? 'Revertido' : 'Vigente' }}</span></td>
+          </tr>
+          <tr *ngIf="!expenses().length"><td colspan="9" class="empty-row">{{ loading() ? 'Cargando gastos…' : 'No hay gastos que coincidan con los filtros.' }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <footer class="pagination"><span>Página {{ page().current }} de {{ page().pages || 1 }}</span><div><button type="button" (click)="changePage(-1)" [disabled]="loading() || page().current <= 1">Anterior</button><button type="button" (click)="changePage(1)" [disabled]="loading() || page().current >= page().pages">Siguiente</button></div></footer>
+  </section>
+  <app-modal-new-detail-caja (save$)="loadExpenses()"></app-modal-new-detail-caja>
+</main>

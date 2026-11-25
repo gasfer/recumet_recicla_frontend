@@ -22,6 +22,8 @@ export class ModalNewAbonosMultipleReceivableComponent {
   fb = inject(FormBuilder);
   loading = signal(false);
   types_pay = signal([{ name: 'EFECTIVO', code: 'EFECTIVO' }, { name: 'CHEQUE', code: 'CHEQUE' }, { name: 'TRANSFERENCIA', code: 'TRANSFERENCIA' }]);
+  cashboxOptions = [{ name: 'Caja Chica', code: 'CHICA' }, { name: 'Caja Mayor', code: 'MAYOR' }];
+  get canChooseMajorCashbox(): boolean { return this.validatorsService.user()?.role === 'ADMINISTRADOR'; }
   accountsPayableClient = signal<AccountsPayableClient | undefined>(undefined);
   decimalLength = signal(this.validatorsService.decimalLength());
   decimal = signal(`1.${this.decimalLength()}-${this.decimalLength()}`);
@@ -35,6 +37,7 @@ export class ModalNewAbonosMultipleReceivableComponent {
     date_abono: [new Date(), [Validators.required]],
     monto_abono: [0],
     type_payment: ['EFECTIVO', [Validators.required]],
+    cashbox_type: ['CHICA', [Validators.required]],
     comments: [null, []],
     id_sucursal: [null, [Validators.required]],
     account_input: [null, []],
@@ -108,6 +111,7 @@ export class ModalNewAbonosMultipleReceivableComponent {
       monto_abono: 0,
       comments: null,
       type_payment: 'EFECTIVO',
+      cashbox_type: 'CHICA',
       account_input: null,
       id_bank: null,
     });

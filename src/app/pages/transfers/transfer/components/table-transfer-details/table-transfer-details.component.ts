@@ -16,16 +16,16 @@ export class TableTransferDetailsComponent  {
   decimalFormat        = inject( DecimalFormatService );
   totalSummary         = computed(() => this.transfersService.detailTransfer().reduce( (sum, product) => Number(sum) + Number(product.quantity),0));
 
+  availableStock(product: Product): number {
+    const available = Number(product.total_available_stock ?? 0);
+    return Number.isFinite(available) ? Math.max(available, 0) : 0;
+  }
+
 
   updateQuantityProduct(event : any, product : Product){
-    let quantity = 0;
-    if(event.value > product.total_stock!){
-      event.value = product.total_stock!;
-      product.quantity = product.total_stock!;
-    }
-    if(event.value !== null){
-      quantity = event.value;
-    }
+    const requested = Number(event.value ?? 0);
+    const quantity = Math.min(Math.max(Number.isFinite(requested) ? requested : 0, 0), this.availableStock(product));
+    event.value = quantity;
     product.quantity = quantity;
     this.transfersService.updateDetailSale(product, true, true);  
   }

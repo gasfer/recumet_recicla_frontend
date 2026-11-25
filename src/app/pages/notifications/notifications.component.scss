@@ -1,0 +1,153 @@
+:host {
+  display: block;
+}
+
+.notification-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(135px, 1fr)) minmax(220px, 1.45fr);
+  align-items: end;
+  gap: .75rem;
+}
+
+.notification-filters .erp-field {
+  min-width: 0;
+}
+
+.notification-filter-actions {
+  display: flex;
+  min-width: 0;
+  align-items: end;
+  gap: .5rem;
+}
+
+.notification-filter-actions > button {
+  min-width: 0;
+  flex: 1 1 0;
+  white-space: nowrap;
+}
+
+.notification-icon {
+  display: inline-flex;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: 0 0 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(0, 169, 107, 0.1);
+  color: #008c59;
+}
+
+.notification-icon.erp-badge-danger {
+  background: rgba(220, 53, 69, 0.12);
+  color: #c53030;
+}
+
+.notification-priority-high,
+.notification-unread-badge {
+  background: rgba(245, 158, 11, 0.14);
+  color: #a45d00;
+}
+
+.notification-priority-medium {
+  background: rgba(59, 130, 246, 0.12);
+  color: #1d5fbf;
+}
+
+.notification-priority-low {
+  background: rgba(100, 116, 139, 0.12);
+  color: #596579;
+}
+
+.notification-unread > td {
+  background-color: rgba(0, 169, 107, 0.035);
+}
+
+.notification-title-button {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  gap: 0.7rem;
+  border: 0;
+  padding: 0.25rem 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+
+.notification-title-button:hover strong {
+  color: #008c59;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.notification-message {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+}
+
+.notification-detail {
+  border-inline-start: 3px solid #00a96b;
+}
+
+:host-context([data-bs-theme='dark']) .notification-icon {
+  background: rgba(0, 169, 107, 0.2);
+  color: #69d6a8;
+}
+
+:host-context([data-bs-theme='dark']) .notification-icon.erp-badge-danger {
+  background: rgba(220, 53, 69, 0.2);
+  color: #ff8d99;
+}
+
+:host-context([data-bs-theme='dark']) .notification-priority-high,
+:host-context([data-bs-theme='dark']) .notification-unread-badge {
+  background: rgba(245, 158, 11, 0.2);
+  color: #ffd075;
+}
+
+:host-context([data-bs-theme='dark']) .notification-priority-medium {
+  background: rgba(59, 130, 246, 0.2);
+  color: #9bc3ff;
+}
+
+:host-context([data-bs-theme='dark']) .notification-priority-low {
+  background: rgba(148, 163, 184, 0.18);
+  color: #c5ceda;
+}
+
+:host-context([data-bs-theme='dark']) .notification-unread > td {
+  background-color: rgba(0, 169, 107, 0.07);
+}
+
+@media (max-width: 640px) {
+  .notification-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .notification-filter-actions {
+    width: 100%;
+  }
+
+  .notification-detail > div {
+    flex-direction: column;
+  }
+
+  .notification-detail > div > div:last-child {
+    align-self: flex-end;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1100px) {
+  .notification-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .notification-filters > .erp-field:first-child,
+  .notification-filter-actions {
+    grid-column: 1 / -1;
+  }
+}

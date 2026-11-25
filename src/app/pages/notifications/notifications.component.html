@@ -2,7 +2,7 @@
   <header class="flex flex-col gap-2 border-b border-erp-border pb-3 sm:flex-row sm:items-center sm:justify-between">
     <div>
       <h1 id="notifications-title" class="erp-text-heading mb-0">Historial de Notificaciones</h1>
-      <p class="erp-text-caption mb-0 mt-1">Consulta y administra las alertas del sistema.</p>
+      <p class="erp-text-caption mb-0 mt-1">Consulta las notificaciones recibidas, su prioridad y estado.</p>
     </div>
     <nav aria-label="Ruta de navegación" class="erp-text-caption flex items-center gap-2">
       <a routerLink="/" class="text-erp-text-muted underline-offset-2 hover:underline">Inicio</a>
@@ -11,39 +11,72 @@
     </nav>
   </header>
 
-  <div class="erp-card">
+  <section *ngIf="selectedNotification() as selected" class="erp-card notification-detail" aria-labelledby="notification-detail-title">
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex min-w-0 items-start gap-3">
+        <span class="notification-icon" [ngClass]="priorityClass(selected.level)"><i [ngClass]="iconClass(selected)" aria-hidden="true"></i></span>
+        <div class="min-w-0">
+          <p class="erp-text-caption mb-1">Detalle de notificación</p>
+          <h2 id="notification-detail-title" class="erp-text-body mb-1 font-semibold">{{ selected.title }}</h2>
+          <p class="erp-text-caption mb-2 whitespace-pre-line">{{ selected.message }}</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="erp-badge" [ngClass]="priorityClass(selected.level)">{{ priorityLabel(selected.level) }}</span>
+            <span class="erp-badge erp-badge-neutral">{{ selected.is_read ? 'Leída' : 'No leída' }}</span>
+            <span class="erp-text-caption">{{ selected.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex shrink-0 items-center gap-2">
+        <button *ngIf="notificationsService.getNotificationDestination(selected) as destination" type="button" class="erp-btn-primary"
+                (click)="openDestination(selected)">
+          <i class="fa-solid fa-arrow-up-right-from-square me-1" aria-hidden="true"></i> Abrir destino
+        </button>
+        <button type="button" class="erp-btn-secondary" (click)="closeDetails()" aria-label="Cerrar detalle">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="erp-card">
     <form [formGroup]="filterForm" (ngSubmit)="onSearch()" class="flex flex-col gap-3">
-        <div class="erp-form-grid cols-3">
-        <div class="erp-field col-span-full sm:col-span-2">
-          <label for="notification-query" class="erp-label">Buscar por boleta o texto</label>
+      <div class="notification-filters">
+        <div class="erp-field">
+          <label for="notification-query" class="erp-label">Buscar por título o contenido</label>
           <input id="notification-query" type="search" formControlName="query" class="erp-input w-full"
-                 placeholder="Ej. #TRAS00005, discrepancia..." autocomplete="off">
+                 placeholder="Escribe una palabra o frase" autocomplete="off">
         </div>
-        <div class="erp-field col-span-full sm:col-span-1">
-          <label for="notification-level" class="erp-label">Nivel de alerta</label>
-          <p-dropdown inputId="notification-level" [options]="levelOptions" formControlName="level"
-                      optionLabel="label" optionValue="value" (onChange)="onSearch()"
-                      styleClass="erp-input w-full" appendTo="body">
-          </p-dropdown>
+        <div class="erp-field">
+          <label for="notification-status" class="erp-label">Estado</label>
+          <p-dropdown inputId="notification-status" [options]="statusOptions" formControlName="status"
+                      optionLabel="label" optionValue="value" styleClass="erp-input w-full" appendTo="body"></p-dropdown>
         </div>
-        <div class="col-span-full flex items-end gap-2">
-          <button type="submit" class="erp-btn-primary flex-1">
-            <i class="bx bx-filter-alt me-1" aria-hidden="true"></i> Filtrar
-          </button>
-          <button type="button" (click)="onReset()" class="erp-btn-secondary flex-1">
-            <i class="bx bx-refresh me-1" aria-hidden="true"></i> Limpiar
-          </button>
+        <div class="erp-field">
+          <label for="notification-level" class="erp-label">Prioridad</label>
+          <p-dropdown inputId="notification-level" [options]="priorityOptions" formControlName="level"
+                      optionLabel="label" optionValue="value" styleClass="erp-input w-full" appendTo="body"></p-dropdown>
+        </div>
+        <div class="erp-field">
+          <label for="notification-type" class="erp-label">Tipo de notificación</label>
+          <p-dropdown inputId="notification-type" [options]="typeOptions" formControlName="type"
+                      optionLabel="label" optionValue="value" styleClass="erp-input w-full" appendTo="body"></p-dropdown>
+        </div>
+        <div class="notification-filter-actions">
+          <button type="submit" class="erp-btn-primary flex-1"><i class="bx bx-filter-alt me-1" aria-hidden="true"></i>Aplicar filtros</button>
+          <button type="button" (click)="onReset()" class="erp-btn-secondary flex-1"><i class="bx bx-refresh me-1" aria-hidden="true"></i>Limpiar</button>
         </div>
       </div>
     </form>
-  </div>
+  </section>
 
   <section class="erp-card min-w-0" aria-labelledby="notification-records-title">
     <div class="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-      <h2 id="notification-records-title" class="erp-text-body mb-0 font-semibold">Registros de alerta</h2>
-      <button type="button" class="erp-btn-secondary self-start sm:self-auto"
-              (click)="markAllAsRead()" *ngIf="notifications().length > 0">
-        <i class="bx bx-check-double me-1" aria-hidden="true"></i> Marcar visibles como leídas
+      <div>
+        <h2 id="notification-records-title" class="erp-text-body mb-0 font-semibold">Notificaciones recibidas</h2>
+        <p class="erp-text-caption mb-0 mt-1">{{ totalRecords() }} registros, ordenados del más reciente al más antiguo</p>
+      </div>
+      <button type="button" class="erp-btn-secondary self-start sm:self-auto" (click)="markAllAsRead()" *ngIf="notifications().length > 0">
+        <i class="bx bx-check-double me-1" aria-hidden="true"></i> Marcar todas como leídas
       </button>
     </div>
 
@@ -52,39 +85,43 @@
              styleClass="p-datatable-striped p-datatable-gridlines app-table-scroll" responsiveLayout="scroll">
       <ng-template pTemplate="header">
         <tr class="erp-table-header">
+          <th scope="col" class="min-w-64">Notificación</th>
+          <th scope="col" class="min-w-32">Tipo</th>
+          <th scope="col" class="min-w-32">Prioridad</th>
           <th scope="col" class="min-w-36">Fecha y hora</th>
-          <th scope="col" class="min-w-32">Nivel</th>
-          <th scope="col" class="min-w-40">Título</th>
-          <th scope="col" class="min-w-56">Detalle</th>
-          <th scope="col" class="min-w-32 text-center">Estado</th>
+          <th scope="col" class="min-w-28 text-center">Estado</th>
+          <th scope="col" class="min-w-36 text-center">Acción</th>
         </tr>
       </ng-template>
       <ng-template pTemplate="body" let-item>
-        <tr class="erp-table-row" [class.bg-erp-danger-soft]="item.level === 'DANGER' && !item.is_read">
-          <td class="whitespace-nowrap">
-            <span class="erp-text-caption"><i class="mdi mdi-clock-outline me-1" aria-hidden="true"></i>{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</span>
-          </td>
+        <tr class="erp-table-row" [class.notification-unread]="!item.is_read">
           <td>
-            <span class="erp-badge" [ngClass]="item.level === 'DANGER' ? 'erp-badge-danger' : 'erp-badge-info'">
-              <i [ngClass]="item.level === 'DANGER' ? 'bx bx-error me-1' : 'bx bx-info-circle me-1'" aria-hidden="true"></i>
-              {{ item.level === 'DANGER' ? 'ALERTA ROJA' : 'INFORMACIÓN' }}
-            </span>
-          </td>
-          <td><strong [class.text-erp-danger]="item.level === 'DANGER'">{{ item.title }}</strong></td>
-          <td><span class="erp-text-caption">{{ item.message }}</span></td>
-          <td class="text-center">
-            <button *ngIf="!item.is_read" type="button" (click)="markAsRead(item)" class="erp-btn-secondary"
-                    [attr.aria-label]="'Marcar como leída: ' + item.title">
-              <i class="bx bx-check" aria-hidden="true"></i> Pendiente
+            <button type="button" class="notification-title-button" (click)="openDetails(item)">
+              <span class="notification-icon" [ngClass]="priorityClass(item.level)"><i [ngClass]="iconClass(item)" aria-hidden="true"></i></span>
+              <span class="min-w-0">
+                <strong class="block truncate" [class.text-erp-danger]="item.level === 'DANGER'">{{ item.title }}</strong>
+                <span class="erp-text-caption notification-message">{{ item.message }}</span>
+              </span>
             </button>
-            <span *ngIf="item.is_read" class="erp-badge erp-badge-neutral">Leída</span>
+          </td>
+          <td><span class="erp-text-caption">{{ formatType(item.type) }}</span></td>
+          <td><span class="erp-badge" [ngClass]="priorityClass(item.level)">{{ priorityLabel(item.level) }}</span></td>
+          <td class="whitespace-nowrap"><span class="erp-text-caption"><i class="mdi mdi-clock-outline me-1" aria-hidden="true"></i>{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</span></td>
+          <td class="text-center">
+            <span class="erp-badge" [ngClass]="item.is_read ? 'erp-badge-neutral' : 'notification-unread-badge'">{{ item.is_read ? 'Leída' : 'No leída' }}</span>
+          </td>
+          <td class="text-center">
+            <button *ngIf="!item.is_read" type="button" (click)="markAsRead(item)" class="erp-btn-secondary" [attr.aria-label]="'Marcar como leída: ' + item.title">
+              <i class="bx bx-check" aria-hidden="true"></i> Marcar leída
+            </button>
+            <button *ngIf="item.is_read" type="button" (click)="openDetails(item)" class="erp-btn-secondary">
+              <i class="fa-regular fa-eye me-1" aria-hidden="true"></i> Ver detalle
+            </button>
           </td>
         </tr>
       </ng-template>
       <ng-template pTemplate="emptymessage">
-        <tr>
-          <td colspan="5" class="p-4 text-center erp-text-caption">No se encontraron notificaciones registradas.</td>
-        </tr>
+        <tr><td colspan="6" class="p-4 text-center erp-text-caption">No se encontraron notificaciones.</td></tr>
       </ng-template>
     </p-table>
   </section>

@@ -11,66 +11,91 @@
           <i class="fa-solid fa-cash-register"></i>
         </div>
         <div>
-          <h2 class="caja-title">Administrar Caja</h2>
-          <span class="caja-subtitle">Movimientos de caja</span>
+          <h2 class="caja-title">{{ cashboxType === 'MAYOR' ? 'Administrar Caja Mayor' : 'Administrar Caja Chica' }}</h2>
+          <span class="caja-subtitle">{{ cashboxType === 'MAYOR' ? 'Administración financiera y bancaria' : 'Operaciones y gastos diarios' }}</span>
         </div>
       </div>
 
       <div class="caja-status-row">
         <span class="caja-status-badge"
-              [class.open]="totalMovements()"
-              [class.closed]="!totalMovements()">
+              [class.open]="isCajaOpen()"
+              [class.closed]="!isCajaOpen()">
           <span class="caja-status-dot"></span>
-          <i [class]="totalMovements() ? 'fa-solid fa-cash-register' : 'fa-solid fa-shop-lock'" class="mr-1"></i>
-          {{ totalMovements() ? 'VIGENTE / ABIERTO' : 'CAJA CERRADA' }}
+          <i [class]="isCajaOpen() ? 'fa-solid fa-cash-register' : 'fa-solid fa-shop-lock'" class="mr-1"></i>
+          {{ isCajaOpen() ? 'VIGENTE / ABIERTO' : 'CAJA CERRADA' }}
         </span>
-        <span class="caja-date" *ngIf="totalMovements()">
+        <span class="caja-date" *ngIf="isCajaOpen()">
           <i class="fa-regular fa-calendar mr-1"></i>
           Fecha: <b class="ml-1">{{ date() | date:'dd-MM-YYYY' }}</b>
+        </span>
+        <span class="caja-date" *ngIf="activeSession() as session">
+          <i class="fa-solid fa-user-check mr-1"></i>Responsable: <b class="ml-1">{{ session.responsible }}</b>
         </span>
       </div>
 
     </div>
 
     <div class="caja-header-bar__right">
-      <p-button
-          *ngIf="!totalMovements()"
+      <button type="button" *ngIf="!isCajaOpen() && canCreateCashbox()"
+          class="caja-action caja-action--success caja-action--open"
           (click)="!loading() ? postOpenCaja() : null"
-          styleClass="p-button-rounded p-button-sm caja-btn-open"
-          label="Abrir caja"
-          icon="fa-regular fa-folder-open"
-          [loading]="loading()">
-      </p-button>
+          [disabled]="loading()">
+        <i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Abrir caja</span>
+      </button>
 
-      <p-splitButton
-          #btnOptions
-          *ngIf="totalMovements()"
-          icon="fa-solid fa-print"
-          label="Opciones"
-          [model]="optionsList()"
-          [menuStyle]="{'width':'10em'}"
-          [size]="'small'" [rounded]="true" [severity]="'secondary'"
-          (onClick)="btnOptions.onDropdownButtonClick($event)"
-          styleClass="caja-split-btn m-1">
-      </p-splitButton>
-
-      <p-splitButton
-          #btnMovements
-          *ngIf="totalMovements()"
-          icon="fa-solid fa-arrows-rotate"
-          label="Movimientos caja"
-          [model]="moveList()"
-          [menuStyle]="{'width':'10em'}"
-          (onClick)="btnMovements.onDropdownButtonClick($event)"
-          [size]="'small'" [rounded]="true" [severity]="'help'"
-          styleClass="caja-split-btn m-1">
-      </p-splitButton>
+      <ng-container *ngIf="isCajaOpen()">
+        <button type="button" class="caja-action caja-action--info" (click)="printCajaReport()">
+          <i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span>PDF</span>
+        </button>
+        <button type="button" class="caja-action caja-action--success" (click)="exportCajaReport()">
+          <i class="fa-solid fa-file-excel" aria-hidden="true"></i><span>Excel</span>
+        </button>
+        <button type="button" *ngIf="canUpdateCashbox()" class="caja-action caja-action--warning" (click)="openCajaAction('UPDATE_CAJA')">
+          <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i><span>Monto inicial</span>
+        </button>
+        <button type="button" *ngIf="canCreateIncome()" class="caja-action caja-action--success" (click)="openMovement('INGRESO')">
+          <i class="fa-solid fa-circle-plus" aria-hidden="true"></i><span>Nuevo ingreso</span>
+        </button>
+        <button type="button" *ngIf="canCreateExpense()" class="caja-action caja-action--danger" (click)="openMovement('GASTO')">
+          <i class="fa-solid fa-circle-minus" aria-hidden="true"></i><span>Nuevo gasto</span>
+        </button>
+        <button type="button" *ngIf="canCreateCashbox()" class="caja-action caja-action--neutral" (click)="openCajaAction('CLOSE_CAJA')">
+          <i class="fa-solid fa-lock" aria-hidden="true"></i><span>Cerrar caja</span>
+        </button>
+      </ng-container>
     </div>
   </div>
 
   <!-- BODY 50 / 50 -->
   <div class="caja-body">
-    <div class="caja-summary-section">
+    <section class="caja-account-summary" aria-label="Saldos actuales por cuenta">
+      <button type="button" class="caja-account-config" *ngIf="cashboxType === 'MAYOR' && validatorsService.user()?.role === 'ADMINISTRADOR'" (click)="configureCajaAccount()">
+        <span class="caja-account-config__icon"><i class="fa-solid fa-gear" aria-hidden="true"></i></span>
+        <span class="caja-account-config__label">Configurar cuenta</span>
+        <span class="caja-account-config__hint">Cuentas y sucursal</span>
+        <i class="fa-solid fa-arrow-right caja-account-config__arrow" aria-hidden="true"></i>
+      </button>
+      <article class="caja-account-card" *ngFor="let account of accountSummary()" [ngClass]="'caja-account-card--' + accountBrand(account)" [class.caja-account-card--locked]="!isCajaOpen()" [attr.aria-disabled]="!isCajaOpen()" [style.--bank-accent]="accountAccent(account)">
+        <div class="caja-account-card__heading">
+          <span class="caja-account-card__mark" [attr.aria-label]="account.name" [title]="account.name">{{ accountMark(account) }}</span>
+          <strong>{{ account.name }}</strong>
+          <span>{{ account.currency }}</span>
+        </div>
+        <strong class="caja-account-card__balance">{{ account.expected_amount | number:'1.2-2' }} {{ account.currency }}</strong>
+        <div class="caja-account-card__detail">
+          <span>Inicial: {{ account.opening_amount | number:'1.2-2' }}</span>
+          <span class="caja-account-card__in">Ingresos +{{ account.inflows | number:'1.2-2' }}</span>
+          <span class="caja-account-card__out">Egresos −{{ account.outflows | number:'1.2-2' }}</span>
+        </div>
+      </article>
+      <article class="caja-account-card caja-account-card--total" *ngFor="let total of currencyTotals()" [class.caja-account-card--locked]="!isCajaOpen()" [attr.aria-disabled]="!isCajaOpen()">
+        <div class="caja-account-card__heading"><i class="fa-solid fa-scale-balanced"></i><strong>Consolidado {{ total.currency }}</strong></div>
+        <strong class="caja-account-card__balance">{{ total.expected_amount | number:'1.2-2' }} {{ total.currency }}</strong>
+        <div class="caja-account-card__detail"><span>Inicial: {{ total.opening_amount | number:'1.2-2' }}</span><span class="caja-account-card__in">Ingresos +{{ total.inflows | number:'1.2-2' }}</span><span class="caja-account-card__out">Egresos −{{ total.outflows | number:'1.2-2' }}</span></div>
+      </article>
+      <p class="caja-account-summary__empty" *ngIf="!accountSummary().length">No hay cuentas activas configuradas para esta sucursal.</p>
+    </section>
+    <div class="caja-summary-section" *ngIf="cashboxType === 'CHICA'" [class.is-locked]="!isCajaOpen()" [attr.aria-disabled]="!isCajaOpen()">
 
       <!-- TABLA RESUMEN -->
       <div class="caja-summary-table">
@@ -355,6 +380,11 @@
 
       </div><!-- /chart -->
 
+      <div class="caja-summary-lock" *ngIf="!isCajaOpen()" role="status">
+        <span><i class="fa-solid fa-lock" aria-hidden="true"></i> Caja cerrada</span>
+        <small>Abre la caja para habilitar el resumen y los saldos.</small>
+      </div>
+
     </div>
   </div>
 
@@ -410,3 +440,47 @@
 <app-modal-new-detail-caja
     (save$)="getAllTotalesMovements()">
 </app-modal-new-detail-caja>
+
+<p-dialog header="Configurar cuenta de Caja" [visible]="showAccountDialog()" (visibleChange)="showAccountDialog.set($event)" [modal]="true" [draggable]="false" [resizable]="false" [breakpoints]="{'960px':'94vw','640px':'96vw'}" styleClass="app-dialog--md caja-account-dialog">
+  <form [formGroup]="accountForm" class="caja-account-form">
+    <div class="erp-field">
+      <label class="erp-label required" for="caja-account-name">Nombre de la cuenta</label>
+      <input id="caja-account-name" pInputText formControlName="name" class="w-full" placeholder="Ej. Banco BNB Matriz" (input)="updateSuggestedAccountCode()">
+      <small class="erp-error-msg" *ngIf="accountForm.get('name')?.touched && accountForm.get('name')?.invalid">Ingresa el nombre de la cuenta.</small>
+    </div>
+    <div class="erp-field">
+      <label class="erp-label required" for="caja-account-type">Tipo de cuenta</label>
+      <p-dropdown inputId="caja-account-type" formControlName="type" [options]="[{label:'Efectivo',value:'CASH'},{label:'Banco',value:'BANK'},{label:'QR',value:'QR'}]" optionLabel="label" optionValue="value" styleClass="w-full" (onChange)="updateSuggestedAccountCode()"></p-dropdown>
+    </div>
+    <div class="erp-field erp-col-full">
+      <div class="caja-account-code-heading">
+        <label class="erp-label required" for="caja-account-code">Código de cuenta</label>
+        <div class="caja-code-mode" role="group" aria-label="Modo de código">
+          <button type="button" [class.active]="accountCodeMode === 'auto'" [attr.aria-pressed]="accountCodeMode === 'auto'" (click)="setAccountCodeMode('auto')"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Automático</button>
+          <button type="button" [class.active]="accountCodeMode === 'manual'" [attr.aria-pressed]="accountCodeMode === 'manual'" (click)="setAccountCodeMode('manual')"><i class="fa-solid fa-pen" aria-hidden="true"></i> Editable</button>
+        </div>
+      </div>
+      <input id="caja-account-code" pInputText formControlName="code" class="w-full" [readonly]="accountCodeMode === 'auto'" [placeholder]="accountCodeMode === 'auto' ? 'Se genera al ingresar el nombre' : 'Escribe un código único'">
+      <small class="caja-account-code-hint" *ngIf="accountCodeMode === 'auto'">Se genera con el tipo, la sucursal y el nombre; puedes cambiar a Editable para ajustarlo.</small>
+      <small class="caja-account-code-hint" *ngIf="accountCodeMode === 'manual'">Usa un código único. Puedes volver a Automático cuando quieras.</small>
+      <small class="erp-error-msg" *ngIf="accountForm.get('code')?.touched && accountForm.get('code')?.invalid">Ingresa un código único.</small>
+    </div>
+    <div class="erp-field">
+      <label class="erp-label required" for="caja-account-currency">Moneda</label>
+      <input id="caja-account-currency" pInputText formControlName="currency" maxlength="3" class="w-full" placeholder="BOB">
+    </div>
+    <div class="erp-field" *ngIf="accountForm.get('type')?.value === 'BANK'">
+      <label class="erp-label required" for="caja-account-bank">ID de banco del catálogo</label>
+      <p-inputNumber inputId="caja-account-bank" formControlName="id_bank" [min]="1" [useGrouping]="false" styleClass="w-full"></p-inputNumber>
+    </div>
+    <div class="erp-field erp-col-full">
+      <label class="erp-label" for="caja-account-reference">Referencia de cuenta <span class="caja-account-optional">Opcional</span></label>
+      <input id="caja-account-reference" pInputText formControlName="account_reference" class="w-full" placeholder="Número o referencia visible de la cuenta">
+    </div>
+    <p class="erp-error-msg erp-col-full" role="alert" *ngIf="accountError()">{{ accountError() }}</p>
+  </form>
+  <ng-template pTemplate="footer">
+    <p-button label="Cancelar" severity="secondary" [outlined]="true" (onClick)="showAccountDialog.set(false)"></p-button>
+    <p-button label="Guardar cuenta" icon="fa-solid fa-floppy-disk" (onClick)="saveAccountConfiguration()" [disabled]="accountForm.invalid"></p-button>
+  </ng-template>
+</p-dialog>

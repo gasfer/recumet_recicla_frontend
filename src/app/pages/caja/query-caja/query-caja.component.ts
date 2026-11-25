@@ -9,6 +9,7 @@ import { CajaService } from '../services/caja.service';
 import { DecimalPipe } from '@angular/common';
 import { GetAllTotalesMovements } from '../interfaces/adm-caja.interface';
 import { AuthService } from 'src/app/auth/auth.service';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-query-caja',
@@ -30,6 +31,8 @@ export class QueryCajaComponent implements OnInit{
   authService           = inject( AuthService );
   cajaService           = inject( CajaService );
   usersService          = inject( UsersService );
+  route                 = inject( ActivatedRoute );
+  cashboxType: 'CHICA' | 'MAYOR' = 'CHICA';
 
   users                 = signal<{name:string, code:string}[]>([]);
   loading               = signal(false);
@@ -87,6 +90,8 @@ export class QueryCajaComponent implements OnInit{
 
 
   ngOnInit(): void {
+    this.cashboxType = this.route.snapshot.data['cashboxType'] === 'MAYOR' ? 'MAYOR' : 'CHICA';
+    this.cajaService.cashboxType = this.cashboxType;
     this.getAllAndSearchCajasSmall(1,this.rows());
     if(this.authService.getUser.role == 'ADMINISTRADOR') {
       this.getAllUsers();
@@ -150,6 +155,7 @@ export class QueryCajaComponent implements OnInit{
       const formatDate1 = filterBy == 'MONTH' ? 'MM' : filterBy == 'YEAR' ? 'YYYY' : 'DD-MM-YYYY'; 
       const formatDate2 = filterBy == 'MONTH' ? 'YYYY' : 'DD-MM-YYYY';
       return {
+        cashbox_type: this.cashboxType,
         id_sucursal: id_sucursal ? id_sucursal : '',
         id_user: id_user ? id_user : '',
         filterBy: filterBy,

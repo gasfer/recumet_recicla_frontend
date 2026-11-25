@@ -82,57 +82,53 @@
                   (click)="toggleNotificationsDropdown($event)">
             <i class="fa-solid fa-bell" [ngClass]="{'fa-shake text-danger': notificationsService.hasDangerAlert()}"></i>
             <span *ngIf="notificationsService.notifications().length > 0"
-                  class="badge rounded-pill"
-                  [ngClass]="notificationsService.hasDangerAlert() ? 'bg-danger' : 'bg-info'">
+                  class="notifications-count"
+                  [ngClass]="notificationsService.hasDangerAlert() ? 'is-danger' : 'is-normal'">
               {{ notificationsService.notifications().length }}
             </span>
           </button>
-          <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end p-0 notifications-dropdown-menu shadow-sm"
+          <div class="dropdown-menu dropdown-menu-end p-0 notifications-dropdown-menu"
                [class.show]="notificationsDropdownOpen()"
                [style.display]="notificationsDropdownOpen() ? 'block' : 'none'"
-               style="position: absolute; right: 0; top: 100%; min-width: 320px; z-index: 1050; margin-top: 2px;"
                aria-labelledby="page-header-notifications-dropdown">
-            <div class="p-3 border-bottom">
-              <div class="row align-items-center">
-                <div class="col">
-                  <h6 class="m-0 font-size-14 fw-bold">Notificaciones</h6>
-                </div>
-                <div class="col-auto" *ngIf="notificationsService.notifications().length > 0">
-                  <a href="javascript:void(0);" class="small text-muted" (click)="markAllNotificationsAsRead()">Marcar leídas</a>
-                </div>
+            <div class="notifications-panel__header">
+              <div>
+                <h6 class="notifications-panel__title">Notificaciones</h6>
+                <span class="notifications-panel__subtitle">
+                  {{ notificationsService.notifications().length ? notificationsService.notifications().length + ' pendientes' : 'Estás al día' }}
+                </span>
               </div>
+              <button *ngIf="notificationsService.notifications().length > 0" type="button"
+                      class="notifications-panel__mark-all" (click)="markAllNotificationsAsRead()">
+                <i class="fa-solid fa-check-double" aria-hidden="true"></i> Marcar todas
+              </button>
             </div>
-            <ngx-simplebar class="notification-scroll" style="max-height: 280px;">
-              <div *ngIf="notificationsService.notifications().length === 0" class="p-3 text-center text-muted">
-                No tienes notificaciones pendientes.
+            <ngx-simplebar class="notification-scroll">
+              <div *ngIf="notificationsService.notifications().length === 0" class="notifications-empty">
+                <span class="notifications-empty__icon"><i class="fa-regular fa-bell-slash" aria-hidden="true"></i></span>
+                <span>No tienes notificaciones pendientes.</span>
               </div>
-              <a href="javascript:void(0);"
-                 class="text-reset notification-item d-block p-2 border-bottom"
-                 *ngFor="let item of notificationsService.notifications()"
-                 [ngClass]="{'bg-light-danger border-start border-danger border-4': item.level === 'DANGER'}">
-                <div class="d-flex align-items-start">
-                  <div class="avatar-xs me-2 mt-1">
-                    <span class="avatar-title rounded-circle font-size-14"
-                          [ngClass]="item.level === 'DANGER' ? 'bg-danger text-white' : 'bg-primary text-white'">
-                      <i [ngClass]="item.level === 'DANGER' ? 'fa-solid fa-circle-exclamation' : 'fa-solid fa-right-left'"></i>
-                    </span>
-                  </div>
-                  <div class="flex-grow-1 ms-1">
-                    <h6 class="mb-1 font-size-13" [ngClass]="{'text-danger fw-bold': item.level === 'DANGER'}">
-                      {{ item.title }}
-                    </h6>
-                    <div class="font-size-12 text-muted">
-                      <p class="mb-1 text-wrap notification-message">{{ item.message }}</p>
-                      <p class="mb-0 font-size-11"><i class="mdi mdi-clock-outline me-1"></i>{{ item.createdAt | date:'short' }}</p>
-                    </div>
-                  </div>
-                </div>
-              </a>
+              <button type="button" class="notification-entry"
+                      *ngFor="let item of notificationsService.notifications()"
+                      [ngClass]="{'is-danger': item.level === 'DANGER', 'is-unread': !item.is_read}"
+                      (click)="openNotification(item)">
+                <span class="notification-entry__icon"
+                      [ngClass]="{'is-danger': item.level === 'DANGER', 'is-cash': item.type === 'CAJA'}">
+                  <i [ngClass]="item.level === 'DANGER' ? 'fa-solid fa-circle-exclamation' : (item.type === 'CAJA' ? 'fa-solid fa-cash-register' : 'fa-solid fa-right-left')" aria-hidden="true"></i>
+                </span>
+                <span class="notification-entry__content">
+                  <span class="notification-entry__title">{{ item.title }}</span>
+                  <span class="notification-entry__message">{{ item.message }}</span>
+                  <span class="notification-entry__time"><i class="mdi mdi-clock-outline" aria-hidden="true"></i>{{ item.createdAt | date:'dd/MM/yy, HH:mm' }}</span>
+                </span>
+                <span *ngIf="!item.is_read" class="notification-entry__unread" aria-label="No leída"></span>
+              </button>
             </ngx-simplebar>
-            <div class="p-2 border-top d-grid bg-light text-center">
-              <a routerLink="/notifications" class="btn btn-sm btn-link font-size-13 text-primary fw-bold text-decoration-none" (click)="closeNotificationsDropdown()">
-                <i class="fa-solid fa-clock-rotate-left me-1"></i> Ver todo el historial
-              </a>
+            <div class="notifications-panel__footer">
+              <button type="button" (click)="openNotificationHistory()">
+                <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i> Ver todo el historial
+                <i class="fa-solid fa-arrow-right notifications-panel__arrow" aria-hidden="true"></i>
+              </button>
             </div>
           </div>
         </div>
@@ -169,6 +165,10 @@
             <a class="dropdown-item cursor-pointer py-2" routerLink="/profile" (click)="closeUserDropdown()">
               <i class="fa-solid fa-user font-size-16 align-middle me-2 text-primary"></i>
               Mi Perfil
+            </a>
+            <a class="dropdown-item cursor-pointer py-2" routerLink="/notifications" (click)="closeUserDropdown()">
+              <i class="fa-solid fa-clock-rotate-left font-size-16 align-middle me-2 text-primary"></i>
+              Historial de Notificaciones
             </a>
             <div class="dropdown-divider my-1"></div>
             <a class="dropdown-item text-danger cursor-pointer py-2" (click)="logout()">

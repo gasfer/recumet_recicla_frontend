@@ -63,6 +63,10 @@ export class ModalSaveTransferComponent {
     this.getAllScalas();
   }
 
+  setCurrentDate(): void {
+    this.formTransferData.patchValue({ date_send: new Date() });
+  }
+
   getAllSucursales() {
     this.sucursalService.getAllAndSearch(1,100,true).subscribe({
       next: (resp) => {
@@ -91,7 +95,13 @@ export class ModalSaveTransferComponent {
 
   saveTransfer() {
     this.formTransferData.markAllAsTouched();
-    this.formTransferData.patchValue({id_sucursal_send:this.id_sucursal_send,id_storage_send:this.id_storage_send, total: this.totalSummary()})
+    const currentDate = new Date();
+    this.formTransferData.patchValue({
+      id_sucursal_send: this.id_sucursal_send,
+      id_storage_send: this.id_storage_send,
+      date_send: currentDate,
+      total: this.totalSummary(),
+    });
     if(!this.formTransferData.valid) return;
     this.loading.set(true);
     const releaseWriteLoader = this.validatorsService.beginWriteLoading();
@@ -103,7 +113,7 @@ export class ModalSaveTransferComponent {
       status: true 
     }));
     const data = {
-      transfer_data: this.formTransferData.value,
+      transfer_data: { ...this.formTransferData.value, date_send: currentDate },
       transfer_details: transferDetail
     }
     this.transfersService.postNewTransfer(data).subscribe({

@@ -29,6 +29,7 @@ export interface OutputBig {
     number_container: string;
 }
 export interface OutputData {
+    cashbox_type?:   'CHICA' | 'MAYOR';
     type_output:    string;
     type_voucher:   string;
     type_registry:  string;

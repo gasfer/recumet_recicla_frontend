@@ -41,6 +41,8 @@ export interface Product {
     import:        number;
     price_select?: number;
     total_stock?: number;
+    total_stock_in_review?: number;
+    total_available_stock?: number;
 }
 
 export interface Category {

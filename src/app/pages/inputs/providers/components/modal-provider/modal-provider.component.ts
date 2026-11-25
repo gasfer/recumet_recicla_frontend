@@ -304,6 +304,7 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
     cellphone: { status: 'idle', message: '' },
     corporate_cellphone: { status: 'idle', message: '' },
   });
+  private originalFullNameForDuplicateCheck: string | null = null;
   types = signal<{name:string, code:string, id:string}[]>([]);
   categories = signal<{name:string,code:string}[]>([]);
   rawProducts = signal<{id: number, name:string,code:string,id_category: number, categoryName:string}[]>([]);
@@ -572,6 +573,13 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
           : field === 'full_names' ? String(value ?? '').trim().toUpperCase().replace(/[^\p{L}\p{N}]/gu, '')
           : this.normalizeCellphoneForDuplicate(value)),
         switchMap(value => {
+          if (field === 'full_names'
+            && this.providersService.isEdit
+            && this.originalFullNameForDuplicateCheck !== null
+            && value === this.originalFullNameForDuplicateCheck) {
+            this.setIdentityCheckState(field, 'available', 'Nombre actual del proveedor.');
+            return of({ match: null, hardDuplicate: false, failed: false });
+          }
           const shouldCheck = field === 'full_names' ? value.length >= 2
             : field === 'number_document' ? value.length > 0 && value.length <= 50
             : /^[67]\d{7}$/.test(value);
@@ -589,7 +597,9 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
             switchMap(() => this.providersService.checkDuplicate(document, cellphone, providerId, companyId, fullNames, commercialName)),
             map(response => ({
               match: response.matches?.[field === 'full_names' ? 'full_names' : field === 'number_document' ? 'number_document' : 'cellphone'] || null,
-              hardDuplicate: field === 'full_names' ? response.exists : Boolean(response.matches?.[field === 'number_document' ? 'number_document' : 'cellphone']),
+              hardDuplicate: field === 'full_names'
+                ? Boolean(response.matches?.full_names && response.matches.full_names['match_quality'] !== 'APPROXIMATE')
+                : Boolean(response.matches?.[field === 'number_document' ? 'number_document' : 'cellphone']),
               failed: false,
             })),
             catchError(() => of({ match: null, hardDuplicate: false, failed: true })),
@@ -772,6 +782,8 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
 
   private loadProviderForm(resp: any) {
     if (!resp) return;
+    this.originalFullNameForDuplicateCheck = String(resp.company?.full_names || resp.full_names || '')
+      .trim().toUpperCase().replace(/[^\p{L}\p{N}]/gu, '');
     this.mapDrafts = {};
     this.storedCertificate.set(resp.certificate_file_name || '');
     const companyProviders = resp.company?.operatingProviders || [];
@@ -2181,6 +2193,7 @@ export class ModalProviderComponent implements OnInit, OnDestroy {
   }
 
   resetForm() {
+    this.originalFullNameForDuplicateCheck = null;
     this.providerForm.patchValue({
       id: '',
       full_names: '',

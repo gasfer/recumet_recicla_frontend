@@ -76,16 +76,25 @@
         </tr>
     </ng-template>
     <ng-template pTemplate="footer">
-        <tr *ngIf="isWeighingOperator()">
-            <th colspan="5" class="text-right text-erp-text py-2">PESO TOTAL: {{ totalQuantitySummary() | number:decimalFormat.digitsInfo }} kg</th>
+        <tr class="purchase-column-totals">
+            <th class="text-left text-erp-text py-2">SUMAS</th>
+            <th class="text-center text-erp-text py-2">
+                <span class="font-bold whitespace-nowrap">{{ totalQuantitySummary() | number:decimalFormat.digitsInfo }} kg</span>
+            </th>
+            <th class="text-center text-erp-text py-2">
+                <span class="font-bold whitespace-nowrap">{{ totalCostSummary() | number:decimalFormat.digitsInfo }}</span>
+            </th>
+            <th class="text-right text-erp-text py-2"></th>
+            <th></th>
         </tr>
         <tr class="bg-erp-header text-white">
             <th colspan="3" class="text-right text-white py-2">
                 <span class="text-base font-bold">TOTAL COMPRA:</span>
             </th>
-            <th colspan="2" class="text-left text-erp-success py-2">
+            <th class="text-right text-erp-success py-2">
                 <span class="text-lg font-bold">{{ totalSummary() | number:decimalFormat.digitsInfo }}</span>
             </th>
+            <th></th>
         </tr>
         <tr>
             <td colspan="5" class="text-right bg-erp-surface py-2">

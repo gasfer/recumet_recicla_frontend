@@ -136,6 +136,7 @@ permissionGroups = signal<PermissionGroup[]>([
     expanded: true,
     permissions: [
       { id_user: null, module: "CAJA", view: false, create: false, update: false, delete: false, reports: false, status: true },
+      { id_user: null, module: "CAJA_MAYOR", view: false, create: false, update: false, delete: false, reports: false, status: true },
       { id_user: null, module: "CONSULTAR CAJA", view: false, create: false, update: false, delete: false, reports: false, status: true },
 
       { id_user: null, module: "GASTOS", view: false, create: false, update: false, delete: false, reports: false, status: true },

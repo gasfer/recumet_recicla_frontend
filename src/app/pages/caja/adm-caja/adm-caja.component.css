@@ -543,3 +543,346 @@
   background-color: var(--color-info-light) !important;
   border-color: var(--color-info) !important;
 }
+.caja-account-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+  margin: 0 0 16px;
+}
+
+.caja-account-card {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border, #dbe3ec);
+  border-radius: 12px;
+  background: var(--color-surface, #fff);
+  box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
+}
+
+.caja-account-card__heading,
+.caja-account-card__detail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.caja-account-card__heading { color: var(--color-text-muted, #64748b); font-size: 12px; }
+.caja-account-card__heading i { color: var(--color-primary, #00a96b); }
+.caja-account-card__heading strong { flex: 1; color: var(--color-text, #0f172a); }
+.caja-account-card__heading span { font-size: 10px; }
+.caja-account-card__balance { display: block; margin: 8px 0 12px; color: var(--color-primary, #00a96b); font-size: 20px; }
+.caja-account-card__detail { flex-wrap: wrap; justify-content: flex-start; border-top: 1px solid var(--color-border, #e2e8f0); padding-top: 9px; color: var(--color-text-muted, #64748b); font-size: 10px; }
+.caja-account-card__in { color: var(--color-primary, #008c59); }
+.caja-account-card__out { color: #dc2626; }
+.caja-account-summary__empty { grid-column: 1 / -1; margin: 0; padding: 12px; color: var(--color-text-muted, #64748b); }
+
+
+@media (max-width: 600px) {
+  .caja-account-card { padding: 12px; }
+  .caja-account-card__balance { font-size: 18px; }
+}
+
+/* Acciones visibles y semánticas: distinguidas del encabezado verde */
+.caja-header-bar {
+  align-items: center;
+  gap: 14px 20px;
+  padding: 16px 20px;
+}
+
+.caja-header-bar__right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.caja-action {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 8%);
+  transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease, box-shadow .16s ease;
+}
+
+.caja-action:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 8px rgb(15 23 42 / 12%);
+}
+
+.caja-action:focus-visible,
+.caja-account-config:focus-visible,
+.caja-reload-btn:focus-visible,
+.caja-chart-tab:focus-visible {
+  outline: 3px solid var(--color-info);
+  outline-offset: 2px;
+}
+
+.caja-action:disabled { opacity: .62; cursor: wait; }
+.caja-action i { font-size: 13px; }
+.caja-action--success { background: var(--color-success-light); color: var(--color-success-text); border-color: var(--color-success-border); }
+.caja-action--success:hover:not(:disabled) { background: color-mix(in srgb, var(--color-success-light) 58%, var(--color-success)); color: var(--color-success-text); border-color: var(--color-success); }
+.caja-action--danger { background: var(--color-danger-light); color: var(--color-danger-text); border-color: var(--color-danger-border); }
+.caja-action--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-danger-light) 55%, var(--color-danger)); color: var(--color-danger-text); border-color: var(--color-danger); }
+.caja-action--warning { background: var(--color-warning-light); color: var(--color-warning-text); border-color: var(--color-warning-border); }
+.caja-action--warning:hover:not(:disabled) { background: color-mix(in srgb, var(--color-warning-light) 72%, var(--color-warning)); border-color: var(--color-warning); }
+.caja-action--info { background: var(--color-info-light); color: var(--color-info-text); border-color: var(--color-info-border); }
+.caja-action--info:hover:not(:disabled) { background: color-mix(in srgb, var(--color-info-light) 55%, var(--color-info)); color: var(--color-info-text); border-color: var(--color-info); }
+.caja-action--neutral { background: var(--color-surface); color: var(--color-text); border-color: var(--color-border); }
+.caja-action--neutral:hover:not(:disabled) { background: var(--color-bg); border-color: var(--color-text-muted); }
+
+.caja-account-summary { align-items: stretch; gap: 10px; }
+.caja-account-config {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 112px;
+  grid-template-columns: 38px minmax(0, 1fr) 16px;
+  grid-template-rows: 1fr auto;
+  align-content: center;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 14px;
+  border: 1px dashed var(--color-info);
+  border-radius: 12px;
+  background: var(--color-info-light);
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease, background-color .16s ease, box-shadow .16s ease, transform .16s ease;
+}
+.caja-account-config:hover { border-style: solid; box-shadow: 0 3px 10px rgb(15 23 42 / 8%); transform: translateY(-1px); }
+.caja-account-config__icon { grid-row: 1 / 3; display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--color-info-border); border-radius: 9px; background: var(--color-surface); color: var(--color-info-text); }
+.caja-account-config__label { align-self: end; color: var(--color-text); font-size: 12px; font-weight: 700; }
+.caja-account-config__hint { align-self: start; color: var(--color-text-muted); font-size: 10px; }
+.caja-account-config__arrow { grid-column: 3; grid-row: 1 / 3; color: var(--color-info-text); font-size: 12px; }
+
+.caja-account-card { border-radius: 12px; box-shadow: 0 1px 4px rgb(15 23 42 / 5%); }
+.caja-account-card__heading { min-width: 0; }
+.caja-account-card__heading strong { overflow-wrap: anywhere; }
+.caja-account-card__balance { color: var(--color-success-text); font-variant-numeric: tabular-nums; }
+.caja-account-card__detail { gap: 6px 10px; line-height: 1.5; }
+.caja-account-card__in { color: var(--color-action-primary-hover); }
+.caja-account-card__out { color: var(--color-danger); }
+
+/* Tarjetas compactas de efectivo y bancos, compartidas por Caja Chica y Mayor. */
+.caja-account-summary {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 158px), 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.caja-account-card {
+  position: relative;
+  overflow: hidden;
+  padding: 10px 12px;
+  border-color: color-mix(in srgb, var(--bank-accent, var(--color-border)) 24%, var(--color-border));
+  border-radius: 11px;
+  background: linear-gradient(145deg,
+    color-mix(in srgb, var(--bank-accent, #64748b) 5%, var(--color-surface)) 0%,
+    var(--color-surface) 72%);
+  box-shadow: 0 1px 4px rgb(15 23 42 / 4%);
+}
+.caja-account-card::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--bank-accent, var(--color-border));
+  content: '';
+  opacity: .82;
+}
+.caja-account-card__heading { justify-content: flex-start; gap: 7px; min-height: 30px; color: var(--color-text-muted); }
+.caja-account-card__heading strong {
+  display: -webkit-box;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 11px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.caja-account-card__heading > span:last-child { margin-left: auto; color: var(--color-text-muted); white-space: nowrap; }
+.caja-account-card__mark {
+  display: inline-grid;
+  width: 30px;
+  height: 30px;
+  flex: 0 0 30px;
+  place-items: center;
+  border: 1px solid color-mix(in srgb, var(--bank-accent, #64748b) 24%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--bank-accent, #64748b) 11%, var(--color-surface));
+  color: var(--bank-accent, var(--color-text-muted));
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: -.25px;
+  white-space: nowrap;
+}
+.caja-account-card__balance { margin: 7px 0 8px; color: var(--bank-accent, var(--color-success-text)); font-size: 18px; line-height: 1.15; }
+.caja-account-card__detail { gap: 3px 8px; padding-top: 7px; font-size: 9px; line-height: 1.35; }
+.caja-account-card--total { --bank-accent: #0f766e; background: color-mix(in srgb, #0f766e 5%, var(--color-surface)); }
+.caja-account-card--total .caja-account-card__mark { display: none; }
+.caja-account-card--locked { filter: grayscale(.72); opacity: .58; }
+
+.caja-summary-section { position: relative; }
+.caja-summary-section.is-locked > :not(.caja-summary-lock) {
+  filter: grayscale(.8);
+  opacity: .42;
+  pointer-events: none;
+  user-select: none;
+}
+.caja-summary-lock {
+  position: absolute;
+  z-index: 2;
+  inset: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid color-mix(in srgb, var(--color-border) 88%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-surface) 76%, transparent);
+  color: var(--color-text);
+  text-align: center;
+  pointer-events: none;
+  backdrop-filter: blur(2px);
+}
+.caja-summary-lock span { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 750; }
+.caja-summary-lock i { color: var(--color-info); }
+.caja-summary-lock small { color: var(--color-text-muted); font-size: 11px; }
+
+@media (max-width: 600px) {
+  .caja-account-summary { grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 7px; }
+  .caja-account-card { padding: 9px 10px; }
+  .caja-account-card__balance { font-size: 16px; }
+}
+
+.caja-summary-section { gap: 16px; }
+.caja-summary-table { background: var(--color-surface); border-color: var(--color-border); box-shadow: 0 1px 4px rgb(15 23 42 / 4%); }
+.cst-row { min-height: 40px; }
+.cst-row--income-line,
+.cst-row--expense-line,
+.cst-row--type-line { min-height: 42px; }
+.cst-row--col-header { background: var(--color-bg); }
+.cst-cell--col { color: var(--color-action-primary-hover); }
+.cst-cell--col-bank { color: var(--color-info); }
+.cst-cell--income .cst-amount,
+.cst-row--total-income .cst-amount,
+.cst-row--cierre .cst-amount { color: var(--color-success-text); }
+.cst-row--total-expense .cst-amount,
+.cst-cell--expense .cst-amount { color: var(--color-danger-text); }
+.cst-row--saldo .cst-amount,
+.cst-cell--saldo-bank .cst-amount { color: var(--color-info-text); }
+.cst-row--total-income { background: var(--color-success-light); }
+.cst-row--total-expense { background: var(--color-danger-light); }
+.cst-row--saldo { background: var(--color-info-light); }
+.cst-row--cierre { background: var(--color-success-light); border-top-color: color-mix(in srgb, var(--color-success) 30%, var(--color-border)); }
+.cst-section-header { background: var(--color-success-light); color: var(--color-success-text); }
+.cst-section-header--expense { background: var(--color-danger-light); color: var(--color-danger-text); }
+.cst-section-header--type { background: var(--color-info-light); color: var(--color-info-text); }
+.cst-badge--plus { background: var(--color-success-light); color: var(--color-success-text); border-color: var(--color-success-border); }
+.cst-badge--minus { background: var(--color-danger-light); color: var(--color-danger-text); border-color: var(--color-danger-border); }
+.cst-type-icon--cash { background: var(--color-success-light); color: var(--color-success-text); }
+.cst-type-icon--bank { background: var(--color-info-light); color: var(--color-info-text); }
+
+.caja-chart-toggle { max-width: 340px; background: var(--color-bg); }
+.caja-chart-tab.active { background: var(--color-surface) !important; color: var(--color-success-text) !important; border: 1px solid var(--color-border); box-shadow: 0 1px 3px rgb(15 23 42 / 9%); }
+.caja-chart-tab.active:hover { background: var(--color-success-light) !important; }
+.caja-reload-btn { width: 36px; height: 36px; border-color: var(--color-border); }
+
+:host ::ng-deep .caja-movements-table .p-datatable .p-datatable-thead > tr > th {
+  background: var(--color-success-light) !important;
+  color: var(--color-success-text) !important;
+  border-color: var(--color-success-border) !important;
+  font-size: 11px;
+  font-weight: 700;
+}
+:host ::ng-deep .caja-movements-table .p-datatable .p-datatable-tbody > tr > td {
+  border-color: var(--color-border) !important;
+  color: var(--color-text) !important;
+}
+:host ::ng-deep .caja-movements-table .p-datatable .p-datatable-tbody > tr:nth-child(even) > td {
+  background: var(--color-bg) !important;
+}
+:host ::ng-deep .caja-movements-table .p-datatable .p-datatable-tbody > tr:hover > td {
+  background: var(--color-info-light) !important;
+}
+:host ::ng-deep .caja-movements-table .p-button:not(.p-button-text) {
+  border: 1px solid var(--color-info-border);
+  background: var(--color-info-light);
+  color: var(--color-info-text);
+}
+:host ::ng-deep .caja-movements-table .p-button:not(.p-button-text):hover {
+  border-color: var(--color-info);
+  background: color-mix(in srgb, var(--color-info-light) 55%, var(--color-info));
+  color: var(--color-info-text);
+}
+
+@media (max-width: 1100px) {
+  .caja-header-bar { align-items: flex-start; }
+  .caja-header-bar__right { justify-content: flex-start; }
+}
+@media (max-width: 768px) {
+  .caja-header-bar__right { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .caja-action { width: 100%; min-height: 40px; }
+  .caja-action--open { grid-column: 1 / -1; }
+  .caja-account-config { min-height: 92px; }
+  .cst-row { grid-template-columns: minmax(0, 1.5fr) minmax(92px, 1fr) minmax(92px, 1fr); }
+  .cst-cell { min-width: 0; overflow-wrap: anywhere; }
+}
+@media (max-width: 480px) {
+  .caja-header-bar__right { grid-template-columns: 1fr; }
+  .caja-action--open { grid-column: auto; }
+  .caja-summary-section { min-width: 0; }
+  .caja-summary-table { overflow-x: auto; }
+  .cst-row { min-width: 430px; }
+}
+
+.caja-account-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(220px, .7fr);
+  align-items: start;
+  gap: 12px 18px;
+  padding: 2px 2px 4px;
+}
+.caja-account-form .erp-field { min-width: 0; margin: 0; }
+.caja-account-form .erp-col-full { grid-column: 1 / -1; }
+.caja-account-form .erp-label { display: block; margin-bottom: 5px; }
+.caja-account-form .p-inputtext,
+.caja-account-form ::ng-deep .p-dropdown,
+.caja-account-form ::ng-deep .p-inputnumber,
+.caja-account-form ::ng-deep .p-inputnumber-input { width: 100%; }
+.caja-account-form input[readonly] { background: var(--color-bg); color: var(--color-text); cursor: default; }
+.caja-account-code-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.caja-code-mode { display: inline-flex; gap: 3px; padding: 3px; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-bg); }
+.caja-code-mode button { display: inline-flex; align-items: center; gap: 5px; min-height: 29px; padding: 5px 9px; border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--color-text-muted); font: inherit; font-size: 11px; font-weight: 600; cursor: pointer; }
+.caja-code-mode button.active { background: var(--color-surface); border-color: var(--color-info-border); color: var(--color-info-text); box-shadow: 0 1px 3px rgb(15 23 42 / 8%); }
+.caja-code-mode button:focus-visible { outline: 2px solid var(--color-info); outline-offset: 1px; }
+.caja-account-code-hint { display: block; margin-top: 5px; color: var(--color-text-muted); font-size: 11px; line-height: 1.4; }
+.caja-account-optional { padding: 2px 7px; border: 1px solid var(--color-border); border-radius: 99px; color: var(--color-text-muted); font-size: 10px; font-weight: 500; }
+:host ::ng-deep .caja-account-dialog .p-dialog-header { padding: 14px 18px; }
+:host ::ng-deep .caja-account-dialog .p-dialog-content { padding: 18px 20px 16px; }
+:host ::ng-deep .caja-account-dialog .p-dialog-footer { padding: 12px 18px; }
+
+@media (max-width: 640px) {
+  .caja-account-form { grid-template-columns: minmax(0, 1fr); gap: 11px; }
+  .caja-account-form .erp-col-full { grid-column: auto; }
+  .caja-account-code-heading { align-items: flex-start; }
+  :host ::ng-deep .caja-account-dialog .p-dialog-content { padding: 14px; }
+}

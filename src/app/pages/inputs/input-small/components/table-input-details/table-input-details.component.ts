@@ -22,6 +22,7 @@ export class TableInputDetailsComponent implements OnDestroy {
   product_temp        = signal<Product|undefined>(undefined);
   totalSummary        = computed(() => this.inputsService.detailShopping().reduce( (sum, product) => Number(sum) + Number(product.import),0));
   totalQuantitySummary = computed(() => this.inputsService.detailShopping().reduce((sum, product) => sum + Number(product.quantity || 0), 0));
+  totalCostSummary    = computed(() => this.inputsService.detailShopping().reduce((sum, product) => sum + Number(product.costo || 0), 0));
 
   isWeighingOperator(): boolean {
     return this.validatorsService.user()?.role === 'OPERADOR_BALANZA';

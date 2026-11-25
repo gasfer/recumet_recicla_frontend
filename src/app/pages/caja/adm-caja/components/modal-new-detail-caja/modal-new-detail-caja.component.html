@@ -4,16 +4,51 @@
     [modal]="true"
     [draggable]="false"
     [resizable]="false"
+    (onShow)="onDialogShow()"
     (onHide)="resetModal()"
-    [dismissableMask]="true" styleClass="app-dialog--md" transitionOptions="250ms cubic-bezier(0.2, 0, 0, 1)" closeIcon="fa-solid fa-xmark" closeAriaLabel="Cerrar modal">
+    [dismissableMask]="true" [style]="{ width: 'min(96vw, 1280px)' }" [breakpoints]="{'1199px': '94vw', '640px': '100vw'}" styleClass="app-dialog--xl caja-expense-dialog" transitionOptions="250ms cubic-bezier(0.2, 0, 0, 1)" closeIcon="fa-solid fa-xmark" closeAriaLabel="Cerrar modal">
 
-    <form [formGroup]="form">
-        <app-alert-notify></app-alert-notify>
+    <form [formGroup]="form" class="caja-expense-form">
+        <app-alert-notify *ngIf="!isIncome"></app-alert-notify>
+
+        <div *ngIf="isIncome; else expenseFormContent" class="form-gasto income-cash-form">
+            <section class="seccion-card caja-expense-section">
+                <div class="seccion-header">
+                    <h3 class="seccion-titulo"><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i> Aumento de efectivo</h3>
+                    <span class="income-cash-badge">{{ cajaService.cashboxType === 'MAYOR' ? 'Caja Mayor' : 'Caja Chica' }}</span>
+                </div>
+                <div class="form-grid">
+                    <div class="erp-field field-col-6">
+                        <label for="caja-income-amount"><i class="fa-solid fa-dollar-sign" aria-hidden="true"></i> Monto a ingresar <span class="req">*</span></label>
+                        <p-inputNumber inputId="caja-income-amount" locale="en-US" mode="decimal" formControlName="monto"
+                            [minFractionDigits]="decimalLength()" [maxFractionDigits]="decimalLength()" [showButtons]="true"
+                            buttonLayout="horizontal" spinnerMode="horizontal" decrementButtonClass="p-button-secondary"
+                            incrementButtonClass="p-button-info" incrementButtonIcon="fa-solid fa-plus" decrementButtonIcon="fa-solid fa-minus"
+                            [min]="0.5" [max]="100000000" styleClass="w-full"
+                            [class.ng-dirty]="validatorsService.inputValid('monto', form)"></p-inputNumber>
+                        <small *ngIf="validatorsService.inputValid('monto', form)" class="p-error">Ingresa un monto válido mayor a cero.</small>
+                    </div>
+                    <div class="erp-field field-col-6">
+                        <label><i class="fa-solid fa-vault" aria-hidden="true"></i> Cuenta destino</label>
+                        <div class="income-cash-account"><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i> {{ cajaService.cashboxType === 'MAYOR' ? 'Efectivo asignado a Caja Mayor' : 'Efectivo asignado a Caja Chica' }}</div>
+                    </div>
+                    <div class="erp-field field-col-12">
+                        <label for="caja-income-description"><i class="fa-solid fa-align-left" aria-hidden="true"></i> Motivo del ingreso <span class="req">*</span></label>
+                        <textarea id="caja-income-description" pInputTextarea [rows]="3" formControlName="description"
+                            placeholder="Describe el motivo del aumento de efectivo..." class="input-full"
+                            [class.ng-dirty]="validatorsService.inputValid('description', form)"></textarea>
+                        <small *ngIf="validatorsService.inputValid('description', form)" class="p-error">{{ validatorsService.inputValidMessage('description', form) }}</small>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <ng-template #expenseFormContent>
 
         <div class="form-gasto">
 
             <!-- ══ SECCIÓN 01: INFORMACIÓN GENERAL ══ -->
-            <section class="seccion-card">
+            <section class="seccion-card caja-expense-section">
                 <div class="seccion-header">
                     <h3 class="seccion-titulo">Información General</h3>
                 </div>
@@ -29,6 +64,7 @@
                         <p-calendar
                             formControlName="fecha"
                             [showIcon]="true"
+                            [defaultDate]="today"
                             dateFormat="dd/mm/yy"
                             [maxDate]="today"
                             styleClass="w-full"
@@ -39,34 +75,28 @@
                         </small>
                     </div>
 
-             <!-- 2. RESPONSABLE -->
-<div class="erp-field field-col-4">
-    <label>
-        <i class="fa-solid fa-user-tie"></i> Responsable
-        <span class="req">*</span>
-    </label>
-    <p-dropdown
-        formControlName="responsable"
-        [options]="usuariosOptions"
-        optionLabel="label"
-        optionValue="value"
-        placeholder="Seleccionar..."
-        [filter]="true"
-        filterPlaceholder="Buscar usuario..."
-        [showClear]="true"
-        styleClass="w-full"
-        [class.ng-dirty]="validatorsService.inputValid('responsable', form)">
-        <ng-template pTemplate="item" let-item>
-            <div class="flex items-center gap-2">
-                <span class="avatar-ini">{{ item.label?.charAt(0) }}</span>
-                <span>{{ item.label }}</span>
-            </div>
-        </ng-template>
-    </p-dropdown>
-    <small *ngIf="validatorsService.inputValid('responsable', form)" class="p-error">
-        {{ validatorsService.inputValidMessage('responsable', form) }}
-    </small>
-</div>
+                    <!-- 2. RESPONSABLE DE PLANTA -->
+                    <div class="erp-field field-col-4">
+                        <label><i class="fa-solid fa-user-tie"></i> Responsable <span class="req">*</span></label>
+                        <ng-container *ngIf="cajaService.type_movement === 'GASTO'; else ingresoResponsible">
+                        <div class="personnel-picker">
+                            <p-dropdown [options]="personnelOptions" optionLabel="full_name" optionValue="full_name"
+                                formControlName="responsable" [filter]="true" filterBy="full_name,ci,cellphone"
+                                [showClear]="true" [loading]="loadingPersonnel()" appendTo="body"
+                                placeholder="Buscar persona asignada a esta sucursal" styleClass="w-full">
+                                <ng-template pTemplate="item" let-person>
+                                    <div class="personnel-option"><strong>{{ person.full_name }}</strong><small>CI {{ person.ci }} · {{ person.cellphone }}<span *ngIf="person.job_title"> · {{ person.job_title }}</span></small></div>
+                                </ng-template>
+                            </p-dropdown>
+                            <button type="button" class="personnel-add-btn" aria-label="Registrar persona de planta" title="Registrar persona de planta" (click)="openPlantPersonnelForm()">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                        <small class="hint" *ngIf="!personnelOptions.length && !loadingPersonnel()">No hay personal asignado a esta sucursal. Usa + para registrarlo.</small>
+                        </ng-container>
+                        <ng-template #ingresoResponsible><input pInputText type="text" formControlName="responsable" placeholder="Nombre de quien responde por el ingreso" maxlength="160" class="input-full" /></ng-template>
+                        <small *ngIf="validatorsService.inputValid('responsable', form)" class="p-error">{{ validatorsService.inputValidMessage('responsable', form) }}</small>
+                    </div>
 
                     <!-- 3. MONTO -->
                     <div class="erp-field field-col-4">
@@ -108,7 +138,11 @@
                             optionLabel="label"
                             optionValue="value"
                             (onChange)="onTipoRegistroChange($event)"
-                            styleClass="w-full select-btn-pago">
+                            styleClass="w-full select-btn-registro">
+                            <ng-template pTemplate="item" let-option>
+                                <i class="fa-solid {{ option.icon }}" aria-hidden="true"></i>
+                                <span>{{ option.label }}</span>
+                            </ng-template>
                         </p-selectButton>
                         <small *ngIf="validatorsService.inputValid('tipoRegistro', form)" class="p-error">
                             {{ validatorsService.inputValidMessage('tipoRegistro', form) }}
@@ -128,6 +162,8 @@
                             optionValue="value"
                             placeholder="Primero seleccione tipo..."
                             [filter]="true"
+                            filterBy="label"
+                            filterPlaceholder="Buscar clasificación..."
                             [showClear]="true"
                             styleClass="w-full"
                             (onChange)="onClasificacionChange($event)"
@@ -156,6 +192,9 @@
                             optionLabel="label"
                             optionValue="value"
                             placeholder="Seleccionar..."
+                            [filter]="true"
+                            filterBy="label"
+                            filterPlaceholder="Buscar opción..."
                             styleClass="w-full"
                             [class.ng-dirty]="validatorsService.inputValid('tipoUso', form)">
                         </p-dropdown>
@@ -176,6 +215,9 @@
                             optionLabel="label"
                             optionValue="value"
                             placeholder="Seleccionar área..."
+                            [filter]="true"
+                            filterBy="label"
+                            filterPlaceholder="Buscar área..."
                             [showClear]="true"
                             styleClass="w-full"
                             [class.ng-dirty]="validatorsService.inputValid('areaSolicitante', form)">
@@ -304,6 +346,10 @@
                             optionValue="value"
                             (onChange)="onTipoPagoChange($event)"
                             styleClass="w-full select-btn-pago">
+                            <ng-template pTemplate="item" let-option>
+                                <i class="fa-solid {{ option.icon }}" aria-hidden="true"></i>
+                                <span>{{ option.label }}</span>
+                            </ng-template>
                         </p-selectButton>
                         <small *ngIf="validatorsService.inputValid('type_payment', form)" class="p-error">
                             {{ validatorsService.inputValidMessage('type_payment', form) }}
@@ -323,6 +369,8 @@
                             optionValue="id"
                             placeholder="Seleccionar cuenta..."
                             [filter]="true"
+                            filterBy="nombre"
+                            filterPlaceholder="Buscar cuenta..."
                             [showClear]="true"
                             styleClass="w-full"
                             [class.ng-dirty]="validatorsService.inputValid('cuentaBancaria', form)">
@@ -336,7 +384,7 @@
             </section>
 
             <!-- ══ SECCIÓN 02: PROVEEDOR ══ -->
-            <section class="seccion-card">
+            <section class="seccion-card caja-expense-section provider-fields-section">
                 <div class="seccion-header">
                     <h3 class="seccion-titulo">Datos del Proveedor</h3>
                 </div>
@@ -392,6 +440,9 @@
                             optionLabel="label"
                             optionValue="value"
                             placeholder="Seleccionar..."
+                            [filter]="true"
+                            filterBy="label"
+                            filterPlaceholder="Buscar tipo..."
                             styleClass="w-full"
                             [class.ng-dirty]="validatorsService.inputValid('tipoComprobante', form)">
                         </p-dropdown>
@@ -404,7 +455,7 @@
             </section>
 
             <!-- ══ SECCIÓN 03: DOCUMENTACIÓN ══ -->
-            <section class="seccion-card">
+            <section class="seccion-card caja-expense-section">
                 <div class="seccion-header">
                     <h3 class="seccion-titulo">Documentación</h3>
                 </div>
@@ -450,28 +501,38 @@
                         <label>
                             <i class="fa-solid fa-upload"></i> Adjuntar comprobante
                         </label>
-                        <p-fileUpload
-                            #fileUploader
-                            mode="basic"
-                            name="comprobante"
-                            chooseLabel="Seleccionar archivo"
-                            chooseIcon="fa-solid fa-paperclip"
-                            [auto]="false"
-                            accept="image/*,.pdf"
-                            [maxFileSize]="5000000"
-                            (onSelect)="onFileSelect($event)"
-                            styleClass="w-full btn-upload">
-                        </p-fileUpload>
-                        <small class="hint">
-                            <i class="fa-solid fa-circle-info"></i> PDF, JPG, PNG · máx. 5MB
-                        </small>
+                        <input #attachmentInput class="attachment-input" type="file" accept="application/pdf,image/*" (change)="onAttachmentInput($event)" aria-label="Seleccionar comprobante PDF o imagen">
+                        <div class="attachment-dropzone"
+                             [class.is-dragging]="isDraggingAttachment"
+                             [class.has-file]="!!archivoAdjunto"
+                             [class.has-error]="!!attachmentError"
+                             role="button" tabindex="0"
+                             (click)="attachmentInput.click()"
+                             (keydown.enter)="attachmentInput.click()"
+                             (keydown.space)="$event.preventDefault(); attachmentInput.click()"
+                             (dragover)="$event.preventDefault(); isDraggingAttachment = true"
+                             (dragleave)="isDraggingAttachment = false"
+                             (drop)="onAttachmentDrop($event)">
+                            <ng-container *ngIf="!archivoAdjunto; else selectedAttachment">
+                                <span class="attachment-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+                                <span class="attachment-copy"><strong>Arrastra tu comprobante aquí</strong><small>o haz clic para buscarlo · PDF o imagen · máximo 5 MB</small></span>
+                                <span class="attachment-browse"><i class="fa-solid fa-folder-open"></i> Elegir archivo</span>
+                            </ng-container>
+                            <ng-template #selectedAttachment>
+                                <span class="attachment-icon attachment-icon--file"><i class="fa-solid" [ngClass]="archivoAdjunto?.type === 'application/pdf' ? 'fa-file-pdf' : 'fa-file-image'"></i></span>
+                                <span class="attachment-copy"><strong>{{ archivoAdjunto?.name }}</strong><small>{{ ((archivoAdjunto?.size || 0) / 1024 / 1024) | number:'1.2-2' }} MB · Listo para adjuntar</small></span>
+                                <button type="button" class="attachment-remove" aria-label="Quitar archivo" title="Quitar archivo" (click)="removeAttachment($event)"><i class="fa-solid fa-xmark"></i></button>
+                            </ng-template>
+                        </div>
+                        <small *ngIf="attachmentError" class="attachment-error"><i class="fa-solid fa-triangle-exclamation"></i> {{ attachmentError }}</small>
+                        <small *ngIf="!attachmentError" class="hint"><i class="fa-solid fa-circle-info"></i> El comprobante es opcional. Formatos PDF, JPG, PNG o WEBP.</small>
                     </div>
 
                 </div>
             </section>
 
             <!-- ══ SECCIÓN 04: DETALLES DEL GASTO ══ -->
-            <section class="seccion-card">
+            <section class="seccion-card caja-expense-section">
                 <div class="seccion-header">
                     <h3 class="seccion-titulo">Detalles del Gasto</h3>
                 </div>
@@ -479,7 +540,7 @@
                 <div class="form-grid">
 
                     <!-- CONCEPTO -->
-                    <div class="erp-field field-col-12">
+                    <div class="erp-field field-col-6">
                         <label>
                             <i class="fa-solid fa-lightbulb"></i> Concepto gasto
                             <span class="req">*</span>
@@ -499,7 +560,7 @@
                     </div>
 
                     <!-- DESCRIPCIÓN -->
-                    <div class="erp-field field-col-12">
+                    <div class="erp-field field-col-6">
                         <label>
                             <i class="fa-solid fa-align-left"></i> Descripción detallada
                             <span class="req">*</span>
@@ -523,13 +584,14 @@
             </section>
 
         </div>
+        </ng-template>
     </form>
 
     <ng-template pTemplate="footer">
         <p-button
             (click)="!loading() ? newDetailCaja() : null"
             styleClass="btn-guardar"
-            label="Guardar registro"
+            [label]="isIncome ? 'Registrar aumento' : 'Guardar registro'"
             icon="fa-solid fa-floppy-disk"
             [loading]="loading()">
         </p-button>
@@ -539,5 +601,31 @@
             icon="fa-solid fa-xmark"
             styleClass="btn-cancelar">
         </p-button>
+    </ng-template>
+</p-dialog>
+
+<p-dialog [(visible)]="showPersonnelDialog" [modal]="true" [draggable]="false" [resizable]="false"
+    [dismissableMask]="true" [style]="{ width: 'min(94vw, 720px)' }"
+    [breakpoints]="{'720px': '96vw', '640px': '100vw'}"
+    styleClass="app-dialog--xl plant-personnel-dialog plant-personnel-quick-dialog" header="Registro rápido de personal"
+    closeIcon="fa-solid fa-xmark" closeAriaLabel="Cerrar registro">
+    <form [formGroup]="personnelForm" class="plant-personnel-form plant-personnel-quick-form" (ngSubmit)="savePlantPersonnel()">
+        <div class="plant-personnel-intro"><i class="fa-solid fa-bolt"></i><span>Registra los datos necesarios para asignar el gasto. La ficha completa se podrá complementar luego en Gestión de Personal.</span></div>
+        <section class="plant-personnel-section">
+            <div class="quick-personnel-grid">
+                <div class="erp-field quick-name"><label>Nombre completo <span class="req">*</span></label><input pInputText formControlName="full_name" maxlength="160" placeholder="Nombre y apellidos" autocomplete="name"><small class="p-error" *ngIf="personnelForm.get('full_name')?.touched && personnelForm.get('full_name')?.invalid">Ingresa el nombre completo (mínimo 3 caracteres).</small></div>
+                <div class="erp-field"><label>CI <span class="req">*</span></label><input pInputText formControlName="ci" maxlength="32" placeholder="Carnet de identidad" autocomplete="off"><small class="p-error" *ngIf="personnelForm.get('ci')?.touched && personnelForm.get('ci')?.invalid">Ingresa un CI válido.</small></div>
+                <div class="erp-field"><label>Número celular <span class="req">*</span></label><input pInputText formControlName="cellphone" maxlength="24" placeholder="Ej. 70000000" autocomplete="tel"><small class="p-error" *ngIf="personnelForm.get('cellphone')?.touched && personnelForm.get('cellphone')?.invalid">Ingresa un número celular válido.</small></div>
+                <div class="erp-field"><label>Cargo</label><input pInputText formControlName="job_title" maxlength="120" placeholder="Ej. Operador de planta"></div>
+                <div class="erp-field"><label>Área</label><input pInputText formControlName="area" maxlength="120" placeholder="Ej. Producción"></div>
+                <div class="erp-field"><label>Correo electrónico</label><input pInputText type="email" formControlName="email" maxlength="160" placeholder="persona@empresa.com" autocomplete="email"><small class="p-error" *ngIf="personnelForm.get('email')?.touched && personnelForm.get('email')?.invalid">Revisa el formato del correo.</small></div>
+                <div class="erp-field quick-branches"><label>Sucursales asignadas <span class="req">*</span></label><p-multiSelect [options]="personnelBranchOptions" optionLabel="name" optionValue="id" formControlName="branch_ids" [filter]="true" filterBy="name,city" display="chip" appendTo="body" styleClass="w-full" placeholder="Selecciona una o más sucursales" selectedItemsLabel="{0} sucursales seleccionadas"><ng-template pTemplate="item" let-branch><span>{{ branch.name }}<small *ngIf="branch.city"> · {{ branch.city }}</small></span></ng-template></p-multiSelect><small class="p-error" *ngIf="personnelForm.get('branch_ids')?.touched && !personnelForm.get('branch_ids')?.value?.length">Asigna la persona a por lo menos una sucursal.</small></div>
+            </div>
+        </section>
+    </form>
+    <ng-template pTemplate="footer">
+        <span class="quick-personnel-note"><i class="fa-solid fa-circle-info"></i> Los demás datos se completan en Gestión de Personal.</span>
+        <button type="button" class="personnel-modal-cancel" (click)="showPersonnelDialog = false"><i class="fa-solid fa-xmark"></i> Cancelar</button>
+        <button type="button" class="personnel-modal-save" (click)="savePlantPersonnel()" [disabled]="savingPersonnel()"><i class="fa-solid fa-floppy-disk"></i> {{ savingPersonnel() ? 'Guardando…' : 'Registrar y seleccionar' }}</button>
     </ng-template>
 </p-dialog>

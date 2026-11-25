@@ -89,7 +89,11 @@
                         </small>
                     </div>
                     <div class="payable-multiple-field">
-                        <label class="block mb-0">Concepto</label>
+<div class="erp-field" *ngIf="canChooseMajorCashbox">
+  <label class="erp-label required">Caja destino del pago</label>
+  <p-dropdown [options]="cashboxOptions" optionLabel="name" optionValue="code" formControlName="cashbox_type" appendTo="body" class="erp-input w-full"></p-dropdown>
+</div>
+<label class="block mb-0">Concepto</label>
                         <textarea pInputTextarea type="text" pInputText
                             [pKeyFilter]="validatorsService.expRegValidInput" formControlName="comments"
                             placeholder="EJ. ......" class="mt-1 uppercase"

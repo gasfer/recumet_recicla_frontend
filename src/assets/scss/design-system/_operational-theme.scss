@@ -27,7 +27,7 @@ body .sales-save-dialog .sales-transport-add-button {
   box-shadow: none !important;
 }
 body .sales-save-dialog .sales-transport-add-button .p-button-icon {
-  color: var(--color-text-inverse) !important;
+  color: var(--color-action-primary-text) !important;
 }
 body .sales-save-dialog .sales-transport-add-button:focus-visible {
   outline: 2px solid var(--color-focus);
@@ -73,8 +73,134 @@ body .transfer-workspace__detail .erp-items-header :is(span, i) {
 body .transfer-workspace__detail .erp-items-header .erp-counter-chip {
   border-color: var(--color-border);
   background: var(--color-surface);
+}
+
+/* Lenguaje visual semántico compartido por los flujos operativos RECUMET. */
+body .erp-counter-chip,
+body :is(.purchase-workspace, .transfer-workspace, .sales-workspace, .reception-approval-dialog) .erp-counter-chip {
+  border-color: var(--color-success-border) !important;
+  background: var(--color-success-light) !important;
+}
+body .purchase-workspace .erp-items-header .erp-counter-chip {
+  border-color: var(--color-success-border) !important;
+  background: var(--color-success-light) !important;
+}
+
+body :is(
+  .purchase-header, .purchase-workspace, .purchase-management-card,
+  .sales-header-panel, .sales-workspace, .sales-query-panel,
+  .transfer-workspace, .transfer-query-page, .reception-query-page,
+  .caja-card, .caja-expenses-page, .caja-personnel-page,
+  .kardex-fisico-workspace
+) {
+  color: var(--color-text);
+}
+body :is(
+  .purchase-header, .purchase-workspace, .purchase-management-card,
+  .sales-header-panel, .sales-workspace, .sales-query-panel,
+  .transfer-workspace, .transfer-query-page, .reception-query-page,
+  .caja-card, .caja-expenses-page, .caja-personnel-page,
+  .kardex-fisico-workspace
+) :is(.erp-field > label, .erp-label, label:not(.p-button-label)) {
+  color: var(--color-text-secondary);
+}
+body :is(
+  .purchase-header, .purchase-workspace, .purchase-management-card,
+  .sales-header-panel, .sales-workspace, .sales-query-panel,
+  .transfer-workspace, .transfer-query-page, .reception-query-page,
+  .caja-card, .caja-expenses-page, .caja-personnel-page,
+  .kardex-fisico-workspace
+) :is(input, textarea, select, .p-inputtext, .p-dropdown, .p-multiselect, .p-inputnumber-input, .p-calendar) {
+  border-color: var(--color-border) !important;
+  background-color: var(--color-surface) !important;
   color: var(--color-text) !important;
 }
+body :is(
+  .purchase-header, .purchase-workspace, .purchase-management-card,
+  .sales-header-panel, .sales-workspace, .sales-query-panel,
+  .transfer-workspace, .transfer-query-page, .reception-query-page,
+  .caja-card, .caja-expenses-page, .caja-personnel-page,
+  .kardex-fisico-workspace
+) :is(input, textarea, select, .p-inputtext, .p-dropdown, .p-multiselect, .p-inputnumber-input):focus {
+  border-color: var(--color-border-focus) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-focus) 18%, transparent) !important;
+}
+body :is(
+  .purchase-header, .purchase-workspace, .purchase-management-card,
+  .sales-header-panel, .sales-workspace, .sales-query-panel,
+  .transfer-workspace, .transfer-query-page, .reception-query-page,
+  .caja-card, .caja-expenses-page, .caja-personnel-page,
+  .kardex-fisico-workspace
+) :is(.list-group-item, .purchase-suggestions li, .sales-autocomplete li) {
+  border-color: var(--color-border) !important;
+  background: var(--color-surface) !important;
+  color: var(--color-text) !important;
+}
+body :is(
+  .purchase-header, .purchase-workspace, .purchase-management-card,
+  .sales-header-panel, .sales-workspace, .sales-query-panel,
+  .transfer-workspace, .transfer-query-page, .reception-query-page,
+  .caja-card, .caja-expenses-page, .caja-personnel-page,
+  .kardex-fisico-workspace
+) :is(.list-group-item-action:hover, .purchase-suggestions li:hover, .sales-autocomplete li:hover) {
+  background: var(--color-surface-hover) !important;
+  color: var(--color-text) !important;
+}
+body :is(.purchase-save-dialog, .sales-save-dialog, .transfer-save-dialog, .reception-approval-dialog) .erp-counter-chip {
+  border-color: var(--color-success-border) !important;
+  background: var(--color-success-light) !important;
+}
+body :is(.purchase-save-dialog, .sales-save-dialog, .transfer-save-dialog, .reception-approval-dialog) .erp-section-title {
+  color: var(--color-text) !important;
+}
+body :is(.purchase-save-dialog, .sales-save-dialog, .transfer-save-dialog, .reception-approval-dialog) :is(.erp-btn-secondary, .p-button.p-button-secondary) {
+  border-color: var(--color-border) !important;
+  background: var(--color-action-secondary) !important;
+  color: var(--color-action-secondary-text) !important;
+}
+body :is(.purchase-save-dialog, .sales-save-dialog, .transfer-save-dialog, .reception-approval-dialog) :is(.erp-btn-primary, .p-button.p-button-success) {
+  border-color: var(--color-action-primary) !important;
+  background: var(--color-action-primary) !important;
+  color: var(--color-action-primary-text) !important;
+}
+body :is(.purchase-save-dialog, .sales-save-dialog, .transfer-save-dialog, .reception-approval-dialog) :is(.erp-btn-danger, .p-button.p-button-danger) {
+  border-color: var(--color-action-danger) !important;
+  background: var(--color-action-danger) !important;
+  color: var(--color-action-danger-text) !important;
+}
+body :is(.erp-operational-dialog, .caja-expense-dialog, .caja-open-close-dialog, .caja-account-dialog, .plant-personnel-dialog, .personnel-editor-dialog, .personnel-detail-dialog, .transfer-details-dialog, .sales-detail-modal) :is(input, textarea, select, .p-inputtext, .p-dropdown, .p-multiselect, .p-inputnumber-input) {
+  border-color: var(--color-border) !important;
+  background: var(--color-surface) !important;
+  color: var(--color-text) !important;
+}
+body :is(.erp-operational-dialog, .caja-expense-dialog, .caja-open-close-dialog, .caja-account-dialog, .plant-personnel-dialog, .personnel-editor-dialog, .personnel-detail-dialog, .transfer-details-dialog, .sales-detail-modal) :is(input, textarea, select, .p-inputtext, .p-dropdown, .p-multiselect, .p-inputnumber-input):focus {
+  border-color: var(--color-border-focus) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-focus) 18%, transparent) !important;
+}
+body :is(.erp-operational-dialog, .caja-expense-dialog, .caja-open-close-dialog, .caja-account-dialog, .plant-personnel-dialog, .personnel-editor-dialog, .personnel-detail-dialog, .transfer-details-dialog, .sales-detail-modal) :is(.erp-label, label:not(.p-button-label), .erp-section-title) {
+  color: var(--color-text-secondary) !important;
+}
+body :is(.erp-operational-dialog, .caja-expense-dialog, .caja-open-close-dialog, .caja-account-dialog, .plant-personnel-dialog, .personnel-editor-dialog, .personnel-detail-dialog, .transfer-details-dialog, .sales-detail-modal) :is(.erp-btn-secondary, .p-button.p-button-secondary) {
+  border-color: var(--color-border) !important;
+  background: var(--color-action-secondary) !important;
+  color: var(--color-action-secondary-text) !important;
+}
+body :is(.erp-operational-dialog, .caja-expense-dialog, .caja-open-close-dialog, .caja-account-dialog, .plant-personnel-dialog, .personnel-editor-dialog, .personnel-detail-dialog, .transfer-details-dialog, .sales-detail-modal) .p-button.p-button-outlined {
+  border-color: var(--color-border) !important;
+  background: transparent !important;
+  color: var(--color-text-secondary) !important;
+}
+body :is(.erp-operational-dialog, .caja-expense-dialog, .caja-open-close-dialog, .caja-account-dialog, .plant-personnel-dialog, .personnel-editor-dialog, .personnel-detail-dialog, .transfer-details-dialog, .sales-detail-modal) :is(.erp-btn-primary, .p-button.p-button-success, .p-button.p-button-primary) {
+  border-color: var(--color-action-primary) !important;
+  background: var(--color-action-primary) !important;
+  color: var(--color-action-primary-text) !important;
+}
+body :is(.erp-operational-dialog, .caja-expense-dialog, .caja-open-close-dialog, .caja-account-dialog, .plant-personnel-dialog, .personnel-editor-dialog, .personnel-detail-dialog, .transfer-details-dialog, .sales-detail-modal) .p-button.p-button-danger {
+  border-color: var(--color-action-danger) !important;
+  background: var(--color-action-danger) !important;
+  color: var(--color-action-danger-text) !important;
+}
+
 body .transfer-save-dialog .p-dialog-content,
 body .transfer-save-dialog .p-dialog-footer {
   background: var(--color-surface);
@@ -476,12 +602,11 @@ body .accounts-payable-dialog--multiple .payable-multiple-voucher-field { grid-c
   body .accounts-payable-dialog--multiple .payable-multiple-table-wrap { max-height: 42vh; }
 }
 body :is(.erp-edit-mode-banner, .erp-edit-mode-banner *) { color: var(--color-warning-text); }
-body .erp-edit-mode-banner .badge { background: var(--color-warning) !important; border: 1px solid var(--color-warning-border); color: var(--color-text-inverse) !important; }
+body .erp-edit-mode-banner .badge { background: var(--color-warning-light) !important; border: 1px solid var(--color-warning-border); color: var(--color-warning-text) !important; }
 body[data-bs-theme='dark'] .erp-edit-mode-banner .badge { background: var(--color-warning-light) !important; color: var(--color-warning-text) !important; }
 body .purchase-workspace .erp-items-header .erp-counter-chip {
-  background: var(--color-info-light) !important;
-  border: 1px solid var(--color-info-border) !important;
-  color: var(--color-info-text) !important;
+  background: var(--color-success-light) !important;
+  border: 1px solid var(--color-success-border) !important;
   font-weight: 700;
   box-shadow: none;
 }
@@ -801,10 +926,10 @@ body .p-menu.stock-export-menu.purchase-report-menu .p-menuitem:not(:hover) .p-m
 body .p-menu.stock-export-menu.purchase-report-menu .p-menuitem:not(.p-disabled):hover > .p-menuitem-content,
 body .p-menu.stock-export-menu.purchase-report-menu .p-menuitem:not(.p-disabled):hover .p-menuitem-link {
   background: var(--color-action-primary) !important;
-  color: var(--color-text-inverse) !important;
+  color: var(--color-action-primary-text) !important;
 }
 body .p-menu.stock-export-menu.purchase-report-menu .p-menuitem:not(.p-disabled):hover :is(.p-menuitem-text, .p-menuitem-icon) {
-  color: var(--color-text-inverse) !important;
+  color: var(--color-action-primary-text) !important;
 }
 body .p-menu.stock-export-menu.purchase-report-menu .p-menuitem-link:focus-visible {
   outline: 2px solid var(--color-focus);
@@ -871,7 +996,7 @@ body :is(.card-header, .modal-header, .p-card .p-card-header, .p-panel .p-panel-
 body :is(.card-header, .modal-header, .p-card .p-card-header, .p-panel .p-panel-header) * { color: inherit !important; }
 body :is(.erp-items-header, .erp-card-header, .card-header, .modal-header, .p-card .p-card-header, .p-panel .p-panel-header, .p-dialog .p-dialog-header),
 body :is(.erp-items-header, .erp-card-header, .card-header, .modal-header, .p-card .p-card-header, .p-panel .p-panel-header, .p-dialog .p-dialog-header) * {
-  color: var(--color-text-inverse) !important;
+  color: var(--color-header-modal-text) !important;
 }
 @each $role in success, warning, danger, info {
   body .erp-badge-#{$role}, body .p-tag.p-tag-#{$role} {
@@ -1043,16 +1168,16 @@ body .product-catalog-paginator {
 body .product-catalog-paginator .p-paginator-current { color: var(--color-text-secondary) !important; font-size: .78rem; }
 body .product-catalog-paginator .p-paginator-element { color: var(--color-text) !important; border-radius: .45rem !important; }
 body .product-catalog-paginator .p-paginator-element:not(.p-disabled):hover { background: var(--color-success-light) !important; color: var(--color-primary-hover) !important; }
-body .product-catalog-paginator .p-paginator-page.p-highlight { background: var(--color-primary) !important; border-color: var(--color-primary) !important; color: var(--color-text-inverse) !important; }
-body .product-catalog-paginator .p-paginator-page.p-highlight * { color: var(--color-text-inverse) !important; }
+body .product-catalog-paginator .p-paginator-page.p-highlight { background: var(--color-primary) !important; border-color: var(--color-primary) !important; color: var(--color-header-modal-text) !important; }
+body .product-catalog-paginator .p-paginator-page.p-highlight * { color: var(--color-header-modal-text) !important; }
 
 /* Barras de filtro y acordeón: verde corporativo en ambos modos. */
 body :is(.p-accordion .p-accordion-header, .p-accordion .p-accordion-header .p-accordion-header-link, .p-accordion .p-accordion-header > a) {
   background: var(--color-primary) !important;
   border-color: var(--color-primary-hover) !important;
-  color: var(--color-text-inverse) !important;
+  color: var(--color-header-modal-text) !important;
 }
-body :is(.p-accordion .p-accordion-header .p-accordion-header-link, .p-accordion .p-accordion-header > a) * { color: var(--color-text-inverse) !important; }
+body :is(.p-accordion .p-accordion-header .p-accordion-header-link, .p-accordion .p-accordion-header > a) * { color: var(--color-header-modal-text) !important; }
 body .p-accordion .p-accordion-header .p-accordion-header-link:hover,
 body .p-accordion .p-accordion-header .p-accordion-header-link:focus-visible,
 body .p-accordion .p-accordion-header .p-accordion-header-link.p-highlight,
@@ -1060,7 +1185,7 @@ body .p-accordion .p-accordion-header > a:hover,
 body .p-accordion .p-accordion-header > a:focus-visible,
 body .p-accordion .p-accordion-header > a.p-highlight {
   background: var(--color-primary-hover) !important;
-  color: var(--color-text-inverse) !important;
+  color: var(--color-header-modal-text) !important;
 }
 body .table-caption-container {
   box-sizing: border-box;
@@ -1069,7 +1194,7 @@ body .table-caption-container {
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  color: var(--color-text-inverse) !important;
+  color: var(--color-header-modal-text) !important;
   padding: .45rem .55rem;
 }
 body .p-datatable .p-datatable-header {
@@ -1078,7 +1203,7 @@ body .p-datatable .p-datatable-header {
   border: 0 !important;
   border-radius: var(--radius-md) var(--radius-md) 0 0 !important;
   box-shadow: none !important;
-  color: var(--color-text-inverse) !important;
+  color: var(--color-header-modal-text) !important;
   padding: 0 !important;
 }
 /* Un marco único y sin rebordes claros entre filtro y encabezado. */
@@ -1520,4 +1645,26 @@ body .bc-truck-scale-table .p-datatable-thead > tr:nth-child(2) > th :is(input, 
 
 @media (max-width: 767px) {
   .erp-filter-table-aligned { padding-inline: .75rem; }
+}
+
+/* Ajusta texto explícitamente blanco sobre fondos semánticos en tema claro. */
+body[data-bs-theme='light'] :is(.bg-erp-header, .background-primary, .bg-primary, .bg-success, .bg-erp-success, .bg-emerald-500, .bg-emerald-600, .bg-emerald-700, .bg-green-500, .bg-green-600, .bg-green-700) {
+  color: var(--color-header-modal-text) !important;
+}
+body[data-bs-theme='light'] :is(.bg-erp-header, .background-primary, .bg-primary, .bg-success, .bg-erp-success, .bg-emerald-500, .bg-emerald-600, .bg-emerald-700, .bg-green-500, .bg-green-600, .bg-green-700) .text-white,
+body[data-bs-theme='light'] :is(.bg-erp-header, .background-primary, .bg-primary, .bg-success, .bg-erp-success, .bg-emerald-500, .bg-emerald-600, .bg-emerald-700, .bg-green-500, .bg-green-600, .bg-green-700).text-white {
+  color: var(--color-header-modal-text) !important;
+}
+body[data-bs-theme='light'] :is(.bg-erp-success-soft, .bg-success-subtle).text-white,
+body[data-bs-theme='light'] :is(.bg-erp-success-soft, .bg-success-subtle) .text-white { color: var(--color-success-text) !important; }
+body[data-bs-theme='light'] :is(.bg-erp-info-soft, .bg-info-subtle).text-white,
+body[data-bs-theme='light'] :is(.bg-erp-info-soft, .bg-info-subtle) .text-white { color: var(--color-info-text) !important; }
+body[data-bs-theme='light'] :is(.bg-erp-warning-soft, .bg-warning-subtle).text-white,
+body[data-bs-theme='light'] :is(.bg-erp-warning-soft, .bg-warning-subtle) .text-white { color: var(--color-warning-text) !important; }
+body[data-bs-theme='light'] :is(.bg-erp-danger-soft, .bg-danger-subtle).text-white,
+body[data-bs-theme='light'] :is(.bg-erp-danger-soft, .bg-danger-subtle) .text-white { color: var(--color-danger-text) !important; }
+
+/* El encabezado de tabla hereda texto claro; el contador conserva el token global. */
+body .erp-counter-chip {
+  color: var(--color-text) !important;
 }

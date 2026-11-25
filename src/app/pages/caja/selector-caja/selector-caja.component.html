@@ -1,0 +1,40 @@
+<main class="cashbox-selector page-content">
+  <header class="cashbox-selector__intro">
+    <span class="cashbox-selector__eyebrow"><i class="fa-solid fa-shield-halved"></i> Finanzas RECUMET</span>
+    <h1>Selecciona una caja</h1>
+    <p>Elige el módulo financiero que tienes autorizado para operar.</p>
+  </header>
+
+  <section class="cashbox-selector__grid" aria-label="Módulos de caja disponibles">
+    <article class="cashbox-choice cashbox-choice--small" *ngIf="canAccessChica">
+      <div class="cashbox-choice__icon"><i class="fa-solid fa-wallet"></i></div>
+      <span class="cashbox-choice__tag">Operación diaria</span>
+      <h2>Caja Chica</h2>
+      <p>Ingresos y gastos diarios con saldos separados por medio de pago.</p>
+      <ul>
+        <li><i class="fa-solid fa-check"></i> Efectivo en Bs</li>
+        <li><i class="fa-solid fa-check"></i> Una cuenta bancaria asignada</li>
+        <li><i class="fa-solid fa-check"></i> Apertura, arqueo y cierre operativo</li>
+      </ul>
+      <button type="button" class="cashbox-choice__button" (click)="open('CHICA')">Iniciar Caja Chica <i class="fa-solid fa-arrow-right"></i></button>
+    </article>
+
+    <article class="cashbox-choice cashbox-choice--major" *ngIf="canAccessMayor">
+      <div class="cashbox-choice__icon"><i class="fa-solid fa-building-columns"></i></div>
+      <span class="cashbox-choice__tag">Administración financiera</span>
+      <h2>Caja Mayor</h2>
+      <p>Control administrativo de efectivo, bancos y transferencias.</p>
+      <ul>
+        <li><i class="fa-solid fa-check"></i> Efectivo en Bs y $us</li>
+        <li><i class="fa-solid fa-check"></i> Múltiples cuentas bancarias</li>
+        <li><i class="fa-solid fa-check"></i> Gestión de cuentas y arqueos por moneda</li>
+      </ul>
+      <button type="button" class="cashbox-choice__button" (click)="open('MAYOR')">Iniciar Caja Mayor <i class="fa-solid fa-arrow-right"></i></button>
+    </article>
+  </section>
+
+  <aside class="cashbox-selector__notice" *ngIf="!canAccessChica && !canAccessMayor">
+    <i class="fa-solid fa-lock"></i>
+    <span>No tienes módulos de Caja habilitados. Solicita al administrador que asigne el permiso correspondiente.</span>
+  </aside>
+</main>

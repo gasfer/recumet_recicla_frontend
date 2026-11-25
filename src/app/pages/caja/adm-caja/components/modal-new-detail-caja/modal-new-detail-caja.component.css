@@ -80,3 +80,245 @@
 .print-card.active .print-card__check {
   color: var(--primary-color);
 }
+
+/* Formulario de gastos: columnas densas en escritorio y apiladas en móvil. */
+.caja-expense-form,
+.caja-expense-form .form-gasto { min-width: 0; }
+.caja-expense-form .form-gasto { display: grid; gap: 10px; }
+.caja-expense-form .caja-expense-section {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface);
+}
+.caja-expense-form .seccion-header { margin: 0 0 10px; }
+.caja-expense-form .seccion-titulo {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.caja-expense-form .form-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px 12px;
+}
+.caja-expense-form .form-grid > .field-col-3 { grid-column: span 3; min-width: 0; }
+.caja-expense-form .form-grid > .field-col-4 { grid-column: span 4; min-width: 0; }
+.caja-expense-form .form-grid > .field-col-6 { grid-column: span 6; min-width: 0; }
+.caja-expense-form .form-grid > .field-col-12 { grid-column: 1 / -1; min-width: 0; }
+.caja-expense-form .provider-fields-section .form-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, .75fr) minmax(0, .8fr); }
+.caja-expense-form .provider-fields-section .form-grid > [class*="field-col-"] { grid-column: auto; }
+.caja-expense-form .erp-field { min-width: 0; margin: 0; }
+.caja-expense-form .erp-field > label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  margin: 0 0 4px;
+  color: var(--color-text);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.caja-expense-form .erp-field > label i { color: var(--color-text-muted); font-size: 11px; }
+.caja-expense-form .req { color: var(--color-danger-text); font-weight: 700; }
+.caja-expense-form input[pInputText],
+.caja-expense-form textarea[pInputTextarea],
+.caja-expense-form ::ng-deep .p-dropdown,
+.caja-expense-form ::ng-deep .p-calendar,
+.caja-expense-form ::ng-deep .p-inputnumber { width: 100%; min-width: 0; }
+.caja-expense-form input[pInputText],
+.caja-expense-form ::ng-deep .p-dropdown,
+.caja-expense-form ::ng-deep .p-calendar .p-inputtext,
+.caja-expense-form ::ng-deep .p-inputnumber-input { min-height: 36px; }
+.caja-expense-form .p-error,
+.caja-expense-form .hint { display: block; margin-top: 3px; font-size: 10px; line-height: 1.35; }
+.caja-expense-form .p-error { color: var(--color-danger-text); }
+.caja-expense-form .hint { color: var(--color-text-muted); }
+.caja-expense-form textarea[pInputTextarea] { min-height: 64px; resize: vertical; }
+.caja-expense-form ::ng-deep .p-selectbutton { display: flex; flex-wrap: wrap; width: 100%; }
+.caja-expense-form ::ng-deep .p-selectbutton .p-button { flex: 1 1 auto; min-height: 36px; padding: 7px 10px; font-size: 11px; }
+.caja-expense-form ::ng-deep .p-fileupload-basic { width: 100%; }
+.caja-expense-form ::ng-deep .p-fileupload-basic .p-button { min-height: 36px; }
+
+:host ::ng-deep .caja-expense-dialog.p-dialog {
+  max-height: calc(100dvh - 24px);
+}
+:host ::ng-deep .caja-expense-dialog .p-dialog-header { padding: 13px 18px; }
+:host ::ng-deep .caja-expense-dialog .p-dialog-content {
+  min-height: 0;
+  padding: 12px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+:host ::ng-deep .caja-expense-dialog .p-dialog-footer { padding: 10px 16px; }
+
+@media (max-width: 1199px) {
+  .caja-expense-form .form-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .caja-expense-form .form-grid > .field-col-4 { grid-column: span 3; }
+  .caja-expense-form .form-grid > .field-col-6 { grid-column: 1 / -1; }
+  .caja-expense-form .form-grid > .field-col-3 { grid-column: span 3; }
+  .caja-expense-form .form-grid > .field-col-12 { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  .caja-expense-form .form-gasto { gap: 8px; }
+  .caja-expense-form .caja-expense-section { padding: 10px; }
+  .caja-expense-form .form-grid { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .caja-expense-form .form-grid > [class*="field-col-"] { grid-column: 1 / -1; }
+  :host ::ng-deep .caja-expense-dialog .p-dialog-content { padding: 10px; }
+  :host ::ng-deep .caja-expense-dialog .p-dialog-header { padding: 11px 14px; }
+  :host ::ng-deep .caja-expense-dialog .p-dialog-footer { padding: 9px 10px; }
+}
+
+@media (max-width: 640px) {
+  .caja-expense-form .provider-fields-section .form-grid { grid-template-columns: minmax(0, 1fr); }
+  .caja-expense-form .provider-fields-section .form-grid > [class*="field-col-"] { grid-column: 1 / -1; }
+}
+
+/* Estados de validacion y seleccion, usando los tokens claro/oscuro del ERP. */
+.caja-expense-form .erp-field:has(.ng-invalid.ng-touched) > label i { color: var(--color-danger-text); }
+.caja-expense-form .erp-field:has(.ng-valid.ng-dirty) > label i { color: var(--color-success-text); }
+.caja-expense-form input[pInputText], .caja-expense-form textarea[pInputTextarea],
+.caja-expense-form ::ng-deep .p-dropdown, .caja-expense-form ::ng-deep .p-calendar .p-inputtext,
+.caja-expense-form ::ng-deep .p-inputnumber-input {
+  border-color: var(--color-border); background: var(--color-surface); color: var(--color-text);
+  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+}
+.caja-expense-form input[pInputText]:focus, .caja-expense-form textarea[pInputTextarea]:focus,
+.caja-expense-form ::ng-deep .p-dropdown.p-focus, .caja-expense-form ::ng-deep .p-calendar .p-inputtext:focus,
+.caja-expense-form ::ng-deep .p-inputnumber-input:focus {
+  border-color: var(--color-info) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-info) 15%, transparent) !important; outline: 0;
+}
+.caja-expense-form .erp-field:has(.ng-valid.ng-dirty) input[pInputText],
+.caja-expense-form .erp-field:has(.ng-valid.ng-dirty) textarea[pInputTextarea],
+.caja-expense-form .erp-field:has(.ng-valid.ng-dirty) ::ng-deep .p-dropdown,
+.caja-expense-form .erp-field:has(.ng-valid.ng-dirty) ::ng-deep .p-calendar .p-inputtext,
+.caja-expense-form .erp-field:has(.ng-valid.ng-dirty) ::ng-deep .p-inputnumber-input {
+  border-color: var(--color-success-border); background-color: var(--color-field-filled);
+}
+.caja-expense-form .erp-field:has(.ng-invalid.ng-touched) input[pInputText],
+.caja-expense-form .erp-field:has(.ng-invalid.ng-touched) textarea[pInputTextarea],
+.caja-expense-form .erp-field:has(.ng-invalid.ng-touched) ::ng-deep .p-dropdown,
+.caja-expense-form .erp-field:has(.ng-invalid.ng-touched) ::ng-deep .p-calendar .p-inputtext,
+.caja-expense-form .erp-field:has(.ng-invalid.ng-touched) ::ng-deep .p-inputnumber-input {
+  border-color: var(--color-danger-border) !important; background-color: var(--color-danger-light);
+}
+.caja-expense-form ::ng-deep .p-selectbutton { gap: 6px; }
+.caja-expense-form ::ng-deep .p-selectbutton .p-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1px solid var(--color-border) !important; border-radius: 8px !important;
+  background: var(--color-action-secondary) !important; color: var(--color-action-secondary-text) !important;
+  font-weight: 650; transition: all 160ms ease;
+}
+.caja-expense-form ::ng-deep .p-selectbutton .p-button:hover:not(.p-highlight) {
+  border-color: var(--color-border-hover) !important; background: var(--color-action-secondary-hover) !important;
+  color: var(--color-action-secondary-text) !important;
+}
+.caja-expense-form ::ng-deep .p-selectbutton .p-button.p-highlight {
+  border-color: var(--color-success) !important; background: var(--color-success) !important;
+  color: var(--color-action-primary-text) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-success) 12%, transparent), 0 1px 3px rgb(15 23 42 / 8%);
+}
+.caja-expense-form ::ng-deep .p-selectbutton .p-button.p-highlight::after {
+  content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900; font-size: 10px; margin-left: 2px;
+}
+.caja-expense-form ::ng-deep .p-dropdown-panel, .caja-expense-form ::ng-deep .p-datepicker {
+  border: 1px solid var(--color-border); border-radius: 10px; box-shadow: 0 12px 30px rgb(15 23 42 / 14%);
+}
+.caja-expense-form ::ng-deep .p-dropdown-panel .p-dropdown-header { background: var(--color-surface-secondary); border-color: var(--color-border); }
+.caja-expense-form ::ng-deep .p-dropdown-panel .p-dropdown-items .p-dropdown-item { color: var(--color-text); }
+.caja-expense-form ::ng-deep .p-dropdown-panel .p-dropdown-items .p-dropdown-item.p-highlight { color: var(--color-success-text); background: var(--color-success-soft); }
+
+.income-cash-form .seccion-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.income-cash-form .seccion-titulo { display: inline-flex; align-items: center; gap: 8px; }
+.income-cash-form .seccion-titulo i { color: var(--color-info); }
+.income-cash-badge { padding: 5px 9px; border: 1px solid var(--color-info-border); border-radius: 999px; background: var(--color-info-light); color: var(--color-info-text); font-size: 10px; font-weight: 700; white-space: nowrap; }
+.income-cash-account { display: flex; min-height: 38px; align-items: center; gap: 9px; padding: 8px 11px; border: 1px solid var(--color-info-border); border-radius: 8px; background: var(--color-info-light); color: var(--color-info-text); font-size: 11px; font-weight: 650; }
+.income-cash-account i { color: var(--color-info); }
+
+.personnel-picker { display: grid; grid-template-columns: minmax(0, 1fr) 38px; gap: 7px; align-items: center; }
+.personnel-add-btn {
+  display: inline-grid; width: 38px; height: 36px; place-items: center; border: 1px solid var(--color-success-border);
+  border-radius: 9px; background: var(--color-success-soft); color: var(--color-success-text); cursor: pointer;
+  transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
+}
+.personnel-add-btn:hover { border-color: var(--color-success); background: var(--color-success-light); transform: translateY(-1px); }
+.personnel-option { display: grid; gap: 2px; }
+.personnel-option strong { color: var(--color-text); font-size: 12px; }
+.personnel-option small { color: var(--color-text-muted); font-size: 10px; }
+:host ::ng-deep .plant-personnel-dialog.p-dialog { max-height: calc(100dvh - 24px); border-radius: 15px; overflow: hidden; }
+:host ::ng-deep .plant-personnel-dialog .p-dialog-header { padding: 14px 18px; background: var(--color-action-primary); color: #fff; }
+:host ::ng-deep .plant-personnel-dialog .p-dialog-content { padding: 14px 18px; background: var(--color-bg); }
+:host ::ng-deep .plant-personnel-dialog .p-dialog-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 18px; border-top: 1px solid var(--color-border); background: var(--color-surface); }
+.plant-personnel-form { display: grid; gap: 10px; }
+.plant-personnel-intro { display: flex; align-items: center; gap: 9px; padding: 10px 12px; border: 1px solid var(--color-info-border); border-radius: 9px; background: var(--color-info-light); color: var(--color-info-text); font-size: 11px; }
+.plant-personnel-intro i { font-size: 15px; }
+.plant-personnel-section { padding: 12px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); }
+.plant-personnel-section h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 10px; color: var(--color-text); font-size: 12px; font-weight: 750; }
+.plant-personnel-section h3 > i { color: var(--color-action-primary); }
+.plant-personnel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
+.plant-personnel-grid .erp-field { display: grid; min-width: 0; gap: 4px; }
+.plant-personnel-grid .erp-field > label { color: var(--color-text-secondary); font-size: 10px; font-weight: 650; }
+.plant-personnel-grid .erp-field input[pInputText], .plant-personnel-grid .erp-field textarea[pInputTextarea] { width: 100%; min-height: 36px; border-color: var(--color-border); background: var(--color-surface); color: var(--color-text); }
+.plant-personnel-grid .erp-field textarea[pInputTextarea] { min-height: 54px; resize: vertical; }
+.plant-personnel-grid .span-2 { grid-column: span 2; }
+.plant-personnel-grid ::ng-deep .p-multiselect { width: 100%; min-height: 36px; border-color: var(--color-border); background: var(--color-surface); color: var(--color-text); }
+.plant-personnel-grid ::ng-deep .p-multiselect-label { padding: 7px 10px; font-size: 11px; }
+.plant-personnel-grid ::ng-deep .p-multiselect-token { padding: 3px 6px; background: var(--color-success-soft); color: var(--color-success-text); font-size: 10px; }
+.plant-personnel-grid ::ng-deep .p-multiselect.p-focus { border-color: var(--color-info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-info) 14%, transparent); }
+.optional-label { margin-left: auto; padding: 3px 7px; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-text-muted); font-size: 9px; font-weight: 500; }
+.personnel-modal-cancel, .personnel-modal-save { display: inline-flex; min-height: 36px; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.personnel-modal-save { border-color: var(--color-success-border); background: var(--color-success); color: var(--color-text-inverse, #fff); }
+.personnel-modal-save:disabled { cursor: wait; opacity: .65; }
+.personnel-check { display:flex; align-items:center; gap:7px; color:var(--color-text-secondary); font-size:10px; font-weight:600; }
+.personnel-check input,.personnel-document-grid input { accent-color:var(--color-action-primary); }
+.personnel-document-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 14px; }
+.personnel-document-grid label { display:flex; align-items:flex-start; gap:7px; color:var(--color-text-secondary); font-size:10px; line-height:1.4; }
+.plant-personnel-section textarea[pInputTextarea] { width:100%; border-color:var(--color-border); background:var(--color-surface); color:var(--color-text); }
+.quick-personnel-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.quick-personnel-grid .erp-field { display:grid; min-width:0; gap:5px; }
+.quick-personnel-grid .erp-field>label { color:var(--color-text-secondary); font-size:11px; font-weight:700; }
+.quick-personnel-grid .erp-field input[pInputText] { width:100%; min-height:40px; border-color:var(--color-border); background:var(--color-surface); color:var(--color-text); }
+.quick-personnel-grid .quick-name,.quick-personnel-grid .quick-branches { grid-column:1/-1; }
+.quick-personnel-grid ::ng-deep .p-multiselect { width:100%; min-height:40px; border-color:var(--color-border); background:var(--color-surface); color:var(--color-text); }
+.quick-personnel-grid ::ng-deep .p-multiselect.p-focus { border-color:var(--color-info); box-shadow:0 0 0 3px color-mix(in srgb,var(--color-info) 14%,transparent); }
+.quick-personnel-note { display:flex; align-items:center; gap:6px; margin-right:auto; color:var(--color-text-muted); font-size:10px; }
+.quick-personnel-note i { color:var(--color-info); }
+@media(max-width:480px) { .quick-personnel-grid { grid-template-columns:1fr; } .quick-personnel-grid .quick-name,.quick-personnel-grid .quick-branches { grid-column:1; } :host ::ng-deep .plant-personnel-quick-dialog .p-dialog-footer { flex-wrap:wrap; } .quick-personnel-note { flex-basis:100%; } }
+@media (max-width: 720px) { .plant-personnel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .plant-personnel-grid .span-2 { grid-column: span 2; } }
+@media (max-width: 720px) { .personnel-document-grid { grid-template-columns:1fr; } }
+@media (max-width: 480px) { .plant-personnel-grid { grid-template-columns: minmax(0, 1fr); } .plant-personnel-grid .span-2 { grid-column: 1; } :host ::ng-deep .plant-personnel-dialog .p-dialog-content { padding: 10px; } }
+
+.attachment-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+.attachment-dropzone {
+  display: flex; align-items: center; gap: 10px; min-height: 62px; padding: 10px 12px;
+  border: 1px dashed var(--color-border-hover); border-radius: 10px;
+  background: var(--color-surface-secondary); color: var(--color-text); cursor: pointer; transition: all 160ms ease;
+}
+.attachment-dropzone:hover, .attachment-dropzone:focus-visible, .attachment-dropzone.is-dragging {
+  border-color: var(--color-info); background: var(--color-info-soft);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-info) 12%, transparent); outline: none;
+}
+.attachment-dropzone.is-dragging { transform: scale(1.01); }
+.attachment-dropzone.has-file { border-style: solid; border-color: var(--color-success-border); background: var(--color-success-soft); }
+.attachment-dropzone.has-error { border-color: var(--color-danger-border); background: var(--color-danger-light); }
+.attachment-icon { display: grid; flex: 0 0 36px; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--color-info-soft); color: var(--color-info-text); font-size: 16px; }
+.attachment-icon--file { background: var(--color-success-soft); color: var(--color-success-text); }
+.attachment-copy { display: flex; flex: 1 1 auto; min-width: 0; flex-direction: column; gap: 2px; }
+.attachment-copy strong { overflow: hidden; color: var(--color-text); font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.attachment-copy small { color: var(--color-text-muted); font-size: 10px; }
+.attachment-browse { display: inline-flex; align-items: center; gap: 6px; padding: 7px 9px; border: 1px solid var(--color-border); border-radius: 7px; background: var(--color-surface); color: var(--color-text); font-size: 10px; font-weight: 700; white-space: nowrap; }
+.attachment-remove { display: grid; flex: 0 0 28px; place-items: center; width: 28px; height: 28px; border: 1px solid var(--color-danger-border); border-radius: 50%; background: var(--color-danger-light); color: var(--color-danger-text); cursor: pointer; }
+.attachment-error { display: block; margin-top: 4px; color: var(--color-danger-text); font-size: 10px; }
+@media (max-width: 640px) {
+  .attachment-dropzone { align-items: flex-start; flex-wrap: wrap; }
+  .attachment-browse { margin-left: 46px; }
+  .caja-expense-form ::ng-deep .p-selectbutton .p-button { min-width: 0; padding-inline: 7px; }
+}

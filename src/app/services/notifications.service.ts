@@ -23,6 +23,7 @@ export interface GetNotificationsResponse {
 
 export interface GetNotificationsHistoryResponse {
   ok: boolean;
+  types?: string[];
   notifications: {
     previousPage: number | null;
     currentPage: number;
@@ -43,8 +44,22 @@ export class NotificationsService {
   private socket!: Socket;
 
   notifications = signal<AppNotification[]>([]);
+  selectedNotification = signal<AppNotification | null>(null);
   hasDangerAlert = signal<boolean>(false);
   transferReviewUpdates$ = new Subject<any>();
+
+  getNotificationDestination(notification: AppNotification): { path: string; queryParams: Record<string, number> } | null {
+    const type = (notification.type || '').toUpperCase();
+    let path: string | null = null;
+    if (type.startsWith('TRANSFER')) path = '/transfers/reconciliations';
+    else if (type.startsWith('PAYABLE')) path = '/accounts/accounts-payable';
+    else if (type === 'CAJA') path = '/caja/adm-caja';
+    if (!path) return null;
+
+    const queryParams: Record<string, number> = { notificationId: notification.id };
+    if (notification.id_reference) queryParams['referenceId'] = notification.id_reference;
+    return { path, queryParams };
+  }
 
   constructor() {
     this.initSocketConnection();
@@ -189,10 +204,12 @@ export class NotificationsService {
     );
   }
 
-  getNotificationsHistory(page: number = 1, limit: number = 10, query: string = '', level: string = ''): Observable<GetNotificationsHistoryResponse> {
+  getNotificationsHistory(page: number = 1, limit: number = 10, query: string = '', level: string = '', status: string = '', type: string = ''): Observable<GetNotificationsHistoryResponse> {
     const params: any = { page, limit };
     if (query) params.query = query;
     if (level) params.level = level;
+    if (status) params.status = status;
+    if (type) params.type = type;
     const url = `${base_url}/notifications/history`;
     return this.http.get<GetNotificationsHistoryResponse>(url, { params });
   }
@@ -212,6 +229,10 @@ export class NotificationsService {
           this.hasDangerAlert.set(containsDanger);
           this.updateDocumentTitle(remaining.length, containsDanger);
         }
+        this.notifications.update(current => {
+          const unreadIds = new Set(current.map(notification => notification.id));
+          return current.filter(notification => unreadIds.has(notification.id));
+        });
       })
     );
   }

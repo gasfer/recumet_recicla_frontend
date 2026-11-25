@@ -1,0 +1,32 @@
+:host { display: block; }
+.cash-expenses-page { display: grid; gap: 16px; padding: 18px; color: var(--color-text, #0f172a); }
+.expenses-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 18px 20px; border: 1px solid var(--color-border, #dbe4ee); border-radius: 14px; background: var(--color-surface, #fff); }
+.eyebrow { color: var(--color-primary, #00a96b); font-size: 11px; font-weight: 800; letter-spacing: .06em; }
+.expenses-header h1 { margin: 6px 0 4px; font-size: clamp(20px, 2vw, 26px); }
+.expenses-header p { margin: 0; color: var(--color-text-muted, #64748b); font-size: 13px; }
+.btn-new-expense, .btn-filter { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 15px; border: 1px solid color-mix(in srgb, var(--color-success, #00a96b) 30%, #fff); border-radius: 9px; background: var(--color-success-light, #eaf8f1); color: var(--color-success-text, #08724b); font-weight: 700; white-space: nowrap; }
+.filter-card { display: grid; grid-template-columns: minmax(220px, 2fr) repeat(4, minmax(125px, 1fr)) auto; align-items: end; gap: 10px; padding: 14px; border: 1px solid var(--color-border, #dbe4ee); border-radius: 12px; background: var(--color-surface, #fff); }
+.filter-card label { display: grid; gap: 5px; min-width: 0; color: var(--color-text-muted, #64748b); font-size: 11px; font-weight: 700; }
+.filter-card input, .filter-card select { width: 100%; min-height: 38px; padding: 7px 9px; border: 1px solid var(--color-border, #dbe4ee); border-radius: 8px; background: var(--color-surface, #fff); color: var(--color-text, #0f172a); font-size: 12px; }
+:host ::ng-deep .filter-card .p-dropdown { width: 100%; min-height: 38px; }
+.expenses-table-card { overflow: hidden; border: 1px solid var(--color-border, #dbe4ee); border-radius: 12px; background: var(--color-surface, #fff); }
+.table-heading, .pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; }
+.table-heading { border-bottom: 1px solid var(--color-border, #dbe4ee); }
+.table-heading h2 { margin: 0 0 3px; font-size: 15px; }
+.table-heading span, .pagination { color: var(--color-text-muted, #64748b); font-size: 12px; }
+.btn-refresh, .pagination button { min-height: 34px; padding: 0 11px; border: 1px solid var(--color-border, #dbe4ee); border-radius: 8px; background: var(--color-surface, #fff); color: var(--color-info, #2563eb); }
+.table-scroll { overflow: auto; }
+table { width: 100%; min-width: 1000px; border-collapse: collapse; font-size: 12px; }
+th { padding: 11px 12px; background: var(--color-bg, #f3f7fb); color: var(--color-text-muted, #64748b); font-size: 10px; text-align: left; white-space: nowrap; }
+td { padding: 11px 12px; border-top: 1px solid var(--color-border, #e2e8f0); vertical-align: top; }
+td small { display: block; margin-top: 3px; color: var(--color-text-muted, #64748b); font-size: 10px; }
+.amount-col { color: var(--color-danger-text, #b42318); text-align: right; font-weight: 700; white-space: nowrap; }
+.attachment-link { display: block; max-width: 180px; overflow: hidden; border: 0; background: transparent; color: var(--color-info, #2563eb); text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.status-pill { padding: 4px 8px; border: 1px solid var(--color-success-border, #a8e2c6); border-radius: 999px; background: var(--color-success-light, #eaf8f1); color: var(--color-success-text, #08724b); font-size: 10px; font-weight: 700; }
+.status-pill--reversed { border-color: var(--color-warning-border, #f4d596); background: var(--color-warning-light, #fff7e6); color: var(--color-warning-text, #9a6700); }
+.empty-row { padding: 28px; color: var(--color-text-muted, #64748b); text-align: center; }
+.pagination { border-top: 1px solid var(--color-border, #dbe4ee); }
+.pagination div { display: flex; gap: 7px; }
+.pagination button:disabled { cursor: not-allowed; opacity: .5; }
+@media (max-width: 1100px) { .filter-card { grid-template-columns: repeat(3, minmax(0, 1fr)); } .search-field { grid-column: span 2; } }
+@media (max-width: 640px) { .cash-expenses-page { padding: 10px; } .expenses-header { align-items: stretch; flex-direction: column; padding: 14px; } .filter-card { grid-template-columns: repeat(2, minmax(0, 1fr)); } .search-field { grid-column: 1 / -1; } .btn-filter { grid-column: 1 / -1; } }

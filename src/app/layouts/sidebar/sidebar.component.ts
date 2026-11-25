@@ -19,6 +19,7 @@ import { ValidatorsService } from '../../services/validators.service';
 import Swal from 'sweetalert2';
 import { MENU } from './menu';
 import { Subscription } from 'rxjs';
+import { NAVIGATION_DESTINATIONS } from 'src/app/core/constants/application-navigation.constants';
 
 export interface MenuGroup {
   directItem?: MenuItem;
@@ -375,7 +376,9 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnChanges, OnDes
    */
   initialize(): void {
     const isAdmin = this.validatorsService.user()?.role == 'ADMINISTRADOR';
-    if (!this.validatorsService.validateUserWithPermissions() && !isAdmin) {
+    const role = this.validatorsService.user()?.role;
+    const isLiquidationCashier = role === 'LIQUIDACION_CAJA';
+    if (!this.validatorsService.validateUserWithPermissions() && !isAdmin && !isLiquidationCashier) {
       Swal.fire({
         title: 'Sin permisos asignados',
         text: 'No tiene permisos habilitados. Comuníquese con soporte para solicitar la habilitación.',
@@ -402,21 +405,15 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnChanges, OnDes
     //**Select si tiene permisos por modulo view | true | false */
     this.menuItems.forEach((item) => {
       if (item.name && item.action) {
-        item.view = this.validatorsService.withPermission(
-          item.name,
-          item.action,
-        );
+        item.view = this.hasMenuPermission(item, role);
       } else {
-        item.view = true;
+        item.view = !isLiquidationCashier;
       }
       item.subItems?.forEach((subItem) => {
         if (subItem.name && subItem.action) {
-          subItem.view = this.validatorsService.withPermission(
-            subItem.name,
-            subItem.action,
-          );
+          subItem.view = this.hasMenuPermission(subItem, role);
         } else {
-          subItem.view = true;
+          subItem.view = !isLiquidationCashier;
         }
       });
     });
@@ -433,6 +430,46 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnChanges, OnDes
     this.updateTitleVisibility();
     this.menuItems = this.menuItems.filter((item) => item.view !== false);
     this.buildMenuGroups();
+  }
+
+  private hasMenuPermission(item: MenuItem, role?: string): boolean {
+    const cashSmallPaths = new Set<string>([
+      NAVIGATION_DESTINATIONS.cashSmallDashboard.path,
+      NAVIGATION_DESTINATIONS.cashQuery.path,
+      NAVIGATION_DESTINATIONS.cashExpenses.path,
+    ]);
+    const cashMajorPaths = new Set<string>([
+      NAVIGATION_DESTINATIONS.cashMajorDashboard.path,
+      NAVIGATION_DESTINATIONS.cashMajorQuery.path,
+      NAVIGATION_DESTINATIONS.cashMajorExpenses.path,
+    ]);
+    if (item.link === NAVIGATION_DESTINATIONS.cashPersonnel.path) {
+      if (role === 'ADMINISTRADOR' || role === 'LIQUIDACION_CAJA') return true;
+      return ['CAJA', 'CAJA_CHICA', 'CAJA CHICA', 'CAJA_MAYOR'].some(module =>
+        this.validatorsService.withPermission(module, 'view') || this.validatorsService.withPermission(module, 'create'),
+      );
+    }
+    if (cashSmallPaths.has(item.link ?? '')) {
+      if (role === 'LIQUIDACION_CAJA') return true;
+
+      // Caja Chica accepts its canonical permission name and legacy aliases.
+      const modules = ['CAJA', 'CAJA_CHICA', 'CAJA CHICA'];
+      const actions = item.link === NAVIGATION_DESTINATIONS.cashSmallDashboard.path
+        ? ['view', 'create'] as const
+        : [item.action ?? 'view'] as const;
+      return modules.some((module) => actions.some((action) =>
+        this.validatorsService.withPermission(module, action),
+      ));
+    }
+    if (cashMajorPaths.has(item.link ?? '')) {
+      if (role === 'ADMINISTRADOR') return true;
+      const actions = item.link === NAVIGATION_DESTINATIONS.cashMajorDashboard.path
+        ? ['view', 'create'] as const
+        : [item.action ?? 'view'] as const;
+      return actions.some(action => this.validatorsService.withPermission('CAJA_MAYOR', action));
+    }
+    return !!item.name && !!item.action
+      && this.validatorsService.withPermission(item.name, item.action);
   }
 
   private cloneMenuDefinition(): MenuItem[] {

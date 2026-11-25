@@ -11,7 +11,7 @@ import { ValidatorsService } from 'src/app/services/validators.service';
 import { Subscription } from 'rxjs';
 import Swal from 'sweetalert2';
 
-import { NotificationsService } from 'src/app/services/notifications.service';
+import { AppNotification, NotificationsService } from 'src/app/services/notifications.service';
 import { TransferReviewService } from 'src/app/services/transfer-review.service';
 import { EventService } from 'src/app/core/services/event.service';
 
@@ -146,6 +146,27 @@ export class TopbarComponent implements OnInit, OnDestroy{
 
   markAllNotificationsAsRead() {
     this.notificationsService.markAsRead([]).subscribe();
+  }
+
+  openNotification(item: AppNotification): void {
+    if (!item.is_read) {
+      this.notificationsService.markAsRead([item.id]).subscribe();
+    }
+    this.closeNotificationsDropdown();
+
+    const destination = this.notificationsService.getNotificationDestination(item);
+    if (destination) {
+      this.router.navigate([destination.path], { queryParams: destination.queryParams });
+      return;
+    }
+
+    this.notificationsService.selectedNotification.set(item);
+    this.router.navigate(['/notifications'], { queryParams: { notificationId: item.id } });
+  }
+
+  openNotificationHistory(): void {
+    this.closeNotificationsDropdown();
+    this.router.navigate(['/notifications']);
   }
 
   //** Asignar sucursales al selector, segun solo las sucursales asignadas al usuario logueado */

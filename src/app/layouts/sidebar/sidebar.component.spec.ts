@@ -160,6 +160,34 @@ describe('SidebarComponent permission filtering', () => {
     expect(sales?.subItems?.map(item => item.link)).toEqual(['/outputs/output']);
   });
 
+  it('shows only Caja Chica links to the liquidation cashier role without requiring duplicate module permissions', () => {
+    const component = createComponent('LIQUIDACION_CAJA', () => false);
+    component.validatorsService.validateUserWithPermissions = () => false;
+
+    component.initialize();
+
+    const links = component.menuItems.flatMap((item) => item.subItems ?? [])
+      .map((item) => item.link)
+      .filter((link) => link?.startsWith('/caja/'));
+    expect(links).toContain('/caja/chica');
+    expect(links).toContain('/caja/query-caja');
+    expect(links).toContain('/caja/expenses');
+    expect(links).not.toContain('/caja/mayor');
+    expect(links).not.toContain('/caja/mayor/historial');
+    expect(links).not.toContain('/caja/mayor/gastos');
+  });
+
+  it('shows Caja Chica when the user has view permission but not create permission', () => {
+    const component = createComponent('OPERADOR', (name, action) => name === 'CAJA_CHICA' && action === 'view');
+
+    component.initialize();
+
+    const links = component.menuItems.flatMap((item) => item.subItems ?? []).map((item) => item.link);
+    expect(links).toContain('/caja/chica');
+    expect(links).toContain('/caja/query-caja');
+    expect(links).not.toContain('/caja/mayor');
+  });
+
   it('shows authorized menu-only features without a route or operational content', () => {
     const component = createComponent('OPERADOR', (name, action) => name === 'RECOJO' && action === 'create');
     component.initialize();

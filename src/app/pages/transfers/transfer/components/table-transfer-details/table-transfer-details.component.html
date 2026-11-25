@@ -22,7 +22,7 @@
                 <span class="badge-subtle-code mr-1">{{product.cod}}</span>
                 <small class="text-erp-text-muted">{{product.category?.name}} / {{product.unit?.siglas || product.unit?.name}}</small>
                 <div class="mt-0.5">
-                    <span class="badge-subtle-stock">Stock actual: {{ product.total_stock }}</span>
+                    <span class="badge-subtle-stock">Disponible: {{ availableStock(product) | number:decimalFormat.digitsInfo }}</span>
                 </div>
             </td>
             <td class="text-center">
@@ -37,7 +37,7 @@
                     incrementButtonClass="p-button-primary"
                     placeholder="0"
                     [min]="0.1"
-                    [max]="product.total_stock"
+                    [max]="availableStock(product)"
                     [inputId]="product.id"
                     [(ngModel)]="product.quantity"
                     (onInput)="updateQuantityProduct($event, product)" class="app-u-height-38px-3b84911">

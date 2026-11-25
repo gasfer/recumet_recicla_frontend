@@ -34,9 +34,13 @@ export class LayoutComponent implements OnInit, OnDestroy{
   constructor(private router: Router) {
     this.tituloSubs$ = this.getArgumentosRuta()
                         .subscribe((data: any) => {
-                          this.breadcrumbs = data.data;
-                          let titulo = this.breadcrumbs[this.breadcrumbs.length - 1].title;
-                          document.title = `Recumet | ${titulo}`;
+                          this.breadcrumbs = Array.isArray(data?.data) ? data.data : [];
+                          const lastBreadcrumb = this.breadcrumbs[this.breadcrumbs.length - 1];
+                          const title = lastBreadcrumb?.title
+                            ?? data?.title
+                            ?? this.router.url.split('?')[0].split('/').filter(Boolean).pop()
+                            ?? 'RECUMET ERP';
+                          document.title = `Recumet | ${title}`;
                         });  
 
   }

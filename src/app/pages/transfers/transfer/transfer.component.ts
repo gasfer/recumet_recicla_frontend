@@ -97,7 +97,8 @@ export class TransferComponent implements OnInit {
       })
       return false;
     }
-    if(product.total_stock! < 0.1) {
+    const availableStock = Number(product.total_available_stock ?? 0);
+    if(!Number.isFinite(availableStock) || availableStock < 0.1) {
       Swal.fire({ 
         title: 'Ops, Stock insuficiente', 
         text: `No podemos continuar por que no tienes stock, prueba con otra sucursal o almacén.`,

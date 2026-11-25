@@ -21,7 +21,7 @@ import { NewInputForm } from '../../../interfaces/input.interface';
 import Swal from 'sweetalert2';
 import { ComponentsService } from 'src/app/core/services/components.service';
 import { PurchaseTraceabilityApiService } from 'src/app/core/services/purchase-traceability-api.service';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { isPurchaseEditPermissionDenied } from 'src/app/core/utils/purchase-edit-access';
 import {
   isPurchaseEditAuthorizationRequired,
@@ -50,6 +50,7 @@ export class ModalSaveInputComponent implements OnInit {
   fb = inject(FormBuilder);
   private authorizationApi = inject(PurchaseTraceabilityApiService);
   private router = inject(Router);
+  private route = inject(ActivatedRoute);
   private destroyRef = inject(DestroyRef);
   private registryNumberApi = inject(RegistryNumberApiService);
   private providerSearchRequests = new Subject<string>();
@@ -224,6 +225,8 @@ export class ModalSaveInputComponent implements OnInit {
 
     // ✅ Usar getRawValue() para incluir campos deshabilitados
     const inputData = normalizePurchasePaymentData({ ...this.formInput.getRawValue() });
+    const selectedCashbox = String(this.route.snapshot.queryParamMap.get('cashbox_type') || 'CHICA').toUpperCase();
+    inputData.cashbox_type = selectedCashbox === 'MAYOR' ? 'MAYOR' : 'CHICA';
 
     // ✅ Solo eliminar registry_number si es SIN FICHA (el backend lo genera)
     if (inputData.type_registry === 'SIN FICHA') {
