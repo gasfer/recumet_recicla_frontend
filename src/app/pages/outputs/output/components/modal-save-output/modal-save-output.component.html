@@ -210,12 +210,13 @@
         <div *ngIf="formOutput.get('output_data.type_payment')?.value != 'EFECTIVO'" class="erp-form-grid animated fadeInDown mb-2">
           <div class="erp-field">
             <label class="erp-label required">Banco</label>
-            <p-dropdown [options]="banks()" placeholder="Selecciona banco" optionLabel="name" optionValue="id"
-              appendTo="body" [virtualScrollItemSize]="38" [lazy]="true" formControlName="id_bank" class="erp-input w-full"
-              [class.ng-dirty]="validatorsService.inputValid('output_data.id_bank',formOutput)"></p-dropdown>
-            <small *ngIf="fieldError('output_data.id_bank', 'el banco')" class="erp-error-msg" role="alert">
-              {{ fieldError('output_data.id_bank', 'El banco') }}
+            <p-dropdown [options]="cashboxBankOptions()" placeholder="Selecciona una cuenta habilitada" optionLabel="label" optionValue="id_cuenta"
+              appendTo="body" [virtualScrollItemSize]="38" [lazy]="true" formControlName="id_cashbox_account" (onChange)="selectCashboxBankAccount()" class="erp-input w-full"
+              [class.ng-dirty]="validatorsService.inputValid('output_data.id_cashbox_account',formOutput)"></p-dropdown>
+            <small *ngIf="fieldError('output_data.id_cashbox_account', 'la cuenta de Caja')" class="erp-error-msg" role="alert">
+              {{ fieldError('output_data.id_cashbox_account', 'La cuenta de Caja') }}
             </small>
+            <small *ngIf="cashboxBankOptions().length === 0" class="text-muted">No hay cuentas bancarias habilitadas para la Caja seleccionada.</small>
           </div>
 
           <div class="erp-field">
@@ -401,10 +402,10 @@
   </form>
   <ng-template pTemplate="footer">
     <p-button type="button" (click)="loading() ? null : this.outputService.isEdit ? editOutput() : saveOutput()"
-      styleClass="p-button-sm p-button-rounded" label="Guardar y continuar" icon="fa-solid fa-floppy-disk"
+        styleClass="p-button-sm p-button-rounded p-button-success" label="Guardar y continuar" icon="fa-solid fa-floppy-disk"
       [loading]="loading()"></p-button>
     <p-button type="button" (click)="outputService.showModalSaveInput = false" [disabled]="loading()" label="Cancelar"
-      styleClass="p-button-outlined p-button-sm p-button-rounded"></p-button>
+            styleClass="p-button-outlined p-button-secondary p-button-sm p-button-rounded"></p-button>
   </ng-template>
 </p-dialog>
 
@@ -424,8 +425,8 @@
     <div class="erp-field erp-col-full"><label class="erp-label" for="quick-transport-address">Dirección</label><input id="quick-transport-address" pInputText class="erp-input" formControlName="address" /></div>
   </form>
   <ng-template pTemplate="footer">
-    <p-button type="button" label="Guardar empresa" icon="fa-solid fa-floppy-disk" (onClick)="createQuickCompany()"></p-button>
-    <p-button type="button" label="Cancelar" styleClass="p-button-outlined" (onClick)="quickCompanyVisible.set(false)"></p-button>
+      <p-button type="button" label="Guardar empresa" icon="fa-solid fa-floppy-disk" styleClass="p-button-success" (onClick)="createQuickCompany()"></p-button>
+      <p-button type="button" label="Cancelar" styleClass="p-button-outlined p-button-secondary" (onClick)="quickCompanyVisible.set(false)"></p-button>
   </ng-template>
 </p-dialog>
 
@@ -438,8 +439,8 @@
     <div class="erp-field erp-col-full"><label class="erp-label" for="quick-driver-document">CI / licencia</label><input id="quick-driver-document" pInputText class="erp-input" formControlName="number_document" /></div>
   </form>
   <ng-template pTemplate="footer">
-    <p-button type="button" label="Guardar conductor" icon="fa-solid fa-floppy-disk" (onClick)="createQuickChauffeur()"></p-button>
-    <p-button type="button" label="Cancelar" styleClass="p-button-outlined" (onClick)="quickChauffeurVisible.set(false)"></p-button>
+      <p-button type="button" label="Guardar conductor" icon="fa-solid fa-floppy-disk" styleClass="p-button-success" (onClick)="createQuickChauffeur()"></p-button>
+      <p-button type="button" label="Cancelar" styleClass="p-button-outlined p-button-secondary" (onClick)="quickChauffeurVisible.set(false)"></p-button>
   </ng-template>
 </p-dialog>
 
@@ -451,7 +452,7 @@
     <div class="erp-field"><label class="erp-label required" for="quick-truck-plate">Placa</label><input id="quick-truck-plate" pInputText class="erp-input" formControlName="placa" /></div>
   </form>
   <ng-template pTemplate="footer">
-    <p-button type="button" label="Guardar camión" icon="fa-solid fa-floppy-disk" (onClick)="createQuickTruck()"></p-button>
-    <p-button type="button" label="Cancelar" styleClass="p-button-outlined" (onClick)="quickTruckVisible.set(false)"></p-button>
+      <p-button type="button" label="Guardar camión" icon="fa-solid fa-floppy-disk" styleClass="p-button-success" (onClick)="createQuickTruck()"></p-button>
+      <p-button type="button" label="Cancelar" styleClass="p-button-outlined p-button-secondary" (onClick)="quickTruckVisible.set(false)"></p-button>
   </ng-template>
 </p-dialog>

@@ -1,5 +1,5 @@
 ﻿<p-dialog [header]="cajaService.type_event == 'OPEN_CAJA' ? 'Abrir caja' : cajaService.type_event == 'UPDATE_CAJA' ? 'Modificar monto apertura': 'Cerrar caja'" [(visible)]="cajaService.showModalOpenCaja"
-    [modal]="true" [draggable]="false" [style]="{ width: 'min(88vw, 1120px)' }" [breakpoints]="{'1199px': '92vw', '640px': '100vw'}"
+    [modal]="true" [draggable]="false" [style]="{ width: 'min(88vw, 1120px)' }" [breakpoints]="{'1199px': '92vw', '640px': 'calc(100vw - 1rem)'}"
     [resizable]="false" (onShow)="showModal()" (onHide)="resetModal()"
     [dismissableMask]="true" styleClass="app-dialog--xl caja-open-close-dialog" transitionOptions="250ms cubic-bezier(0.2, 0, 0, 1)" closeIcon="fa-solid fa-xmark" closeAriaLabel="Cerrar modal">
     <form [formGroup]="form">
@@ -10,18 +10,19 @@
             <div class="caja-open-type-picker" *ngIf="allowedOpenCashboxTypes.length > 1" role="group" aria-label="Selecciona el tipo de caja a abrir">
                 <button type="button" *ngFor="let type of allowedOpenCashboxTypes" [class.is-selected]="selectedOpenCashboxType === type" [attr.aria-pressed]="selectedOpenCashboxType === type" (click)="selectOpenCashbox(type)">
                     <i class="fa-solid" [ngClass]="type === 'MAYOR' ? 'fa-building-columns' : 'fa-wallet'" aria-hidden="true"></i>
-                    <span><strong>Caja {{ type === 'MAYOR' ? 'Mayor' : 'Chica' }}</strong><small>{{ type === 'MAYOR' ? 'Efectivo y múltiples cuentas' : 'Efectivo y una cuenta bancaria' }}</small></span>
+                    <span><strong>Caja {{ type === 'MAYOR' ? 'Mayor' : 'Chica' }}</strong><small>{{ type === 'MAYOR' ? 'Efectivo y múltiples cuentas' : 'Efectivo; cuenta bancaria opcional' }}</small></span>
                     <i class="fa-solid fa-circle-check caja-open-type-picker__check" *ngIf="selectedOpenCashboxType === type" aria-hidden="true"></i>
                 </button>
             </div>
             <div class="caja-mode-heading">Apertura de {{ cashboxType === 'MAYOR' ? 'Caja Mayor' : 'Caja Chica' }}</div>
-            <small class="caja-mode-note">{{ cashboxType === 'MAYOR' ? 'Registra efectivo y las cuentas bancarias que administrará esta sesión.' : 'Registra el efectivo y selecciona una sola cuenta bancaria para esta sesión.' }}</small>
+            <small class="caja-mode-note">{{ cashboxType === 'MAYOR' ? 'Registra efectivo y las cuentas bancarias que administrará esta sesión.' : 'La apertura puede hacerse solo con efectivo. Selecciona una cuenta habilitada si registrarás saldo por transferencia.' }}</small>
             <p class="caja-close-load-state" role="status" *ngIf="accountsLoading()">Cargando las cuentas de Caja {{ cashboxType === 'MAYOR' ? 'Mayor' : 'Chica' }}.</p>
             <p class="caja-close-load-state is-error" role="alert" *ngIf="accountsLoadError()">No se pudieron cargar las cuentas de esta caja. Revisa la sucursal y tus permisos, y vuelve a intentarlo.</p>
-            <div class="caja-bank-picker" *ngIf="cashboxType === 'CHICA' && bankAccounts.length > 1">
-                <label class="erp-label">Cuenta bancaria de Caja Chica</label>
-                <p-dropdown [options]="bankAccounts" [(ngModel)]="selectedBankAccountId" [ngModelOptions]="{standalone: true}" optionLabel="name" optionValue="id_cuenta" placeholder="Seleccionar cuenta" styleClass="w-full"></p-dropdown>
+            <div class="caja-bank-picker" *ngIf="cashboxType === 'CHICA' && bankAccounts.length">
+                <label class="erp-label">Cuenta para saldo por transferencia <small>(opcional)</small></label>
+                <p-dropdown [options]="bankAccounts" [(ngModel)]="selectedBankAccountId" [ngModelOptions]="{standalone: true}" optionLabel="name" optionValue="id_cuenta" [showClear]="true" placeholder="Solo efectivo; sin saldo bancario" styleClass="w-full"></p-dropdown>
             </div>
+            <p class="caja-close-load-state" *ngIf="cashboxType === 'CHICA' && !accountsLoading() && !accountsLoadError() && !bankAccounts.length">No hay una cuenta bancaria habilitada para esta sucursal. Puedes abrir Caja Chica solo con efectivo; para registrar transferencias, primero deben habilitarte una cuenta.</p>
         </section>
         <section class="caja-account-grid mb-3" *ngIf="visibleAccounts.length" aria-label="Saldos por cuenta">
             <div class="erp-field caja-account-field" *ngFor="let account of visibleAccounts">

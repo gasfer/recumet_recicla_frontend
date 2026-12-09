@@ -35,6 +35,16 @@ export interface User {
     assign_permission: AssignPermission[];
     assign_shift:      AssignShift[];
     assign_sucursales: AssignSucursales[];
+    bank_accounts?: UserBankAccount[];
+}
+
+export interface UserBankAccount {
+    id: number;
+    id_bank: number;
+    account_number: string;
+    is_primary: boolean;
+    status: boolean;
+    bank?: { id: number; name: string };
 }
 
 export interface AssignPermission {

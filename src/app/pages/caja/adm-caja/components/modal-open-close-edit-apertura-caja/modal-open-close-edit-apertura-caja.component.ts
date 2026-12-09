@@ -51,7 +51,7 @@ get bankAccounts(): CajaAccountSummary[] { return this.accounts.filter(account =
   get visibleAccounts(): CajaAccountSummary[] {
     if (this.cajaService.type_event !== 'OPEN_CAJA' || this.cajaService.cashboxType === 'MAYOR') return this.accounts;
     const cash = this.accounts.filter(account => account.type === 'CASH');
-    const bank = this.bankAccounts.find(account => account.id_cuenta === this.selectedBankAccountId) || this.bankAccounts[0];
+    const bank = this.bankAccounts.find(account => account.id_cuenta === this.selectedBankAccountId);
     return bank ? [...cash, bank] : cash;
   }
   hasCloseDifference(): boolean {
@@ -140,7 +140,9 @@ showModal() {
         this.accountsLoading.set(false);
         this.accounts = response.accounts || [];
         this.branchInfo = response.branch || null;
-        this.selectedBankAccountId = this.bankAccounts[0]?.id_cuenta ?? null;
+        // Caja Chica inicia solo con efectivo. La cuenta bancaria se incorpora
+        // a la apertura únicamente cuando el usuario la selecciona.
+        this.selectedBankAccountId = null;
         this.accountAmounts = Object.fromEntries(this.accounts.map(account => [account.id_cuenta,
           this.cajaService.type_event === 'CLOSE_CAJA' ? account.expected_amount : 0]));
         const cash = this.accounts.find(account => account.type === 'CASH');
@@ -194,11 +196,17 @@ showModal() {
     const balances = selectedAccounts.map(account => ({ id_cuenta: account.id_cuenta, opening_amount: Number(this.accountAmounts[account.id_cuenta] || 0) }));
     const cashAmount = balances.find(row => { const account = selectedAccounts.find(item => item.id_cuenta === row.id_cuenta); return account?.type === 'CASH' && account.currency === 'BOB'; })?.opening_amount ?? Number(this.form.get('monto')?.value || 0);
     this.cajaService.postOpenCaja(this.form.get('id_sucursal')?.value, cashAmount, balances.length ? balances : undefined, this.cajaService.cashboxType).subscribe({
-      next: () => {
+      next: response => {
         this.loading.set(false);
         this.openingCompleted = true;
         this.cajaService.showModalOpenCaja = false;
-        Swal.fire({ title: 'Caja abierta', text: 'La apertura se registró correctamente.', icon: 'success', customClass: { container: 'swal-alert' } }).then(() => {
+        Swal.fire({
+          title: response.reopened ? 'Caja reabierta' : 'Caja abierta',
+          text: response.reopened
+            ? `Se reabrió después del cierre de la sesión #${response.previous_session_id}. Se notificó a Administración.`
+            : 'La apertura se registró correctamente.',
+          icon: 'success', customClass: { container: 'swal-alert' },
+        }).then(() => {
           const returnUrl = this.route.snapshot.queryParamMap.get('returnUrl');
           const destination = returnUrl?.startsWith('/') && !returnUrl.startsWith('//')
             ? returnUrl

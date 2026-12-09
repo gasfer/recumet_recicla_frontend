@@ -75,9 +75,9 @@ module.exports = {
         'erp-xl': 'var(--spacing-xl)',
       },
       fontFamily: {
-        'inter': ['Inter', 'sans-serif'],
-        sans: ['Inter', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Consolas', 'monospace'],
+        'inter': ['var(--font-family-base)'],
+        sans: ['var(--font-family-base)'],
+        mono: ['var(--font-family-mono)'],
       },
       boxShadow: {
         'erp-card': '0 1px 3px 0 rgba(0,0,0,0.07), 0 1px 2px -1px rgba(0,0,0,0.07)',

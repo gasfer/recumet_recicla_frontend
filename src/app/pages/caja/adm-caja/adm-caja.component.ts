@@ -5,7 +5,7 @@ import { MenuItem } from 'primeng/api';
 import { ColsTable, SearchFor } from 'src/app/core/components/interfaces/OptionsTable.interface';
 import { ValidatorsService } from 'src/app/services/validators.service';
 import { ActivatedRoute } from '@angular/router';
-import { Detail, GetAllTotalesMovements } from '../interfaces/adm-caja.interface';
+import { CurrencyMovementSummary, Detail, GetAllTotalesMovements } from '../interfaces/adm-caja.interface';
 import { CajaAccountSummary, CajaCurrencySummary, CajaService } from '../services/caja.service';
 import Swal from 'sweetalert2';
 
@@ -25,6 +25,8 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
 
   // ── Estado ───────────────────────────────────────────────
   loading       = signal(false);
+  sessionChecking = signal(true);
+  sessionCheckError = signal(false);
   cashboxType: 'CHICA' | 'MAYOR' = 'CHICA';
   date          = signal(new Date());
   decimalLength = signal(this.validatorsService.decimalLength());
@@ -37,7 +39,10 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
   gastos         = signal<Detail[] | undefined>(undefined);
   accountSummary = signal<CajaAccountSummary[]>([]);
   currencyTotals = signal<CajaCurrencySummary[]>([]);
-  activeSession = signal<{id:number; date_apertura:string; responsible:string} | null>(null);
+  currencyCodes = signal<string[]>(['BOB']);
+  selectedCurrency = signal('BOB');
+  activeSession = signal<{id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; is_overdue:boolean; opened_day:string} | null>(null);
+  branchOpenSession = signal<{id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; cashbox_type:string; is_overdue:boolean; opened_day:string} | null>(null);
   showAccountDialog = signal(false);
   accountError = signal<string | null>(null);
   accountCodeMode: 'auto' | 'manual' = 'auto';
@@ -47,7 +52,7 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
     code: ['', [Validators.required, Validators.maxLength(80)]],
     name: ['', [Validators.required, Validators.maxLength(160)]],
     type: ['CASH' as 'CASH'|'BANK'|'QR', Validators.required],
-    currency: ['BOB', [Validators.required, Validators.minLength(3), Validators.maxLength(3)]],
+    currency: ['BOB', [Validators.required, Validators.pattern(/^(BOB|USD)$/)]],
     id_bank: [null as number | null],
     account_reference: ['', Validators.maxLength(160)],
   });
@@ -74,7 +79,7 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
       tooltip: {
         callbacks: {
           label: (ctx: any) =>
-            ` ${ctx.label}: Bs ${ctx.parsed.toLocaleString('es-BO', { minimumFractionDigits: 2 })}`
+            ` ${ctx.label}: ${this.selectedCurrency()} ${ctx.parsed.toLocaleString('es-BO', { minimumFractionDigits: 2 })}`
         },
         backgroundColor: 'rgba(15,23,42,0.85)',
         titleColor: '#e2e8f0',
@@ -145,7 +150,7 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
       label: 'Egresos',
       icon: 'fa-solid fa-cash-register',
       iconStyle: { 'color': '#e8630a' },
-      command: () => this.movementsTable.set({ data: this.ingresos()! })
+      command: () => this.movementsTable.set({ data: this.gastos()! })
     },
     {
       label: 'Gastos',
@@ -217,20 +222,49 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
   // ── Columnas ─────────────────────────────────────────────
   cols = signal<ColsTable[]>([
     {
+      field: 'date',
+      header: 'FECHA Y HORA',
+      style: 'min-width:155px; white-space:nowrap;',
+      isDate: true,
+      activeSortable: true
+    },
+    {
+      field: 'type',
+      header: 'MOVIMIENTO',
+      style: 'min-width:115px;',
+      isTag: true,
+      tagValue: (value: string) => value === 'INGRESO' ? 'INGRESO' : 'EGRESO',
+      tagColor: (value: string) => value === 'INGRESO' ? 'success' : 'danger',
+      tagIcon: (value: string) => value === 'INGRESO' ? 'fa-solid fa-arrow-down' : 'fa-solid fa-arrow-up',
+      activeSortable: true
+    },
+    {
+      field: 'account.name',
+      header: 'CUENTA',
+      style: 'min-width:150px;',
+      tooltip: true
+    },
+    {
+      field: 'type_payment',
+      header: 'MEDIO',
+      style: 'min-width:115px;',
+      tooltip: true
+    },
+    {
       field: 'description',
       header: 'DESCRIPCIÓN',
-      style: 'min-width:200px;',
+      style: 'min-width:220px;',
       tooltip: true
     },
     {
       field: 'monto',
       header: 'MONTO',
-      style: 'min-width:180px; max-width:180px;',
-      tooltip: true,
+      style: 'min-width:135px; text-align:right;',
       isTag: true,
       tagValue: (val: number) => this.pipeNumber.transform(val, this.decimal()),
-      tagColor: (_val: number) => 'primary',
-      tagIcon:  (_val: number) => 'fa-solid fa-sack-dollar'
+      tagColor: (_val: number) => 'info',
+      tagIcon:  (_val: number) => 'fa-solid fa-sack-dollar',
+      activeSortable: true
     }
   ]);
 
@@ -255,12 +289,26 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
   // ── Métodos públicos ──────────────────────────────────────
   getAllTotalesMovements(): void {
     this.loading.set(true);
+    this.date.set(new Date());
     this.totalMovements.set(undefined);
+    this.movementsTable.set({ data: [] });
+    this.ingresos.set([]);
+    this.gastos.set([]);
+    this.accountSummary.set([]);
+    this.currencyTotals.set([]);
+    this.currencyCodes.set(['BOB']);
+    this.activeSession.set(null);
+    this.branchOpenSession.set(null);
+    this.sessionChecking.set(true);
+    this.sessionCheckError.set(false);
     this._resetCharts();
 
     this.cajaService.getTotalesAndMovements(this.validatorsService.id_sucursal(), this.cashboxType).subscribe({
       next: (resp) => {
         this.totalMovements.set(resp);
+        const codes = (resp.amounts_by_currency || []).map(item => item.currency);
+        this.currencyCodes.set(codes.length ? codes : ['BOB']);
+        if (!codes.includes(this.selectedCurrency())) this.selectedCurrency.set(codes.includes('BOB') ? 'BOB' : (codes[0] || 'BOB'));
         this.movementsTable.set({ data: resp.ingresos });
         this.ingresos.set(resp.ingresos);
         this.gastos.set(resp.gastos);
@@ -274,13 +322,26 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
         this.accountSummary.set(response.accounts || []);
         this.currencyTotals.set(response.totalsByCurrency || []);
         this.activeSession.set(response.session);
-        if (!this.autoOpeningStarted && this.route.snapshot.queryParamMap.get('startOpening') === '1' && response.session_state !== 'OPEN') {
+        this.branchOpenSession.set(response.branchSession || null);
+        this.sessionChecking.set(false);
+        if (response.session?.is_overdue) {
+          this.cajaService.type_event = 'CLOSE_CAJA';
+          this.cajaService.showModalOpenCaja = true;
+        }
+        if (!this.autoOpeningStarted && this.route.snapshot.queryParamMap.get('startOpening') === '1' && response.session_state !== 'OPEN' && !response.branchSession) {
           this.autoOpeningStarted = true;
           this.cajaService.type_event = 'OPEN_CAJA';
           this.cajaService.showModalOpenCaja = true;
         }
       },
-      error: () => { this.accountSummary.set([]); this.currencyTotals.set([]); this.activeSession.set(null); }
+      error: () => {
+        this.accountSummary.set([]);
+        this.currencyTotals.set([]);
+        this.activeSession.set(null);
+        this.branchOpenSession.set(null);
+        this.sessionChecking.set(false);
+        this.sessionCheckError.set(true);
+      }
     });
   }
 
@@ -291,6 +352,30 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
 
   isCajaOpen(): boolean {
     return this.activeSession() !== null;
+  }
+
+  isBranchOccupied(): boolean {
+    return Boolean(this.branchOpenSession() && !this.isCajaOpen());
+  }
+
+  isSessionOverdue(): boolean {
+    return Boolean(this.activeSession()?.is_overdue);
+  }
+
+  formatOpenedDay(day?: string): string {
+    return day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day.split('-').reverse().join('-') : 'un día anterior';
+  }
+
+  closeOverdueSession(): void {
+    if (!this.isSessionOverdue() || !this.canCloseSession()) return;
+    this.cajaService.type_event = 'CLOSE_CAJA';
+    this.cajaService.showModalOpenCaja = true;
+  }
+
+  canCloseSession(): boolean {
+    const session = this.activeSession();
+    const userId = Number(this.validatorsService.user()?.id);
+    return Boolean(session && session.is_owner && Number(session.id_user) === userId);
   }
 
   canCreateCashbox(): boolean {
@@ -314,21 +399,33 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
   }
 
   canCreateExpense(): boolean {
-    return this.canCreateCashbox();
+    return !this.isSessionOverdue() && this.canCreateCashbox();
   }
 
   canCreateIncome(): boolean {
-    return this.canCreateCashbox() && this.accountSummary().some(account => account.type === 'CASH');
+    return !this.isSessionOverdue() && this.canCreateCashbox() && this.accountSummary().some(account => account.type === 'CASH');
   }
 
   openCajaAction(action: 'UPDATE_CAJA' | 'CLOSE_CAJA'): void {
+    if (!this.canCloseSession()) {
+      Swal.fire({ title: 'Sesión de otro usuario', text: 'Solo quien abrió esta sesión puede cerrarla o modificar su saldo inicial.', icon: 'warning' });
+      return;
+    }
+    if (this.isSessionOverdue() && action === 'UPDATE_CAJA') {
+      Swal.fire({ title: 'Cierre pendiente', text: 'Cierra la sesión anterior antes de modificar su saldo inicial.', icon: 'warning' });
+      return;
+    }
     this.cajaService.showModalOpenCaja = true;
     this.cajaService.type_event = action;
   }
 
   openMovement(type: 'INGRESO' | 'GASTO'): void {
+    if (this.isSessionOverdue()) {
+      Swal.fire({ title: 'Debes cerrar la caja anterior', text: `La sesión abierta desde ${this.activeSession()?.opened_day || 'un día anterior'} debe cerrarse antes de registrar movimientos.`, icon: 'warning' });
+      return;
+    }
     if (!this.isCajaOpen()) {
-      Swal.fire({ title: 'Caja cerrada', text: 'Abre la caja de esta sucursal antes de registrar movimientos.', icon: 'warning' });
+      Swal.fire({ title: 'No tienes una sesión abierta', text: 'Abre tu propia sesión de Caja en esta sucursal antes de registrar movimientos.', icon: 'warning' });
       return;
     }
     if (type === 'GASTO' && !this.canCreateExpense()) {
@@ -416,16 +513,17 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
     const theme = getComputedStyle(document.body);
     const token = (name: string, fallback: string) => theme.getPropertyValue(name).trim() || getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
     const chartColors = {
-      initial: token('--color-info', '#2563eb'),
-      income: token('--color-success', '#008c59'),
-      expense: token('--color-danger', '#dc2626'),
-      warning: token('--color-warning', '#b45309'),
+      initial: token('--color-info', '#3B82F6'),
+      income: token('--color-success', '#00B875'),
+      expense: token('--color-danger', '#EF4444'),
+      warning: token('--color-warning', '#F59E0B'),
       surface: token('--color-surface', '#ffffff'),
     };
+    const summary = this.selectedCurrencySummary(m);
     this.dataEfectivo = {
       labels: ['Monto Inicial', 'Ingresos', 'Gastos'],
       datasets: [{
-        data: [m.monto_apertura ?? 0, m.total_ingresos ?? 0, m.total_gastos ?? 0],
+        data: [summary.monto_apertura, summary.total_ingresos - summary.total_ingresos_transferencia, summary.total_gastos - summary.total_gastos_transferencia],
         backgroundColor:      [chartColors.initial, chartColors.income, chartColors.expense],
         hoverBackgroundColor: [chartColors.initial, chartColors.income, chartColors.expense],
         borderWidth: 2,
@@ -433,11 +531,10 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
         hoverOffset: 6
       }]
     };
-    const any = m as any;
     this.dataBanco = {
       labels: ['Ingresos Transf.', 'Gastos Transf.'],
       datasets: [{
-        data: [any.total_ingresos_transferencia ?? 0, any.total_gastos_transferencia ?? 0],
+        data: [summary.total_ingresos_transferencia, summary.total_gastos_transferencia],
         backgroundColor:      [chartColors.income, chartColors.warning],
         hoverBackgroundColor: [chartColors.income, chartColors.warning],
         borderWidth: 2,
@@ -447,10 +544,35 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
     };
   }
 
+  summaryAmount(key: keyof CurrencyMovementSummary): number {
+    return Number(this.selectedCurrencySummary(this.totalMovements())[key] || 0);
+  }
+
+  selectSummaryCurrency(currency: string): void {
+    this.selectedCurrency.set(currency);
+    const movements = this.totalMovements();
+    if (movements) this._buildCharts(movements);
+  }
+
+  private selectedCurrencySummary(movement?: GetAllTotalesMovements): CurrencyMovementSummary {
+    const found = movement?.amounts_by_currency?.find(item => item.currency === this.selectedCurrency());
+    if (found) return found;
+    return {
+      currency: this.selectedCurrency(), total_ingresos: 0, total_gastos: 0,
+      total_ventas_efectivo: 0, total_ventas_transferencia: 0,
+      total_compras_efectivo: 0, total_compras_transferencia: 0,
+      total_pagos_dia: 0, total_pagos_dia_transferencia: 0,
+      total_pagos_atrasados: 0, total_pagos_atrasados_transferencia: 0,
+      total_ingresos_transferencia: 0, total_gastos_transferencia: 0,
+      saldo: 0, saldo_transferencia: 0, monto_apertura: 0,
+      apertura_transferencia: 0, monto_apertura_mas_saldo: 0, total_transferencia: 0,
+    };
+  }
+
   private _resetCharts(): void {
     const theme = getComputedStyle(document.body);
     const token = (name: string, fallback: string) => theme.getPropertyValue(name).trim() || getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
-    const colors = [token('--color-info', '#2563eb'), token('--color-success', '#008c59'), token('--color-danger', '#dc2626')];
+    const colors = [token('--color-info', '#3B82F6'), token('--color-success', '#00B875'), token('--color-danger', '#EF4444')];
     this.dataEfectivo = {
       labels: ['Monto Inicial', 'Ingresos', 'Gastos'],
       datasets: [{ data: [0, 0, 0], backgroundColor: colors, borderColor: token('--color-surface', '#ffffff'), borderWidth: 2 }]

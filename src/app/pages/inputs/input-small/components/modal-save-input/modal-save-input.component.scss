@@ -5,7 +5,7 @@
 .purchase-save-form .erp-field { gap: .2rem; }
 .purchase-save-form .erp-label { margin-bottom: 0; }
 .purchase-save-form .erp-error-msg { margin-top: 0; }
-.purchase-save-form .purchase-total { min-height: 34px; }
+.purchase-save-form .purchase-total { min-height: var(--field-height-compact); }
 .purchase-save-form .purchase-reception { background: var(--color-success-light); border-color: var(--color-border); }
 .purchase-save-form .purchase-payment { background: var(--color-info-light); border-color: var(--color-border); }
 .purchase-save-form .purchase-total { background: var(--color-success-light); border-color: var(--color-success); }
@@ -25,11 +25,11 @@
 :host ::ng-deep .purchase-save-form .p-dropdown,
 :host ::ng-deep .purchase-save-form .p-calendar { width: 100%; }
 :host ::ng-deep .purchase-save-form .p-inputnumber-input { width: 100%; min-width: 0; }
-:host ::ng-deep .purchase-save-form .p-inputnumber-button { height: 34px; }
+:host ::ng-deep .purchase-save-form .p-inputnumber-button { height: var(--field-height-compact); }
 :host ::ng-deep .purchase-save-form .p-dropdown-label,
 :host ::ng-deep .purchase-save-form .p-inputtext { padding-top: .35rem; padding-bottom: .35rem; }
-:host ::ng-deep .purchase-save-dialog .p-dialog-header { background:var(--color-header-modal); color:var(--color-info); }
-:host ::ng-deep .purchase-save-dialog .p-dialog-title { color:var(--color-text-inverse); }
+:host ::ng-deep .purchase-save-dialog .p-dialog-header { background:var(--color-header-modal); color:var(--color-header-modal-text); }
+:host ::ng-deep .purchase-save-dialog .p-dialog-title { color:var(--color-header-modal-text); }
 :host ::ng-deep .purchase-save-dialog .p-dialog-content { background:var(--color-surface); }
 
 @media (max-width: 599px) {

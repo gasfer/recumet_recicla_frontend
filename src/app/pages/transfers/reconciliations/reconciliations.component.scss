@@ -55,7 +55,7 @@
 .difference-group { margin-top: .75rem; border: 1px solid var(--color-border); border-left: .3rem solid var(--color-warning); border-radius: .45rem; overflow: hidden; background: var(--color-surface); }.difference-group header { padding: .65rem .75rem; background: var(--color-warning-light); }.difference-group td { vertical-align: middle; }.difference-group td small { max-width: 28rem; }.difference-empty { padding: 1.25rem; text-align: center; color: var(--color-text-muted); }
 .group-actions, .transfer-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .transfer-summary { padding: .5rem .75rem; color: var(--color-text); font-size: .86rem; }.transfer-summary span { border-radius: .3rem; background: var(--color-bg); padding: .15rem .4rem; }.transfer-summary strong { margin-left: auto; color: var(--color-text); }
-.reconciliation-page :is(.p-button, .p-dropdown, input) { border-radius: .5rem; }.reconciliation-page :is(.p-table-thead > tr > th, .p-datatable-thead > tr > th) { background: var(--color-header-modal); color: var(--color-text-inverse); font-size: .78em; font-weight: 800; }
+ .reconciliation-page :is(.p-button, .p-dropdown, input) { border-radius: .5rem; }.reconciliation-page :is(.p-table-thead > tr > th, .p-datatable-thead > tr > th) { background: var(--color-header-modal); color: var(--color-header-modal-text); font-size: .78em; font-weight: 800; }
 
 @media (max-width: 1200px) {
   .filter-grid { grid-template-columns: minmax(16rem, 2fr) minmax(10rem, 1fr) 1fr 1fr; }

@@ -23,13 +23,33 @@
                             value="{{totalSummaryItems() | number:decimalFormat.digitsInfo }}"></p-tag>
                     </div>
                 </div>
-                <div class="erp-field">
-                    <label class="erp-label required" for="transfer-date">Fecha de registro</label>
-                    <input id="transfer-date" pInputText [value]="formTransferData.get('date_send')?.value | date:'dd/MM/yyyy HH:mm:ss'"
-                        class="erp-input w-full" readonly aria-readonly="true" />
-                    <small *ngIf="validatorsService.inputValid('date_send',formTransferData)" class="erp-error-msg">
-                        {{ validatorsService.inputValidMessage("date_send",formTransferData) }}
-                    </small>
+                <div class="erp-col-full transfer-responsibility-row">
+                    <div class="erp-field">
+                        <label class="erp-label required" for="transfer-send-responsible">Responsable de envío y pesaje de salida</label>
+                        <input id="transfer-send-responsible" pInputText formControlName="send_responsible" maxlength="160"
+                            class="erp-input w-full" placeholder="Persona que pesa y entrega la carga"
+                            [class.ng-dirty]="validatorsService.inputValid('send_responsible',formTransferData)" />
+                        <small *ngIf="validatorsService.inputValid('send_responsible',formTransferData)" class="erp-error-msg">
+                            Registre a la persona que pesa y entrega la carga.
+                        </small>
+                    </div>
+                    <div class="erp-field">
+                        <label class="erp-label required" for="transfer-carrier">Responsable del transporte</label>
+                        <input id="transfer-carrier" pInputText formControlName="transport_responsible" maxlength="160"
+                            class="erp-input w-full" placeholder="Nombre del conductor o responsable"
+                            [class.ng-dirty]="validatorsService.inputValid('transport_responsible',formTransferData)" />
+                        <small *ngIf="validatorsService.inputValid('transport_responsible',formTransferData)" class="erp-error-msg">
+                            Indique el nombre de la persona responsable del transporte.
+                        </small>
+                    </div>
+                    <div class="erp-field">
+                        <label class="erp-label required" for="transfer-date">Fecha de registro</label>
+                        <input id="transfer-date" pInputText [value]="formTransferData.get('date_send')?.value | date:'dd/MM/yyyy HH:mm:ss'"
+                            class="erp-input w-full transfer-date-readonly" readonly aria-readonly="true" />
+                        <small *ngIf="validatorsService.inputValid('date_send',formTransferData)" class="erp-error-msg">
+                            {{ validatorsService.inputValidMessage("date_send",formTransferData) }}
+                        </small>
+                    </div>
                 </div>
                 <div class="erp-field erp-col-full">
                     <label class="erp-label" for="transfer-observations">Observaciones de envío</label>
@@ -88,8 +108,8 @@
         </section>
       </form>
       <ng-template pTemplate="footer">
-        <p-button (click)="loading() ? null : saveTransfer()" styleClass="p-button-sm p-button-rounded"
+        <p-button (click)="loading() ? null : saveTransfer()" severity="success" styleClass="p-button-sm p-button-rounded"
             label="Guardar" icon="fa-solid fa-floppy-disk" [loading]="loading()" ></p-button>
-        <p-button (click)="transfersService.showModalSaveTransfer = false" label="Cancelar" styleClass="p-button-outlined p-button-sm p-button-rounded"></p-button>
+        <p-button (click)="transfersService.showModalSaveTransfer = false" label="Cancelar" styleClass="p-button-outlined p-button-secondary p-button-sm p-button-rounded"></p-button>
     </ng-template>
 </p-dialog>

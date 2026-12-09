@@ -91,7 +91,7 @@
                     <div class="payable-multiple-field">
 <div class="erp-field" *ngIf="canChooseMajorCashbox">
   <label class="erp-label required">Caja destino del pago</label>
-  <p-dropdown [options]="cashboxOptions" optionLabel="name" optionValue="code" formControlName="cashbox_type" appendTo="body" class="erp-input w-full"></p-dropdown>
+  <p-dropdown [options]="cashboxOptions" optionLabel="name" optionValue="code" formControlName="cashbox_type" (onChange)="onCashboxTypeChange()" appendTo="body" class="erp-input w-full"></p-dropdown>
 </div>
 <label class="block mb-0">Concepto</label>
                         <textarea pInputTextarea type="text" pInputText
@@ -107,18 +107,20 @@
                   <div class="payable-multiple-field">
                       <label class="block mb-0">Banco origen<span class="text-erp-danger">*</span>
                       </label>
-                      <p-dropdown [options]="banks()"
+                      <p-dropdown [options]="cashboxBankOptions()"
                         placeholder="Selecciona una opción"
-                        optionLabel="name"
-                        optionValue="id"
+                        optionLabel="label"
+                        optionValue="id_cuenta"
                         appendTo="body"
                         [virtualScrollItemSize]="38" [lazy]="true"
-                        formControlName="id_bank_origin"
-                        [class.ng-dirty]="validatorsService.inputValid('id_bank_origin',abonoForm)"
+                        formControlName="id_cashbox_account"
+                        (onChange)="selectCashboxBankAccount()"
+                        [class.ng-dirty]="validatorsService.inputValid('id_cashbox_account',abonoForm)"
                       ></p-dropdown>
-                      <small *ngIf="validatorsService.inputValid('id_bank_origin',abonoForm)" class="p-error block">
-                          {{ validatorsService.inputValidMessage("id_bank_origin",abonoForm) }}
+                      <small *ngIf="validatorsService.inputValid('id_cashbox_account',abonoForm)" class="p-error block">
+                          {{ validatorsService.inputValidMessage("id_cashbox_account",abonoForm) }}
                       </small>
+                      <small *ngIf="cashboxBankOptions().length === 0" class="text-muted">No hay cuentas bancarias/QR habilitadas para esta Caja y sucursal.</small>
                   </div>
                   <div class="payable-multiple-field">
                       <label *ngIf="abonoForm.get('type_payment')?.value == 'TRANSFERENCIA' || abonoForm.get('type_payment')?.value == 'QR'" class="block mb-0">N. Cuenta origen<span class="text-erp-danger">*</span></label>
@@ -138,10 +140,16 @@
                             : 'Banco destino'
                         }}<span class="text-erp-danger">*</span>
                         </label>
+                        <p-dropdown *ngIf="abonoForm.get('type_payment')?.value === 'CHEQUE'; else bankDestinationDropdown" [options]="cashboxBankOptions()" placeholder="Selecciona una cuenta habilitada" optionLabel="label"
+                            optionValue="id_cuenta" appendTo="body" [virtualScrollItemSize]="38" [lazy]="true"
+                            formControlName="id_cashbox_account" (onChange)="selectCashboxBankAccount()"
+                            [class.ng-dirty]="validatorsService.inputValid('id_cashbox_account',abonoForm)"></p-dropdown>
+                        <ng-template #bankDestinationDropdown>
                         <p-dropdown [options]="banks()" placeholder="Selecciona una opción" optionLabel="name"
                             optionValue="id" appendTo="body" [virtualScrollItemSize]="38" [lazy]="true"
                             formControlName="id_bank"
                             [class.ng-dirty]="validatorsService.inputValid('id_bank',abonoForm)"></p-dropdown>
+                        </ng-template>
                         <small *ngIf="validatorsService.inputValid('id_bank',abonoForm)" class="p-error block">
                             {{ validatorsService.inputValidMessage("id_bank",abonoForm) }}
                         </small>

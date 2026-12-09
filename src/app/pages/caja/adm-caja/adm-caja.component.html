@@ -22,25 +22,25 @@
               [class.closed]="!isCajaOpen()">
           <span class="caja-status-dot"></span>
           <i [class]="isCajaOpen() ? 'fa-solid fa-cash-register' : 'fa-solid fa-shop-lock'" class="mr-1"></i>
-          {{ isCajaOpen() ? 'VIGENTE / ABIERTO' : 'CAJA CERRADA' }}
+          {{ isCajaOpen() ? 'TU SESIÓN / ABIERTA' : 'TU SESIÓN / CERRADA' }}
         </span>
-        <span class="caja-date" *ngIf="isCajaOpen()">
+        <span class="caja-date">
           <i class="fa-regular fa-calendar mr-1"></i>
-          Fecha: <b class="ml-1">{{ date() | date:'dd-MM-YYYY' }}</b>
+          Caja del día: <b class="ml-1">{{ date() | date:'dd-MM-yyyy' }}</b>
         </span>
         <span class="caja-date" *ngIf="activeSession() as session">
-          <i class="fa-solid fa-user-check mr-1"></i>Responsable: <b class="ml-1">{{ session.responsible }}</b>
+          <i class="fa-solid fa-user-check mr-1"></i>Abierta por: <b class="ml-1">{{ session.opened_by || 'Usuario no identificado' }}</b>
         </span>
       </div>
 
     </div>
 
     <div class="caja-header-bar__right">
-      <button type="button" *ngIf="!isCajaOpen() && canCreateCashbox()"
+      <button type="button" *ngIf="!isCajaOpen() && !isBranchOccupied() && canCreateCashbox()"
           class="caja-action caja-action--success caja-action--open"
           (click)="!loading() ? postOpenCaja() : null"
-          [disabled]="loading()">
-        <i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>Abrir caja</span>
+          [disabled]="loading() || sessionChecking() || sessionCheckError()">
+        <i class="fa-regular fa-folder-open" aria-hidden="true"></i><span>{{ sessionChecking() ? 'Verificando caja' : 'Abrir caja' }}</span>
       </button>
 
       <ng-container *ngIf="isCajaOpen()">
@@ -59,17 +59,35 @@
         <button type="button" *ngIf="canCreateExpense()" class="caja-action caja-action--danger" (click)="openMovement('GASTO')">
           <i class="fa-solid fa-circle-minus" aria-hidden="true"></i><span>Nuevo gasto</span>
         </button>
-        <button type="button" *ngIf="canCreateCashbox()" class="caja-action caja-action--neutral" (click)="openCajaAction('CLOSE_CAJA')">
+        <button type="button" *ngIf="canCreateCashbox() && canCloseSession()" class="caja-action caja-action--neutral" (click)="openCajaAction('CLOSE_CAJA')">
           <i class="fa-solid fa-lock" aria-hidden="true"></i><span>Cerrar caja</span>
         </button>
       </ng-container>
     </div>
   </div>
 
+  <section class="caja-overdue-notice" *ngIf="isBranchOccupied() && branchOpenSession()" role="status">
+    <div class="caja-overdue-notice__copy">
+      <strong><i class="fa-solid fa-lock mr-2" aria-hidden="true"></i>Caja ya abierta en esta sucursal</strong>
+      <span *ngIf="branchOpenSession()?.is_owner">Tienes abierta Caja {{ branchOpenSession()?.cashbox_type === 'MAYOR' ? 'Mayor' : 'Chica' }} desde {{ formatOpenedDay(branchOpenSession()?.opened_day) }}. Debes cerrarla antes de iniciar otra.</span>
+      <span *ngIf="!branchOpenSession()?.is_owner">Caja {{ branchOpenSession()?.cashbox_type === 'MAYOR' ? 'Mayor' : 'Chica' }} abierta por {{ branchOpenSession()?.opened_by || 'otro usuario' }}. Solo quien abrió la sesión puede cerrarla.</span>
+    </div>
+  </section>
+
+  <section class="caja-overdue-notice" *ngIf="isSessionOverdue()" role="alert">
+    <div class="caja-overdue-notice__copy">
+      <strong><i class="fa-solid fa-triangle-exclamation mr-2" aria-hidden="true"></i>Cierre pendiente</strong>
+      <span>Esta sesión sigue abierta desde {{ formatOpenedDay(activeSession()?.opened_day) }}. Cuenta el efectivo y las cuentas; cierra esta sesión antes de registrar movimientos del día.</span>
+    </div>
+    <button type="button" class="caja-action caja-action--warning" *ngIf="canCloseSession()" (click)="closeOverdueSession()">
+      <i class="fa-solid fa-lock" aria-hidden="true"></i><span>Realizar cierre pendiente</span>
+    </button>
+  </section>
+
   <!-- BODY 50 / 50 -->
-  <div class="caja-body">
+  <div class="caja-body" [class.is-locked]="!isCajaOpen()" [attr.aria-disabled]="!isCajaOpen()" [attr.inert]="!isCajaOpen() ? '' : null">
     <section class="caja-account-summary" aria-label="Saldos actuales por cuenta">
-      <button type="button" class="caja-account-config" *ngIf="cashboxType === 'MAYOR' && validatorsService.user()?.role === 'ADMINISTRADOR'" (click)="configureCajaAccount()">
+      <button type="button" class="caja-account-config" *ngIf="isCajaOpen() && cashboxType === 'MAYOR' && validatorsService.user()?.role === 'ADMINISTRADOR'" (click)="configureCajaAccount()">
         <span class="caja-account-config__icon"><i class="fa-solid fa-gear" aria-hidden="true"></i></span>
         <span class="caja-account-config__label">Configurar cuenta</span>
         <span class="caja-account-config__hint">Cuentas y sucursal</span>
@@ -99,6 +117,12 @@
 
       <!-- TABLA RESUMEN -->
       <div class="caja-summary-table">
+<div class="cst-currency-filter" *ngIf="currencyCodes().length > 1">
+  <label for="caja-summary-currency">Moneda del resumen</label>
+  <select id="caja-summary-currency" [value]="selectedCurrency()" (change)="selectSummaryCurrency($any($event.target).value)">
+    <option *ngFor="let currency of currencyCodes()" [value]="currency">{{ currency }}</option>
+  </select>
+</div>
 <div class="cst-row cst-row--col-header">
   <div class="cst-cell cst-cell--label"></div>
   <div class="cst-cell cst-cell--val cst-cell--col-title">
@@ -121,16 +145,17 @@
           <div class="cst-cell cst-cell--label">
             <span class="cst-badge cst-badge--plus">+</span>
             <div class="cst-label-group">
-              <span class="cst-label-main">Saldo Inicial + Ingresos</span>
-              <span class="cst-label-sub">Apertura de caja</span>
+              <span class="cst-label-main">Saldo inicial</span>
+              <span class="cst-label-sub">Apertura por tipo de cuenta</span>
             </div>
           </div>
           <div class="cst-cell cst-cell--val cst-cell--income">
-            <span class="cst-curr">BS</span>
-            <span class="cst-amount">{{ totalMovements()?.monto_apertura | number: decimal() }}</span>
+            <span class="cst-curr">{{ selectedCurrency() }}</span>
+            <span class="cst-amount">{{ summaryAmount('monto_apertura') | number: decimal() }}</span>
           </div>
-          <div class="cst-cell cst-cell--val cst-cell--muted">
-            <span class="cst-dash">—</span>
+          <div class="cst-cell cst-cell--val cst-cell--income">
+            <span class="cst-curr">{{ selectedCurrency() }}</span>
+            <span class="cst-amount">{{ summaryAmount('apertura_transferencia') | number: decimal() }}</span>
           </div>
         </div>
 
@@ -144,12 +169,12 @@
             </div>
           </div>
           <div class="cst-cell cst-cell--val cst-cell--income">
-            <span class="cst-curr">BS</span>
-            <span class="cst-amount">{{ totalMovements()?.total_ingresos | number: decimal() }}</span>
+            <span class="cst-curr">{{ selectedCurrency() }}</span>
+            <span class="cst-amount">{{ summaryAmount('total_ventas_efectivo') | number: decimal() }}</span>
           </div>
           <div class="cst-cell cst-cell--val cst-cell--income">
-            <span class="cst-curr">BS</span>
-            <span class="cst-amount">{{ ($any(totalMovements())?.total_ingresos_transferencia ?? 0) | number: decimal() }}</span>
+            <span class="cst-curr">{{ selectedCurrency() }}</span>
+            <span class="cst-amount">{{ summaryAmount('total_ventas_transferencia') | number: decimal() }}</span>
           </div>
         </div>
 
@@ -171,12 +196,12 @@
             </div>
           </div>
           <div class="cst-cell cst-cell--val cst-cell--expense">
-            <span class="cst-curr">BS</span>
-            <span class="cst-amount">{{ totalMovements()?.total_gastos | number: decimal() }}</span>
+            <span class="cst-curr">{{ selectedCurrency() }}</span>
+            <span class="cst-amount">{{ summaryAmount('total_compras_efectivo') | number: decimal() }}</span>
           </div>
           <div class="cst-cell cst-cell--val cst-cell--expense">
-            <span class="cst-curr">BS</span>
-            <span class="cst-amount">{{ ($any(totalMovements())?.total_gastos_transferencia ?? 0) | number: decimal() }}</span>
+            <span class="cst-curr">{{ selectedCurrency() }}</span>
+            <span class="cst-amount">{{ summaryAmount('total_compras_transferencia') | number: decimal() }}</span>
           </div>
         </div>
 
@@ -190,12 +215,12 @@
             </div>
           </div>
           <div class="cst-cell cst-cell--val cst-cell--expense">
-            <span class="cst-curr">BS</span>
-            <span class="cst-amount">{{ ($any(totalMovements())?.total_pagos_dia ?? 0) | number: decimal() }}</span>
+            <span class="cst-curr">{{ selectedCurrency() }}</span>
+            <span class="cst-amount">{{ summaryAmount('total_pagos_dia') | number: decimal() }}</span>
           </div>
           <div class="cst-cell cst-cell--val cst-cell--expense">
-            <span class="cst-curr">BS</span>
-            <span class="cst-amount">{{ ($any(totalMovements())?.total_pagos_dia_transferencia ?? 0) | number: decimal() }}</span>
+            <span class="cst-curr">{{ selectedCurrency() }}</span>
+            <span class="cst-amount">{{ summaryAmount('total_pagos_dia_transferencia') | number: decimal() }}</span>
           </div>
         </div>
 
@@ -209,12 +234,12 @@
             </div>
           </div>
           <div class="cst-cell cst-cell--val cst-cell--expense">
-            <span class="cst-curr">BS</span>
-            <span class="cst-amount">{{ ($any(totalMovements())?.total_pagos_atrasados ?? 0) | number: decimal() }}</span>
+            <span class="cst-curr">{{ selectedCurrency() }}</span>
+            <span class="cst-amount">{{ summaryAmount('total_pagos_atrasados') | number: decimal() }}</span>
           </div>
           <div class="cst-cell cst-cell--val cst-cell--expense">
-            <span class="cst-curr">BS</span>
-            <span class="cst-amount">{{ ($any(totalMovements())?.total_pagos_atrasados_transferencia ?? 0) | number: decimal() }}</span>
+            <span class="cst-curr">{{ selectedCurrency() }}</span>
+            <span class="cst-amount">{{ summaryAmount('total_pagos_atrasados_transferencia') | number: decimal() }}</span>
           </div>
         </div>
 
@@ -229,12 +254,12 @@
             </div>
           </div>
           <div class="cst-cell cst-cell--val">
-            <span class="cst-curr">BS</span>
-            <span class="cst-amount cst-amount--lg">{{ totalMovements()?.saldo | number: decimal() }}</span>
+            <span class="cst-curr">{{ selectedCurrency() }}</span>
+            <span class="cst-amount cst-amount--lg">{{ summaryAmount('saldo') | number: decimal() }}</span>
           </div>
           <div class="cst-cell cst-cell--val">
-            <span class="cst-curr">BS</span>
-            <span class="cst-amount cst-amount--lg">{{ ($any(totalMovements())?.saldo_transferencia ?? 0) | number: decimal() }}</span>
+            <span class="cst-curr">{{ selectedCurrency() }}</span>
+            <span class="cst-amount cst-amount--lg">{{ summaryAmount('saldo_transferencia') | number: decimal() }}</span>
           </div>
         </div>
 
@@ -256,8 +281,8 @@
             </div>
           </div>
           <div class="cst-cell cst-cell--val cst-cell--income app-u-grid-column-2-1-80a2efc justify-end">
-            <span class="cst-curr">BS</span>
-            <span class="cst-amount cst-amount--lg">{{ totalMovements()?.monto_apertura_mas_saldo | number: decimal() }}</span>
+            <span class="cst-curr">{{ selectedCurrency() }}</span>
+            <span class="cst-amount cst-amount--lg">{{ summaryAmount('monto_apertura_mas_saldo') | number: decimal() }}</span>
           </div>
         </div>
 
@@ -273,8 +298,8 @@
             </div>
           </div>
           <div class="cst-cell cst-cell--val cst-cell--saldo-bank app-u-grid-column-2-1-80a2efc justify-end">
-            <span class="cst-curr">BS</span>
-            <span class="cst-amount cst-amount--lg">{{ ($any(totalMovements())?.total_transferencia ?? 0) | number: decimal() }}</span>
+            <span class="cst-curr">{{ selectedCurrency() }}</span>
+            <span class="cst-amount cst-amount--lg">{{ summaryAmount('total_transferencia') | number: decimal() }}</span>
           </div>
         </div>
 
@@ -286,7 +311,7 @@
         <!-- Header con botón reload -->
         <div class="caja-chart-header">
           <span class="caja-chart-title">Resumen de Caja</span>
-          <button class="caja-reload-btn" (click)="reload()" [class.spinning]="loading()" title="Recargar">
+          <button *ngIf="isCajaOpen()" class="caja-reload-btn" (click)="reload()" [class.spinning]="loading()" title="Recargar">
             <i class="fa-solid fa-rotate-right"></i>
           </button>
         </div>
@@ -324,7 +349,7 @@
                    [options]="chartOptions">
           </p-chart>
           <div class="caja-chart-center-label">
-            <span class="caja-center-value">Bs {{ totalEfectivo }}</span>
+            <span class="caja-center-value">{{ selectedCurrency() }} {{ totalEfectivo }}</span>
             <span class="caja-center-sub">Efectivo</span>
           </div>
         </div>
@@ -338,7 +363,7 @@
                    [options]="chartOptions">
           </p-chart>
           <div class="caja-chart-center-label">
-            <span class="caja-center-value">Bs {{ totalBanco }}</span>
+            <span class="caja-center-value">{{ selectedCurrency() }} {{ totalBanco }}</span>
             <span class="caja-center-sub">Banco</span>
           </div>
         </div>
@@ -349,17 +374,17 @@
           <span class="caja-legend-item">
             <span class="caja-legend-dot app-u-background-93c5fd-2dbb23c"></span>
             <span class="caja-legend-label">Inicial</span>
-            <span class="caja-legend-value">Bs {{ totalMovements()?.monto_apertura | number: decimal() }}</span>
+            <span class="caja-legend-value">{{ selectedCurrency() }} {{ summaryAmount('monto_apertura') | number: decimal() }}</span>
           </span>
           <span class="caja-legend-item">
             <span class="caja-legend-dot app-u-background-86efac-7ded4e7"></span>
             <span class="caja-legend-label">Ingresos</span>
-            <span class="caja-legend-value">Bs {{ totalMovements()?.total_ingresos | number: decimal() }}</span>
+            <span class="caja-legend-value">{{ selectedCurrency() }} {{ (summaryAmount('total_ingresos') - summaryAmount('total_ingresos_transferencia')) | number: decimal() }}</span>
           </span>
           <span class="caja-legend-item">
             <span class="caja-legend-dot app-u-background-fca5a5-cd230a4"></span>
             <span class="caja-legend-label">Gastos</span>
-            <span class="caja-legend-value">Bs {{ totalMovements()?.total_gastos | number: decimal() }}</span>
+            <span class="caja-legend-value">{{ selectedCurrency() }} {{ (summaryAmount('total_gastos') - summaryAmount('total_gastos_transferencia')) | number: decimal() }}</span>
           </span>
         </div>
 
@@ -369,20 +394,20 @@
           <span class="caja-legend-item">
             <span class="caja-legend-dot app-u-background-6ee7b7-4512325"></span>
             <span class="caja-legend-label">Ing. Transf.</span>
-            <span class="caja-legend-value">Bs {{ $any(totalMovements())?.total_ingresos_transferencia ?? 0 | number: decimal() }}</span>
+            <span class="caja-legend-value">{{ selectedCurrency() }} {{ summaryAmount('total_ingresos_transferencia') | number: decimal() }}</span>
           </span>
           <span class="caja-legend-item">
             <span class="caja-legend-dot app-u-background-fdba74-9e706e4"></span>
             <span class="caja-legend-label">Gas. Transf.</span>
-            <span class="caja-legend-value">Bs {{ $any(totalMovements())?.total_gastos_transferencia ?? 0 | number: decimal() }}</span>
+            <span class="caja-legend-value">{{ selectedCurrency() }} {{ summaryAmount('total_gastos_transferencia') | number: decimal() }}</span>
           </span>
         </div>
 
       </div><!-- /chart -->
 
       <div class="caja-summary-lock" *ngIf="!isCajaOpen()" role="status">
-        <span><i class="fa-solid fa-lock" aria-hidden="true"></i> Caja cerrada</span>
-        <small>Abre la caja para habilitar el resumen y los saldos.</small>
+        <span><i class="fa-solid fa-lock" aria-hidden="true"></i> {{ sessionCheckError() ? 'Estado de caja no disponible' : 'Caja cerrada' }}</span>
+        <small>{{ sessionCheckError() ? 'No se pudo verificar la sesión; vuelve a cargar antes de abrir.' : 'Abre la caja para habilitar el resumen y los saldos.' }}</small>
       </div>
 
     </div>
@@ -394,7 +419,7 @@
 <!-- ═══════════════════════════════════════════════════
      CARD 2 — MOVIMIENTOS
 ═══════════════════════════════════════════════════ -->
-<div class="caja-card caja-card--movements">
+<div class="caja-card caja-card--movements" [class.is-locked]="!isCajaOpen()" [attr.aria-disabled]="!isCajaOpen()" [attr.inert]="!isCajaOpen() ? '' : null">
 
   <div class="caja-movements-header">
     <div class="caja-movements-title-group">
@@ -403,6 +428,7 @@
       </div>
       <div>
         <h5 class="caja-movements-title">Movimientos de caja</h5>
+        <span class="caja-movements-sub">Ingresos, egresos y gastos registrados en esta sesión</span>
       </div>
     </div>
   </div>
@@ -410,7 +436,7 @@
   <div class="caja-movements-tabs">
     <p-tabMenu
         [model]="searchItems()"
-        [styleClass]="loading() ? 'p-disabled' : ''"
+        [styleClass]="loading() || !isCajaOpen() ? 'p-disabled' : ''"
         [activeItem]="searchItems()[0]">
     </p-tabMenu>
   </div>
@@ -467,7 +493,10 @@
     </div>
     <div class="erp-field">
       <label class="erp-label required" for="caja-account-currency">Moneda</label>
-      <input id="caja-account-currency" pInputText formControlName="currency" maxlength="3" class="w-full" placeholder="BOB">
+      <select id="caja-account-currency" formControlName="currency" class="w-full p-inputtext p-component" [disabled]="cashboxType === 'CHICA'">
+        <option value="BOB">BOB — Bolivianos</option>
+        <option *ngIf="cashboxType === 'MAYOR'" value="USD">USD — Dólares</option>
+      </select>
     </div>
     <div class="erp-field" *ngIf="accountForm.get('type')?.value === 'BANK'">
       <label class="erp-label required" for="caja-account-bank">ID de banco del catálogo</label>

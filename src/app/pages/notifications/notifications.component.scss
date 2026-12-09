@@ -34,33 +34,33 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: rgba(0, 169, 107, 0.1);
-  color: #008c59;
+  background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+  color: var(--color-success-text);
 }
 
 .notification-icon.erp-badge-danger {
-  background: rgba(220, 53, 69, 0.12);
-  color: #c53030;
+  background: var(--color-danger-light);
+  color: var(--color-danger-text);
 }
 
 .notification-priority-high,
 .notification-unread-badge {
-  background: rgba(245, 158, 11, 0.14);
-  color: #a45d00;
+  background: var(--color-warning-light);
+  color: var(--color-warning-text);
 }
 
 .notification-priority-medium {
-  background: rgba(59, 130, 246, 0.12);
-  color: #1d5fbf;
+  background: var(--color-info-light);
+  color: var(--color-info-text);
 }
 
 .notification-priority-low {
-  background: rgba(100, 116, 139, 0.12);
-  color: #596579;
+  background: var(--color-surface-secondary);
+  color: var(--color-text-muted);
 }
 
 .notification-unread > td {
-  background-color: rgba(0, 169, 107, 0.035);
+  background-color: color-mix(in srgb, var(--color-primary) 4%, var(--color-surface));
 }
 
 .notification-title-button {
@@ -76,7 +76,7 @@
 }
 
 .notification-title-button:hover strong {
-  color: #008c59;
+  color: var(--color-success-text);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -90,17 +90,17 @@
 }
 
 .notification-detail {
-  border-inline-start: 3px solid #00a96b;
+  border-inline-start: 3px solid #00B875;
 }
 
 :host-context([data-bs-theme='dark']) .notification-icon {
-  background: rgba(0, 169, 107, 0.2);
-  color: #69d6a8;
+  background: color-mix(in srgb, var(--color-primary) 20%, transparent);
+  color: var(--color-success-text);
 }
 
 :host-context([data-bs-theme='dark']) .notification-icon.erp-badge-danger {
-  background: rgba(220, 53, 69, 0.2);
-  color: #ff8d99;
+  background: color-mix(in srgb, var(--color-danger) 20%, transparent);
+  color: var(--color-danger-text);
 }
 
 :host-context([data-bs-theme='dark']) .notification-priority-high,
@@ -120,7 +120,7 @@
 }
 
 :host-context([data-bs-theme='dark']) .notification-unread > td {
-  background-color: rgba(0, 169, 107, 0.07);
+  background-color: color-mix(in srgb, var(--color-primary) 7%, var(--color-surface));
 }
 
 @media (max-width: 640px) {

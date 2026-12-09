@@ -1,4 +1,5 @@
 import { Options } from "src/app/core/components/interfaces/OptionsTable.interface";
+import { GetAllTotalesMovements } from "./adm-caja.interface";
 
 export interface GetAllConsultaCaja {
     ok:          boolean;
@@ -31,18 +32,13 @@ export interface CajaSmall {
     user:             User;
     options?:         Options[];
     total_movements: TotalMovements;
+    close_amounts_by_currency?: { currency: string; amount: number }[];
+    opening_currency_summary?: string;
+    expected_currency_summary?: string;
+    counted_currency_summary?: string;
 }
 
-export interface TotalMovements {
-    id_caja_small:            number;
-    total_ingresos:           number | null;
-    total_gastos:             number | null;
-    saldo:                    number;
-    monto_apertura:           number;
-    monto_apertura_mas_saldo: number;
-    ingresos:                 Gasto[];
-    gastos:                   Gasto[];
-}
+export type TotalMovements = GetAllTotalesMovements;
 
 export interface Gasto {
     id:              number;

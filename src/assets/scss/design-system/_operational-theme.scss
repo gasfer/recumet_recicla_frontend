@@ -249,10 +249,31 @@ body .reception-query-page > section.erp-section {
   box-shadow: var(--shadow-sm);
 }
 body .reception-query-page > section.erp-section > .p-4 { padding: var(--spacing-lg); }
+body .reception-query-page .reception-table-panel {
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
 body .reception-query-page h3 { color: var(--color-text); font-size: var(--font-size-heading); }
+body .reception-query-page .reception-filter-grid {
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: var(--spacing-sm) var(--spacing-md);
+}
+body .reception-query-page .reception-filter-grid > .erp-field,
+body .reception-query-page .reception-filter-grid .erp-input,
+body .reception-query-page .reception-filter-grid p-dropdown,
+body .reception-query-page .reception-filter-grid p-calendar {
+  min-width: 0;
+  width: 100%;
+}
+@media (min-width: 768px) {
+  body .reception-query-page .reception-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  body .reception-query-page .reception-filter-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 body .reception-query-page .p-accordion .p-accordion-header .p-accordion-header-link {
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
   background: var(--color-surface-secondary);
   color: var(--color-text);
 }
@@ -261,6 +282,11 @@ body .reception-query-page .p-accordion .p-accordion-header .p-accordion-header-
   border-color: var(--color-border-focus);
   background: color-mix(in srgb, var(--color-success-light) 35%, var(--color-surface));
   color: var(--color-text);
+}
+body .reception-query-page .p-accordion .p-accordion-content {
+  border-color: var(--color-border);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: var(--color-surface);
 }
 body .reception-query-page .p-tabmenu { border-bottom: 1px solid var(--color-border); }
 body .reception-query-page .p-tabmenu .p-menuitem-link {
@@ -693,6 +719,7 @@ body[data-bs-theme='dark'] :is(.transfer-review-alert-dialog, .transfer-review-t
 body[data-bs-theme='dark'] :is(.transfer-review-alert-dialog, .transfer-review-trace-dialog) :is(.historical-completion-panel, .historical-preview, .review-case, .review-case__title, .review-next-step, .documentary-close-panel, .documentary-close-panel__header, .review-assignment-step, .review-assignment-form__observation, .review-inline-message, .historical-detail, .resolution-form) * { color: var(--color-text) !important; }
 body[data-bs-theme='dark'] :is(.transfer-review-alert-dialog, .transfer-review-trace-dialog) :is(.historical-status, .historical-status--complete, .review-detail--completed, .review-case--completed .historical-status, .review-inline-message--success, .trace-section-heading > i, .btn-review-primary) { color: var(--color-primary) !important; }
 body[data-bs-theme='dark'] :is(.transfer-review-alert-dialog, .transfer-review-trace-dialog) .btn-review-primary { background: var(--color-action-primary) !important; border-color: var(--color-action-primary) !important; color: var(--color-action-primary-text) !important; }
+body[data-bs-theme='dark'] :is(.transfer-review-alert-dialog, .transfer-review-trace-dialog) .btn-review-confirm { color: var(--color-action-primary-text) !important; }
 
 /* Header, controles sticky y navegación mantienen una superficie oscura legible. */
 body[data-bs-theme='dark'] :is(.sticky-top, .sticky, .fixed-top) { background-color: var(--color-surface) !important; border-color: var(--color-border) !important; }
@@ -819,17 +846,25 @@ body .erp-entity-chip.unselected { background: var(--color-bg); color: var(--col
 body :is(.erp-items-header, .erp-card-header) { background: var(--color-header-modal); color: var(--color-header-modal-text); }
 body :is(.erp-items-header, .erp-card-header) :is(span, i) { color: inherit !important; }
 /* Filtros operacionales: grilla compacta, campos alineados y acciones agrupadas. */
-body .erp-form-grid.erp-filter-grid {
+body .erp-form-grid.erp-filter-grid,
+body .p-accordion .p-accordion-content > .erp-form-grid {
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: .85rem 1rem;
-  padding: .85rem 1rem 1rem;
+  gap: var(--spacing-sm) var(--spacing-md);
+  padding: 0;
+  margin: 0;
 }
-@media (min-width: 640px) {
-  body .erp-form-grid.erp-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 521px) {
+  body .erp-form-grid.erp-filter-grid,
+  body .p-accordion .p-accordion-content > .erp-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
-@media (min-width: 1024px) {
-  body .erp-form-grid.erp-filter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 761px) {
+  body .erp-form-grid.erp-filter-grid,
+  body .p-accordion .p-accordion-content > .erp-form-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1051px) {
+  body .erp-form-grid.erp-filter-grid,
+  body .p-accordion .p-accordion-content > .erp-form-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 body .erp-filter-grid .erp-field { gap: .35rem; }
 body .erp-filter-grid .erp-label {
@@ -843,6 +878,18 @@ body .erp-filter-grid :is(p-dropdown.erp-input, p-calendar.erp-input, app-input-
 body .erp-filter-grid p-dropdown.erp-input .p-dropdown,
 body .erp-filter-grid p-calendar.erp-input .p-calendar,
 body .erp-filter-grid p-calendar.erp-input .p-inputtext { width: 100%; min-width: 0; }
+body .p-accordion .p-accordion-content { padding: var(--spacing-md); }
+body .p-accordion .p-accordion-content :is(.erp-form-grid, .row, form) { min-width: 0; }
+body .p-accordion .p-accordion-content > .row { margin-inline: 0; }
+body .p-accordion .p-accordion-content > .erp-form-grid > * { min-width: 0; }
+body .p-accordion .p-accordion-content > .erp-form-grid :is(p-dropdown, p-calendar, p-multiselect, app-input-search, .p-dropdown, .p-calendar, .p-multiselect) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+@media (max-width: 760px) {
+  body .p-accordion .p-accordion-content { padding: var(--spacing-sm); }
+}
 body .erp-filter-search-field { position: relative; }
 body .erp-filter-search-field .p-inputgroup { display: flex; width: 100%; min-width: 0; }
 body .erp-filter-search-field .p-inputgroup > * { min-width: 0; }
@@ -888,8 +935,8 @@ body .erp-filter-actions {
   justify-content: flex-end;
   align-items: center;
   gap: .55rem;
-  margin: .25rem 1rem 0;
-  padding: .8rem 0 .15rem;
+  margin: .25rem 0 0;
+  padding: var(--spacing-sm) 0 0;
   border-top: 1px solid var(--color-border-subtle);
 }
 body .erp-filter-actions > :is(p-button, p-splitbutton) { flex: 0 0 auto; }
@@ -977,8 +1024,8 @@ body .p-menu.stock-export-menu .p-menuitem-link:focus-visible {
   box-shadow: none;
 }
 @media (max-width: 639px) {
-  body .erp-filter-grid { padding: .75rem .75rem .85rem; }
-  body .erp-filter-actions { display: grid; grid-template-columns: 1fr; margin-inline: .75rem; }
+  body .erp-filter-grid { padding: 0; }
+  body .erp-filter-actions { display: grid; grid-template-columns: 1fr; margin-inline: 0; }
   body .erp-filter-actions > :is(p-button, p-splitbutton),
   body .erp-filter-actions :is(.p-button, .p-splitbutton, .p-splitbutton-defaultbutton, .p-splitbutton-menubutton) { width: 100%; }
   body .erp-filter-actions .p-splitbutton .p-button:first-child { flex: 1 1 auto; }
@@ -1176,6 +1223,11 @@ body :is(.p-accordion .p-accordion-header, .p-accordion .p-accordion-header .p-a
   background: var(--color-primary) !important;
   border-color: var(--color-primary-hover) !important;
   color: var(--color-header-modal-text) !important;
+}
+body .p-accordion .p-accordion-header {
+  overflow: hidden;
+  border-top-left-radius: var(--radius-md) !important;
+  border-top-right-radius: var(--radius-md) !important;
 }
 body :is(.p-accordion .p-accordion-header .p-accordion-header-link, .p-accordion .p-accordion-header > a) * { color: var(--color-header-modal-text) !important; }
 body .p-accordion .p-accordion-header .p-accordion-header-link:hover,
@@ -1667,4 +1719,37 @@ body[data-bs-theme='light'] :is(.bg-erp-danger-soft, .bg-danger-subtle) .text-wh
 /* El encabezado de tabla hereda texto claro; el contador conserva el token global. */
 body .erp-counter-chip {
   color: var(--color-text) !important;
+}
+
+/* Radio compartido para filtros plegables y encabezados de tablas. */
+.transfer-date-readonly {
+  background: var(--color-surface-secondary) !important;
+  color: var(--color-text-muted) !important;
+  cursor: not-allowed;
+}
+
+/* Reglas de móvil para que los diálogos ERP mantengan márgenes y no corten acciones. */
+@media (max-width: 767px) {
+  body .p-dialog {
+    box-sizing: border-box;
+    max-width: calc(100vw - 1rem) !important;
+  }
+  body .p-dialog :is(.p-dialog-content, .p-dialog-footer) { min-width: 0; }
+  body .p-dialog:is(.erp-operational-dialog, .caja-expense-dialog, .caja-open-close-dialog, .plant-personnel-dialog, .personnel-editor-dialog, .personnel-detail-dialog) .p-dialog-content {
+    max-height: calc(100dvh - 8rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  body .p-dialog:is(.erp-operational-dialog, .caja-expense-dialog, .caja-open-close-dialog, .plant-personnel-dialog, .personnel-editor-dialog, .personnel-detail-dialog) .p-dialog-footer {
+    align-items: stretch;
+    flex-wrap: wrap;
+  }
+  body .p-dialog:is(.erp-operational-dialog, .caja-expense-dialog, .caja-open-close-dialog, .plant-personnel-dialog, .personnel-editor-dialog, .personnel-detail-dialog) .p-dialog-footer > * {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  body .p-dialog:is(.erp-operational-dialog, .caja-expense-dialog, .caja-open-close-dialog, .plant-personnel-dialog, .personnel-editor-dialog, .personnel-detail-dialog) .p-dialog-footer .p-button {
+    width: 100%;
+    white-space: normal;
+  }
 }

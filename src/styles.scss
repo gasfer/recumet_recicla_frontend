@@ -70,10 +70,7 @@ body .p-datepicker table td {
     transform: translateY(-2px);
     box-shadow: var(--shadow-lg);
 }
-p {
-    font-size: small;
-}
-/* Escala rem estándar 16px gestionada al pie del archivo */
+p { font-size: var(--font-size-body); }
 
 body .p-datepicker table td {
     padding: 0.10rem;
@@ -93,26 +90,26 @@ body .p-datepicker table td {
 /* Radios de modal unificados en _primeng-theme.scss */
 
 body .p-inputtext {
-    border-radius: 6px;
+    border-radius: var(--radius-control);
 }
 body .p-inputgroup .p-inputtext {
-    border-radius: 3px;
+    border-radius: var(--radius-control-joined);
 }
 body .p-inputgroup .p-dropdown {
-    border-radius: 6px 0px 0px 6px;
+    border-radius: var(--radius-control) 0 0 var(--radius-control);
 }
 body .p-calendar-w-btn .p-inputtext {
-    border-radius: 6px 0px 0px 6px;
+    border-radius: var(--radius-control) 0 0 var(--radius-control);
 }
 body .p-inputnumber-buttons-stacked .p-inputnumber-input {
-    border-radius: 3px;
+    border-radius: var(--radius-control-joined);
 }
 body .p-fluid .p-inputnumber .p-inputnumber-input {
     border-radius: 0px !important;
 }
 
 body .p-dropdown {
-    border-radius: 6px;
+    border-radius: var(--radius-control);
 }
 
 /* Listas del contexto inicial: los nombres largos se leen completos al desplegar. */
@@ -137,7 +134,7 @@ body .p-dropdown {
     align-items: center;
     gap: 0.35rem;
     padding: 0.2rem 0.65rem;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     font-size: 0.78rem;
     font-weight: 600;
     line-height: 1.3;
@@ -149,27 +146,22 @@ body .p-dropdown {
 /* ----------------------------------------------------------
    Design System RECUMET: tipografía base Inter, escala compacta 15px
    ---------------------------------------------------------- */
-html {
-    font-size: 15px;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-}
-
 body,
 .p-component,
 input,
 select,
 textarea,
 button {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif !important;
+    font-family: var(--font-family-base) !important;
     color: var(--color-text);
 }
 
 /* Patrón compacto reutilizable para formularios, modales y listas. */
 .app-compact-form {
-    --compact-gap: .5rem;
-    --compact-control-height: 2rem;
-    --compact-label-size: .8rem;
-    --compact-meta-size: .73rem;
+    --compact-gap: var(--spacing-sm);
+    --compact-control-height: var(--field-height-compact);
+    --compact-label-size: var(--erp-font-label);
+    --compact-meta-size: var(--erp-font-metadata);
 }
 
 .app-compact-form label,
@@ -414,7 +406,7 @@ button {
     background: var(--color-code-bg) !important;
     color: var(--color-code-text) !important;
     border: 1px solid var(--color-code-border) !important;
-    font-family: 'JetBrains Mono', 'Courier New', monospace !important;
+    font-family: var(--font-family-mono) !important;
     font-size: 0.7rem !important;
     font-weight: 700 !important;
     border-radius: 4px !important;
@@ -436,3 +428,128 @@ button {
 @import './assets/scss/design-system/collapsible-sidebar';
 
 @import './assets/scss/design-system/primary-buttons';
+
+/* Primera migración por módulo: acciones de Compras, Ventas y Traslados. */
+body :is(
+  .purchase-workspace,
+  .sales-workspace,
+  .transfer-workspace,
+  .purchase-config-dialog,
+  .purchase-preregister-dialog,
+  .purchase-save-dialog,
+  .sales-config-dialog,
+  .sales-save-dialog,
+  .sales-quick-transport-dialog,
+  .transfer-config-dialog,
+  .transfer-save-dialog
+) :is(.p-button.p-button-success, .p-button.p-button-primary, .p-button.erp-btn-primary) {
+  background-color: var(--color-action-primary) !important;
+  border-color: var(--color-action-primary) !important;
+  color: var(--color-action-primary-text) !important;
+}
+
+body :is(
+  .purchase-workspace,
+  .sales-workspace,
+  .transfer-workspace,
+  .purchase-config-dialog,
+  .purchase-preregister-dialog,
+  .purchase-save-dialog,
+  .sales-config-dialog,
+  .sales-save-dialog,
+  .sales-quick-transport-dialog,
+  .transfer-config-dialog,
+  .transfer-save-dialog
+) :is(.p-button.p-button-success, .p-button.p-button-primary, .p-button.erp-btn-primary):is(:enabled:hover, :not(:disabled):hover) {
+  background-color: var(--color-action-primary-hover) !important;
+  border-color: var(--color-action-primary-hover) !important;
+  color: var(--color-action-primary-text) !important;
+}
+
+body :is(
+  .purchase-workspace,
+  .sales-workspace,
+  .transfer-workspace,
+  .purchase-config-dialog,
+  .purchase-preregister-dialog,
+  .purchase-save-dialog,
+  .sales-config-dialog,
+  .sales-save-dialog,
+  .sales-quick-transport-dialog,
+  .transfer-config-dialog,
+  .transfer-save-dialog
+) :is(.p-button.p-button-success, .p-button.p-button-primary, .p-button.erp-btn-primary) :is(.p-button-label, .p-button-icon, i) {
+  color: inherit !important;
+}
+
+body :is(
+  .purchase-workspace,
+  .sales-workspace,
+  .transfer-workspace,
+  .purchase-config-dialog,
+  .purchase-preregister-dialog,
+  .purchase-save-dialog,
+  .sales-config-dialog,
+  .sales-save-dialog,
+  .sales-quick-transport-dialog,
+  .transfer-config-dialog,
+  .transfer-save-dialog
+) .p-button.p-button-secondary.p-button-outlined {
+  background-color: transparent !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-action-secondary-text) !important;
+}
+
+body :is(
+  .purchase-workspace,
+  .sales-workspace,
+  .transfer-workspace,
+  .purchase-config-dialog,
+  .purchase-preregister-dialog,
+  .purchase-save-dialog,
+  .sales-config-dialog,
+  .sales-save-dialog,
+  .sales-quick-transport-dialog,
+  .transfer-config-dialog,
+  .transfer-save-dialog
+) .p-button.p-button-secondary.p-button-outlined:is(:enabled:hover, :not(:disabled):hover) {
+  background-color: var(--color-action-secondary-hover) !important;
+  border-color: var(--color-border-hover) !important;
+  color: var(--color-action-secondary-text) !important;
+}
+
+body .purchase-header .purchase-icon-button,
+body .sales-header-panel .sales-config-action .erp-btn-secondary,
+body .transfer-config-button {
+  background-color: var(--color-action-secondary) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-action-secondary-text) !important;
+}
+
+body .purchase-header .purchase-icon-button:hover,
+body .sales-header-panel .sales-config-action .erp-btn-secondary:hover,
+body .transfer-config-button:hover {
+  background-color: var(--color-action-secondary-hover) !important;
+  border-color: var(--color-border-hover) !important;
+  color: var(--color-action-secondary-text) !important;
+}
+
+body .purchase-workspace .purchase-remove,
+body .sales-workspace .sales-remove,
+body .transfer-workspace .transfer-remove,
+body :is(.purchase-save-dialog, .sales-save-dialog) .erp-btn-outline-danger,
+body :is(.purchase-workspace, .sales-workspace, .transfer-workspace) .p-button.p-button-danger.p-button-outlined {
+  background-color: var(--color-danger-light) !important;
+  border-color: var(--color-danger-border) !important;
+  color: var(--color-danger-text) !important;
+}
+
+body .purchase-workspace .purchase-remove:hover,
+body .sales-workspace .sales-remove:hover,
+body .transfer-workspace .transfer-remove:hover,
+body :is(.purchase-save-dialog, .sales-save-dialog) .erp-btn-outline-danger:hover,
+body :is(.purchase-workspace, .sales-workspace, .transfer-workspace) .p-button.p-button-danger.p-button-outlined:hover {
+  background-color: color-mix(in srgb, var(--color-danger-light) 78%, var(--color-danger)) !important;
+  border-color: var(--color-danger-border) !important;
+  color: var(--color-danger-text) !important;
+}

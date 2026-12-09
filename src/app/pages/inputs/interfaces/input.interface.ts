@@ -19,6 +19,7 @@ export interface NewInputForm {
 
 export interface InputData {
     cashbox_type?:   'CHICA' | 'MAYOR';
+    id_cashbox_account?: number | null;
     date_voucher:    string;
     type:            string;
     type_payment:    string;

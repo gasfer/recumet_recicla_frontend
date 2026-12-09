@@ -44,6 +44,15 @@ export interface Transfer {
     id_storage_received:   number | null;
     id_user_send:          number;
     id_user_received:      number | null;
+    transport_responsible?: string | null;
+    send_responsible?: string | null;
+    send_weighing_responsible?: string | null;
+    received_responsible?: string | null;
+    received_weighing_responsible?: string | null;
+    id_user_send_weighed?: number | null;
+    id_user_received_weighed?: number | null;
+    sendWeighingUser?: User | null;
+    receivedWeighingUser?: User | null;
     status:                TransferStatus;
     createdAt:             string;
     updatedAt:             string;
@@ -67,6 +76,15 @@ export interface Transfer {
     reception_observations?: InfoStackItem[];
     transferred_weight?: InfoStackItem[];
     review_note_cards?: Array<{ registry_number: string; type: string; pending_items: number; details: string[]; open: () => void }>;
+    reviewNotes?: Array<{
+        id: number;
+        registry_number: string;
+        reconciliation_status?: string;
+        resolved_at?: string | null;
+        assignedUser?: User | null;
+        resolvedUser?: User | null;
+        resolutionActions?: Array<{ user?: User | null; approvedUser?: User | null; approved_at?: string | null }>;
+    }>;
     reception_cancellation?: ReceptionCancellationAvailability;
     options?:              Options[];
 }
@@ -176,6 +194,8 @@ export interface NewTransformForm {
 
 export interface TransferData {
     observations_send:    string;
+    transport_responsible: string;
+    send_responsible: string;
     total:                number;
     id_sucursal_send:     number;
     id_storage_send:      number;
@@ -196,6 +216,7 @@ export interface UpdateTransferToReceived {
     id_storage_received:   number;
     observations_received: string;
     date_received?:        Date | string;
+    received_responsible?: string;
     id_merma_product?:     number | null;
     details?:              UpdateTransferDetailReceived[];
 }

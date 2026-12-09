@@ -6,13 +6,13 @@
   }
 
   .card:hover h5 {
-    color: var(--color-text-inverse);
+      color: var(--color-action-primary-text);
     font-weight: bold;
   }
 
   .card:hover {
     background-color: var(--color-primary);
-    color: var(--color-text-inverse);
+    color: var(--color-action-primary-text);
     transform: translateY(-3px);
     box-shadow: var(--shadow-lg);
   }
@@ -41,7 +41,7 @@
   }
 
   .b-card .card-icon {
-    color: var(--color-info);
+    color: var(--color-info-text);
     background: var(--color-info-light);
   }
 
@@ -51,7 +51,7 @@
   }
 
   .revenue-card .card-icon {
-    color: var(--color-primary);
+    color: var(--color-success-text);
     background: var(--color-success-light);
   }
 
@@ -75,14 +75,14 @@
     background: var(--color-danger-light);
   }
 
-  .module-products .card-icon { color: var(--color-danger); background: var(--color-danger-light); }
-  .module-purchases .card-icon { color: var(--color-accent-violet); background: var(--color-accent-violet-light); }
+  .module-products .card-icon { color: var(--color-danger-text); background: var(--color-danger-light); }
+  .module-purchases .card-icon { color: var(--color-accent-violet-text); background: var(--color-accent-violet-light); }
   .module-classifieds .card-icon { color: var(--color-classified-icon); background: var(--color-success-light); }
   .module-clients .card-icon { color: var(--color-client-icon); background: var(--color-warning-light); }
-  .module-sales .card-icon { color: var(--color-info-card); background: var(--color-info-card-light); }
-  .module-transfers .card-icon { color: var(--color-accent-teal); background: var(--color-accent-teal-light); }
-  .module-cash .card-icon { color: var(--color-accent-orange); background: var(--color-accent-orange-light); }
-  .module-inventory .card-icon { color: var(--color-accent-cyan); background: var(--color-accent-cyan-light); }
+  .module-sales .card-icon { color: var(--color-info-text); background: var(--color-info-card-light); }
+  .module-transfers .card-icon { color: var(--color-accent-teal-text); background: var(--color-accent-teal-light); }
+  .module-cash .card-icon { color: var(--color-accent-orange-text); background: var(--color-accent-orange-light); }
+  .module-inventory .card-icon { color: var(--color-accent-cyan-text); background: var(--color-accent-cyan-light); }
 
 
 

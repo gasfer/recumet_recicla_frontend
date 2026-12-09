@@ -2,10 +2,10 @@
   <!-- Filter Header -->
   <div class="provider-filter-heading flex items-center justify-between">
     <div class="flex items-center gap-2 text-erp-text">
-      <div class="w-7 h-7 rounded-lg bg-white/20 text-white flex items-center justify-center text-sm font-bold">
+      <div class="provider-filter-icon w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold">
         <i class="fa-solid fa-filter"></i>
       </div>
-      <h2 class="font-bold text-sm text-white mb-0">Filtros Avanzados</h2>
+      <h2 class="font-bold text-sm mb-0">Filtros Avanzados</h2>
     </div>
   </div>
 
@@ -29,7 +29,7 @@
       <div class="relative flex items-center">
         <input type="text" formControlName="query" (keyup.enter)="apply()"
           placeholder="Nombre, CI o NIT..."
-          class="w-full h-9 px-3 text-xs bg-erp-bg border border-erp-border rounded-lg text-erp-text placeholder-slate-400 focus:bg-white focus:border-emerald-500 focus:outline-none transition-all shadow-inner" />
+          class="provider-filter-query w-full h-9 px-3 text-xs bg-erp-bg border border-erp-border rounded-lg text-erp-text placeholder-slate-400 focus:border-emerald-500 focus:outline-none transition-all shadow-inner" />
       </div>
     </div>
 
@@ -116,7 +116,7 @@
         <span>Aplicar Filtros</span>
       </button>
       <button type="button" (click)="clear()" [disabled]="loading"
-        class="w-full h-8 bg-erp-bg hover:bg-slate-200 text-erp-text text-xs font-medium rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer border border-erp-border">
+        class="provider-filter-reset w-full h-8 text-erp-text text-xs font-medium rounded-lg transition-colors flex items-center justify-center gap-1.5 cursor-pointer border border-erp-border">
         <i class="fa-solid fa-rotate-left text-xs"></i>
         <span>Restablecer Filtros</span>
       </button>

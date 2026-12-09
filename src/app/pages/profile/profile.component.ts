@@ -5,6 +5,8 @@ import { User, AssignPermission } from 'src/app/auth/auth.interface';
 import { permissionModuleLabel } from 'src/app/core/constants/permission-presentation.constants';
 import Swal from 'sweetalert2';
 import { userRolePresentation } from 'src/app/core/constants/user-role.constants';
+import { NotificationsService, AppNotification } from 'src/app/services/notifications.service';
+import { Router } from '@angular/router';
 
 export interface ReadonlyPermissionGroup {
   name: string;
@@ -19,10 +21,19 @@ export interface ReadonlyPermissionGroup {
 })
 export class ProfileComponent implements OnInit {
   readonly rolePresentation = userRolePresentation;
-  activeTab = signal<'general' | 'security' | 'assignments'>('assignments');
+  activeTab = signal<'general' | 'security' | 'assignments' | 'sessions' | 'notifications'>('assignments');
   loading = signal(false);
   savingProfile = signal(false);
   savingPassword = signal(false);
+  activeSessions = signal<any[]>([]);
+  loadingSessions = signal(false);
+  notificationHistory = signal<AppNotification[]>([]);
+  loadingNotificationHistory = signal(false);
+  notificationQuery = signal('');
+  notificationStatus = signal('');
+  notificationPage = signal(1);
+  notificationTotal = signal(0);
+  readonly notificationPageSize = 8;
 
   user = signal<User | undefined>(undefined);
 
@@ -37,7 +48,9 @@ export class ProfileComponent implements OnInit {
 
   constructor(
     public authService: AuthService,
-    private fb: FormBuilder
+    private fb: FormBuilder,
+    public notificationsService: NotificationsService,
+    private router: Router
   ) {
     this.initForms();
   }
@@ -79,6 +92,7 @@ export class ProfileComponent implements OnInit {
         this.loading.set(false);
         if (resp?.ok && resp.user) {
           this.user.set(resp.user);
+          if (['ADMINISTRADOR', 'DESARROLLADOR'].includes(resp.user.role)) this.loadActiveSessions();
           this.profileForm.patchValue({
             cellphone: resp.user.cellphone || '',
             photo: resp.user.photo || ''
@@ -180,6 +194,74 @@ export class ProfileComponent implements OnInit {
           confirmButtonColor: '#f46a6a'
         });
       }
+    });
+  }
+
+  loadActiveSessions(): void {
+    this.loadingSessions.set(true);
+    this.authService.getActiveSessions().subscribe({
+      next: response => { this.activeSessions.set(response?.sessions || []); this.loadingSessions.set(false); },
+      error: () => this.loadingSessions.set(false),
+    });
+  }
+
+  loadNotificationHistory(page: number = 1): void {
+    this.loadingNotificationHistory.set(true);
+    this.notificationPage.set(page);
+    this.notificationsService.getNotificationsHistory(
+      page,
+      this.notificationPageSize,
+      this.notificationQuery().trim(),
+      '',
+      this.notificationStatus(),
+      ''
+    ).subscribe({
+      next: response => {
+        this.notificationHistory.set(response?.ok ? response.notifications?.data || [] : []);
+        this.notificationTotal.set(response?.ok ? response.notifications?.total || 0 : 0);
+        this.loadingNotificationHistory.set(false);
+      },
+      error: () => {
+        this.notificationHistory.set([]);
+        this.notificationTotal.set(0);
+        this.loadingNotificationHistory.set(false);
+        Swal.fire('No se pudo cargar', 'No fue posible consultar tu historial de notificaciones. Intenta nuevamente.', 'error');
+      }
+    });
+  }
+
+  markProfileNotificationRead(item: AppNotification): void {
+    if (item.is_read) return;
+    this.notificationsService.markAsRead([item.id]).subscribe({
+      next: () => {
+        item.is_read = true;
+        this.notificationHistory.set([...this.notificationHistory()]);
+      },
+      error: () => Swal.fire('No se pudo actualizar', 'La notificación sigue pendiente de lectura.', 'error')
+    });
+  }
+
+  openProfileNotification(item: AppNotification): void {
+    this.markProfileNotificationRead(item);
+    const destination = this.notificationsService.getNotificationDestination(item);
+    if (destination) this.router.navigate([destination.path], { queryParams: destination.queryParams });
+  }
+
+  notificationPageCount(): number {
+    return Math.max(1, Math.ceil(this.notificationTotal() / this.notificationPageSize));
+  }
+
+  async revokeActiveSession(session: any): Promise<void> {
+    const result = await Swal.fire({
+      title: 'Cerrar sesi\u00f3n remota',
+      text: `Se cerrar\u00e1 la sesi\u00f3n de ${session.user?.full_names || 'este usuario'} en ${session.device_name || 'el equipo registrado'}.`,
+      icon: 'warning', showCancelButton: true, confirmButtonText: 'Cerrar sesi\u00f3n', cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#dc3545',
+    });
+    if (!result.isConfirmed) return;
+    this.authService.revokeSession(session.id).subscribe({
+      next: () => { this.loadActiveSessions(); Swal.fire('Sesi\u00f3n cerrada', 'El acceso del equipo fue revocado.', 'success'); },
+      error: error => Swal.fire('No se pudo cerrar', error?.error?.errors?.[0]?.msg || 'Intenta nuevamente.', 'error'),
     });
   }
 

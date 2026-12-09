@@ -94,6 +94,24 @@
   position: relative; z-index: 2;
 }
 
+.caja-overdue-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 24px;
+  color: var(--color-warning-text, #7c2d12);
+  background: var(--color-warning-light, #fff7ed);
+  border-bottom: 1px solid var(--color-warning, #f59e0b);
+}
+.caja-overdue-notice__copy { display: grid; gap: 4px; }
+.caja-overdue-notice__copy strong { font-weight: 700; }
+.caja-overdue-notice__copy span { line-height: 1.45; }
+@media (max-width: 640px) {
+  .caja-overdue-notice { align-items: stretch; flex-direction: column; padding: 14px 16px; }
+  .caja-overdue-notice .caja-action { justify-content: center; }
+}
+
 .caja-title-group {
   display: flex; align-items: center; gap: 12px;
   position: relative; z-index: 2;
@@ -168,6 +186,15 @@
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   overflow: hidden;
+}
+.cst-currency-filter {
+  display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+  padding: 8px 12px; border-bottom: 1px solid var(--border-soft);
+  color: var(--text); font-size: 12px; font-weight: 600;
+}
+.cst-currency-filter select {
+  min-width: 100px; padding: 5px 28px 5px 9px; border: 1px solid var(--border);
+  border-radius: 6px; background: var(--color-surface); color: var(--text);
 }
 
 .cst-row {
@@ -398,7 +425,9 @@
 .caja-movements-title { font-size: 14px; font-weight: 600; color: var(--text); margin: 0; }
 .caja-movements-sub   { font-size: 11px; color: var(--text-xs); }
 .caja-movements-tabs  { padding: 0 20px; }
-.caja-movements-table { padding: 6px 0 0; }
+.caja-movements-table { min-width: 0; padding: 8px 16px 14px; }
+.caja-movements-table app-table { display: block; min-width: 0; }
+:host ::ng-deep .caja-movements-table .p-datatable { border: 1px solid var(--color-border); border-radius: var(--radius-md); overflow: hidden; background: var(--color-surface); }
 
 :host ::ng-deep .caja-movements-tabs .p-tabmenu .p-tabmenu-nav {
   background: transparent !important; border: none !important; gap: 2px;
@@ -568,13 +597,13 @@
 }
 
 .caja-account-card__heading { color: var(--color-text-muted, #64748b); font-size: 12px; }
-.caja-account-card__heading i { color: var(--color-primary, #00a96b); }
+.caja-account-card__heading i { color: var(--color-primary); }
 .caja-account-card__heading strong { flex: 1; color: var(--color-text, #0f172a); }
 .caja-account-card__heading span { font-size: 10px; }
-.caja-account-card__balance { display: block; margin: 8px 0 12px; color: var(--color-primary, #00a96b); font-size: 20px; }
+.caja-account-card__balance { display: block; margin: 8px 0 12px; color: var(--color-primary); font-size: 20px; }
 .caja-account-card__detail { flex-wrap: wrap; justify-content: flex-start; border-top: 1px solid var(--color-border, #e2e8f0); padding-top: 9px; color: var(--color-text-muted, #64748b); font-size: 10px; }
-.caja-account-card__in { color: var(--color-primary, #008c59); }
-.caja-account-card__out { color: #dc2626; }
+.caja-account-card__in { color: var(--color-primary); }
+.caja-account-card__out { color: var(--color-danger); }
 .caja-account-summary__empty { grid-column: 1 / -1; margin: 0; padding: 12px; color: var(--color-text-muted, #64748b); }
 
 
@@ -741,8 +770,18 @@
 
 .caja-summary-section { position: relative; }
 .caja-summary-section.is-locked > :not(.caja-summary-lock) {
-  filter: grayscale(.8);
-  opacity: .42;
+  pointer-events: none;
+  user-select: none;
+}
+.caja-body.is-locked > * {
+  filter: grayscale(.82);
+  opacity: .46;
+  pointer-events: none;
+  user-select: none;
+}
+.caja-card--movements.is-locked {
+  filter: grayscale(.82);
+  opacity: .46;
   pointer-events: none;
   user-select: none;
 }
@@ -806,33 +845,8 @@
 .caja-chart-tab.active:hover { background: var(--color-success-light) !important; }
 .caja-reload-btn { width: 36px; height: 36px; border-color: var(--color-border); }
 
-:host ::ng-deep .caja-movements-table .p-datatable .p-datatable-thead > tr > th {
-  background: var(--color-success-light) !important;
-  color: var(--color-success-text) !important;
-  border-color: var(--color-success-border) !important;
-  font-size: 11px;
-  font-weight: 700;
-}
-:host ::ng-deep .caja-movements-table .p-datatable .p-datatable-tbody > tr > td {
-  border-color: var(--color-border) !important;
-  color: var(--color-text) !important;
-}
-:host ::ng-deep .caja-movements-table .p-datatable .p-datatable-tbody > tr:nth-child(even) > td {
-  background: var(--color-bg) !important;
-}
-:host ::ng-deep .caja-movements-table .p-datatable .p-datatable-tbody > tr:hover > td {
-  background: var(--color-info-light) !important;
-}
-:host ::ng-deep .caja-movements-table .p-button:not(.p-button-text) {
-  border: 1px solid var(--color-info-border);
-  background: var(--color-info-light);
-  color: var(--color-info-text);
-}
-:host ::ng-deep .caja-movements-table .p-button:not(.p-button-text):hover {
-  border-color: var(--color-info);
-  background: color-mix(in srgb, var(--color-info-light) 55%, var(--color-info));
-  color: var(--color-info-text);
-}
+:host ::ng-deep .caja-movements-table .p-datatable .p-datatable-tbody > tr > td:last-child { text-align: right; }
+:host ::ng-deep .caja-movements-table .p-datatable .p-datatable-tbody > tr > td:last-child .p-tag { font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 @media (max-width: 1100px) {
   .caja-header-bar { align-items: flex-start; }
@@ -845,6 +859,9 @@
   .caja-account-config { min-height: 92px; }
   .cst-row { grid-template-columns: minmax(0, 1.5fr) minmax(92px, 1fr) minmax(92px, 1fr); }
   .cst-cell { min-width: 0; overflow-wrap: anywhere; }
+  .caja-movements-header { padding: 14px 16px 0; }
+  .caja-movements-tabs { padding: 0 10px; }
+  .caja-movements-table { padding: 6px 10px 12px; }
 }
 @media (max-width: 480px) {
   .caja-header-bar__right { grid-template-columns: 1fr; }

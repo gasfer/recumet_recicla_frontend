@@ -31,11 +31,23 @@ export const cashboxOperationGuard: CanActivateFn = async (_route, state) => {
   const states = await Promise.all(types.map(async type => {
     try {
       const response = await caja.getCajaAccounts(branchId, type).toPromise();
-      return { type, open: response?.session_state === 'OPEN' };
+      return { type, open: response?.session_state === 'OPEN', overdue: Boolean(response?.session?.is_overdue) };
     } catch {
-      return { type, open: false };
+      return { type, open: false, overdue: false };
     }
   }));
+
+  const overdueSession = states.find(item => item.overdue);
+  if (overdueSession) {
+    await Swal.fire({
+      icon: 'warning',
+      title: 'Cierre de caja pendiente',
+      text: `Tu Caja ${overdueSession.type} quedó abierta desde otro día. Debes realizar el arqueo y cerrarla antes de continuar.`,
+      confirmButtonText: 'Ir al cierre',
+      customClass: { container: 'swal-alert' },
+    });
+    return router.createUrlTree([overdueSession.type === 'MAYOR' ? '/caja/mayor' : '/caja/chica']);
+  }
 
   let selected: CashboxType | null = requestedType;
   if (!isAdmin) selected = 'CHICA';

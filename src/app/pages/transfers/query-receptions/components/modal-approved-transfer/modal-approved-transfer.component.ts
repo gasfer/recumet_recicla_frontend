@@ -32,7 +32,8 @@ export class ModalApprovedTransferComponent {
   }
 
  onDialogShow() {
-  this.productsService.getDifferenceProducts('', 100).subscribe({
+  this.approvedForm.patchValue({ date_received: new Date(), id_merma_product: '' });
+  this.productsService.getMermaProducts('', 100).subscribe({
     next: ({ products }) => this.mermaProducts.set(products || []),
     error: () => this.mermaProducts.set([]),
   });
@@ -55,6 +56,7 @@ export class ModalApprovedTransferComponent {
     id_transfer: ['',[Validators.required]],
     id_storage_received: [ '', [Validators.required]],
     date_received: [new Date(), [Validators.required]],
+    received_responsible: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(160)]],
     observations_received: ['', [ Validators.maxLength(500)]],
     id_merma_product: [''],
     details: this.fb.array([])
@@ -202,6 +204,8 @@ getTotalDiffClass(): string {
 }
 /******** */
   postApprovedTransfer() {
+  const registeredAt = new Date();
+  this.approvedForm.patchValue({ date_received: registeredAt });
     this.roundReceivedQuantitiesUp();
     this.approvedForm.markAllAsTouched();
     this.approvedForm.patchValue({id_transfer:this.id_transfer})
@@ -216,7 +220,7 @@ getTotalDiffClass(): string {
     if (invalidDetail) {
       Swal.fire({
         title: 'Cantidad recibida inválida',
-        text: 'Ingrese un número mayor o igual a cero, con hasta 4 decimales.',
+        text: `Ingrese un número mayor o igual a cero, con hasta ${this.decimalFormat.decimals()} decimales, según la configuración de Empresa.`,
         icon: 'warning',
         customClass: { container: 'swal-alert' },
       });
@@ -229,7 +233,8 @@ getTotalDiffClass(): string {
     const payload = {
       id_transfer: formValue.id_transfer,
       id_storage_received: formValue.id_storage_received,
-      date_received: formValue.date_received,
+    date_received: registeredAt.toISOString(),
+      received_responsible: formValue.received_responsible,
       observations_received: formValue.observations_received,
       id_merma_product: this.hasShortage() ? Number(formValue.id_merma_product) : null,
       details: formValue.details.map((d: any) => ({
@@ -280,6 +285,7 @@ getTotalDiffClass(): string {
     this.approvedForm.reset({
       id_transfer: '',
       date_received: new Date(),
+      received_responsible: '',
       id_storage_received: '',
       observations_received: '',
       id_merma_product: '',
@@ -306,7 +312,8 @@ getTotalDiffClass(): string {
     if (!control?.touched || !control.errors) return '';
     if (control.errors['required']) return `Debe completar ${label.toLowerCase()}.`;
     if (control.errors['min'] && label === 'La cantidad recibida') return 'La cantidad recibida no puede ser negativa.';
-    if (control.errors['maxlength']) return `${label} no puede superar 500 caracteres.`;
+    if (control.errors['maxlength']) return `${label} no puede superar ${label.includes('responsable') ? 160 : 500} caracteres.`;
+    if (control.errors['minlength']) return `${label} debe tener al menos 3 caracteres.`;
     return `Revise ${label.toLowerCase()}.`;
   }
 }

@@ -7,7 +7,8 @@ import Swal from 'sweetalert2';
 import { Sucursal } from 'src/app/pages/managements/interfaces/sucursales.interface';
 import { SucursalesService } from 'src/app/pages/managements/services/sucursales.service';
 import { TransferReviewService } from 'src/app/services/transfer-review.service';
-import { timeout } from 'rxjs';
+import { firstValueFrom, timeout } from 'rxjs';
+import { CajaService } from 'src/app/pages/caja/services/caja.service';
 
 @Component({
   selector: 'app-login',
@@ -29,6 +30,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   showWorkContext = signal(false);
   sucursalService   = inject(SucursalesService);
   transferReviewService = inject(TransferReviewService);
+  cajaService = inject(CajaService);
 
   loginForm: FormGroup = this.fb.group({
     email: [localStorage.getItem('email') || '', [ Validators.required, Validators.pattern(this.validatorsService.emailPattern())]],
@@ -147,9 +149,42 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.startLoading('Preparando tu espacio de trabajo…');
     this.showWorkContext.set(false);
     try {
+      await firstValueFrom(this.authService.updateSessionContext(Number(id_sucursal)));
       this.validatorsService.reload_sucursal_storages$.next(true);
       this.transferReviewService.beginSession();
-      const entered = await this.router.navigateByUrl('/');
+      const openedSessions = await this.findOpenCashboxSessions(Number(id_sucursal));
+      const overdueSession = openedSessions.find(session => session.is_overdue);
+      let destination = '/';
+
+      if (overdueSession) {
+        await Swal.fire({
+          icon: 'warning',
+          title: 'Tienes un cierre de Caja pendiente',
+          text: `La Caja ${overdueSession.cashbox_type} de esta sucursal sigue abierta desde ${this.formatOpenedDay(overdueSession.opened_day)}. Debes realizar el arqueo y cerrarla antes de comenzar a operar.`,
+          confirmButtonText: 'Ir a cerrar Caja',
+          allowOutsideClick: false,
+          allowEscapeKey: false,
+          customClass: { container: 'swal-alert' },
+        });
+        destination = overdueSession.cashbox_type === 'MAYOR' ? '/caja/mayor' : '/caja/chica';
+      } else if (openedSessions.length) {
+        const details = openedSessions.map(session =>
+          `Caja ${session.cashbox_type}: abierta el ${this.formatOpenedDay(session.opened_day)}`
+        ).join('<br>');
+        const choice = await Swal.fire({
+          icon: 'info',
+          title: 'Tienes una Caja abierta',
+          html: `${details}<br><br>¿Deseas revisar tus saldos y movimientos?`,
+          confirmButtonText: 'Ir a mi Caja',
+          denyButtonText: 'Continuar al sistema',
+          showDenyButton: true,
+          allowOutsideClick: false,
+          customClass: { container: 'swal-alert' },
+        });
+        if (choice.isConfirmed) destination = openedSessions[0].cashbox_type === 'MAYOR' ? '/caja/mayor' : '/caja/chica';
+      }
+
+      const entered = await this.router.navigateByUrl(destination);
       if (!entered) {
         this.finishLoading();
         this.showWorkContext.set(true);
@@ -165,6 +200,33 @@ export class LoginComponent implements OnInit, OnDestroy {
     } finally {
       this.finishLoading();
     }
+  }
+
+  private async findOpenCashboxSessions(branchId: number): Promise<Array<{ cashbox_type: 'CHICA' | 'MAYOR'; is_overdue: boolean; opened_day: string }>> {
+    const types = this.availableCashboxTypes();
+    if (!types.length || !this.cajaService) return [];
+    const responses = await Promise.all(types.map(type =>
+      this.cajaService.getCajaAccounts(branchId, type).pipe(timeout({ first: 8000 })).toPromise().catch(() => null)
+    ));
+    return responses.flatMap((response, index) => response?.session_state === 'OPEN' && response.session
+      ? [{ cashbox_type: types[index], is_overdue: response.session.is_overdue, opened_day: response.session.opened_day }]
+      : []);
+  }
+
+  private availableCashboxTypes(): Array<'CHICA' | 'MAYOR'> {
+    const user = this.authService?.getUser;
+    if (!user) return [];
+    if (user.role === 'ADMINISTRADOR') return ['CHICA', 'MAYOR'];
+    const modules = (user.assign_permission || []).filter(permission => permission.view || permission.create)
+      .map(permission => String(permission.module || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, ''));
+    const types: Array<'CHICA' | 'MAYOR'> = [];
+    if (user.role === 'LIQUIDACION_CAJA' || modules.some(module => ['CAJA', 'CAJACHICA'].includes(module))) types.push('CHICA');
+    if (modules.includes('CAJAMAYOR')) types.push('MAYOR');
+    return types;
+  }
+
+  private formatOpenedDay(day?: string): string {
+    return day && /^\d{4}-\d{2}-\d{2}$/.test(day) ? day.split('-').reverse().join('-') : 'un día anterior';
   }
 
   cancelWorkContext() {

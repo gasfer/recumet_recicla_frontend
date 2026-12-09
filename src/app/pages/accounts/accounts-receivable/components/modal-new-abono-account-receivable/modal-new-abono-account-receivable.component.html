@@ -72,7 +72,7 @@
             </div>
             <div class="erp-field" *ngIf="canChooseMajorCashbox">
                 <label class="erp-label required">Caja destino del cobro</label>
-                <p-dropdown [options]="cashboxOptions" optionLabel="name" optionValue="code" formControlName="cashbox_type" appendTo="body" class="erp-input w-full"></p-dropdown>
+                <p-dropdown [options]="cashboxOptions" optionLabel="name" optionValue="code" formControlName="cashbox_type" (onChange)="onCashboxTypeChange()" appendTo="body" class="erp-input w-full"></p-dropdown>
             </div>
             <div class="erp-field">
                 <label class="erp-label">Concepto</label>
@@ -93,19 +93,21 @@
         <div *ngIf="abonoForm.get('type_payment')?.value != 'EFECTIVO'" class="erp-form-grid mb-3 animated fadeInDown">
             <div class="erp-field">
                 <label class="erp-label required">Banco</label>
-                <p-dropdown [options]="banks()"
-                    placeholder="Selecciona una opción"
-                    optionLabel="name"
-                    optionValue="id"
+                <p-dropdown [options]="cashboxBankOptions()"
+                    placeholder="Selecciona una cuenta habilitada"
+                    optionLabel="label"
+                    optionValue="id_cuenta"
                     appendTo="body"
                     [virtualScrollItemSize]="38" [lazy]="true"
-                    formControlName="id_bank"
+                    formControlName="id_cashbox_account"
+                    (onChange)="selectCashboxBankAccount()"
                     class="erp-input w-full"
-                    [class.ng-dirty]="validatorsService.inputValid('id_bank',abonoForm)">
+                    [class.ng-dirty]="validatorsService.inputValid('id_cashbox_account',abonoForm)">
                 </p-dropdown>
-                <small *ngIf="validatorsService.inputValid('id_bank',abonoForm)" class="erp-error-msg">
-                    {{ validatorsService.inputValidMessage("id_bank",abonoForm) }}
+                <small *ngIf="validatorsService.inputValid('id_cashbox_account',abonoForm)" class="erp-error-msg">
+                    {{ validatorsService.inputValidMessage("id_cashbox_account",abonoForm) }}
                 </small>
+                <small *ngIf="cashboxBankOptions().length === 0" class="erp-help-text">No hay cuentas bancarias habilitadas para esta Caja y sucursal.</small>
             </div>
             <div class="erp-field">
                 <label class="erp-label">

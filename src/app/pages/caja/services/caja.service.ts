@@ -24,8 +24,11 @@ export class CajaService {
     const url = `${base_url}/caja_small/totales?id_sucursal=${id_sucursal}&cashbox_type=${cashboxType}`;
     return this.http.get<GetAllTotalesMovements>(url);
   }
-  getCajaAccounts(id_sucursal: number, cashboxType: 'CHICA'|'MAYOR' = this.cashboxType): Observable<{ok: boolean; id_caja_small: number | null; session_state: string; session: {id:number; date_apertura:string; responsible:string; cashbox_type:string} | null; branch?: {name:string; city:string}; accounts: CajaAccountSummary[]; totalsByCurrency: CajaCurrencySummary[]}> {
-    return this.http.get<{ok: boolean; id_caja_small: number | null; session_state: string; session: {id:number; date_apertura:string; responsible:string; cashbox_type:string} | null; branch?: {name:string; city:string}; accounts: CajaAccountSummary[]; totalsByCurrency: CajaCurrencySummary[]}>(`${base_url}/caja_small/accounts`, { params: new HttpParams().set('id_sucursal', id_sucursal).set('cashbox_type', cashboxType) });
+  getCajaAccounts(id_sucursal: number, cashboxType: 'CHICA'|'MAYOR' = this.cashboxType): Observable<{ok: boolean; id_caja_small: number | null; session_state: string; session: {id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; cashbox_type:string; is_overdue:boolean; opened_day:string} | null; branchSession: {id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; cashbox_type:string; is_overdue:boolean; opened_day:string} | null; branch?: {name:string; city:string}; accounts: CajaAccountSummary[]; totalsByCurrency: CajaCurrencySummary[]}> {
+    return this.http.get<{ok: boolean; id_caja_small: number | null; session_state: string; session: {id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; cashbox_type:string; is_overdue:boolean; opened_day:string} | null; branchSession: {id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; cashbox_type:string; is_overdue:boolean; opened_day:string} | null; branch?: {name:string; city:string}; accounts: CajaAccountSummary[]; totalsByCurrency: CajaCurrencySummary[]}>(`${base_url}/caja_small/accounts`, { params: new HttpParams().set('id_sucursal', id_sucursal).set('cashbox_type', cashboxType) });
+  }
+  getCajaPaymentAccounts(id_sucursal: number, cashboxType: 'CHICA'|'MAYOR'): Observable<{ok:boolean; cashbox_type:'CHICA'|'MAYOR'; id_caja_small:number|null; session_state:string; accounts:CajaPaymentAccount[]}> {
+    return this.http.get<{ok:boolean; cashbox_type:'CHICA'|'MAYOR'; id_caja_small:number|null; session_state:string; accounts:CajaPaymentAccount[]}>(`${base_url}/caja_small/payment-accounts`, { params: new HttpParams().set('id_sucursal', id_sucursal).set('cashbox_type', cashboxType) });
   }
   getExpenseCategories(): Observable<{ok: boolean; categories: {id:number; name:string}[]}> {
     return this.http.get<{ok: boolean; categories: {id:number; name:string}[]}>(`${base_url}/caja_small/expense-categories`, { params: new HttpParams().set('cashbox_type', this.cashboxType) });
@@ -65,9 +68,9 @@ export class CajaService {
   getExpenseAttachment(id_gasto:number, id_adjunto:number): Observable<Blob> {
     return this.http.get(`${base_url}/caja_small/expenses/${id_gasto}/attachments/${id_adjunto}`, { responseType: 'blob' });
   }
-  postOpenCaja(id_sucursal:number, monto:number, balances?: {id_cuenta:number; opening_amount:number}[], cashboxType: 'CHICA'|'MAYOR' = this.cashboxType){
+  postOpenCaja(id_sucursal:number, monto:number, balances?: {id_cuenta:number; opening_amount:number}[], cashboxType: 'CHICA'|'MAYOR' = this.cashboxType): Observable<{ok:boolean; msg:string; id_caja_small:number; balances:any[]; reopened?:boolean; previous_session_id?:number|null}>{
     const url = `${base_url}/caja_small/open`;
-    return this.http.post(url,{id_sucursal,monto_apertura:monto,cashbox_type:cashboxType, ...(balances ? {balances} : {})});
+    return this.http.post<{ok:boolean; msg:string; id_caja_small:number; balances:any[]; reopened?:boolean; previous_session_id?:number|null}>(url,{id_sucursal,monto_apertura:monto,cashbox_type:cashboxType, ...(balances ? {balances} : {})});
   }
   putCierreCaja(id_sucursal:number, monto:number, balances?: {id_cuenta:number; counted_amount:number}[], observations?: string){
     const url = `${base_url}/caja_small/close`;
@@ -127,6 +130,14 @@ export class CajaService {
     return this.http.get(`${base_url}/caja_small/export_excel/${id_caja_small}`, { responseType: 'blob' });
   }
 
+  getConsolidatedCashReport(format: 'pdf' | 'xlsx', params: Record<string, string | number>): Observable<Blob> {
+    const queryParams: Record<string, string> = {};
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') queryParams[key] = String(value);
+    });
+    return this.http.get(`${base_url}/caja_small/report/history.${format}`, { params: queryParams, responseType: 'blob' });
+  }
+
   exportCajaExcel(id_caja_small: number): void {
     Swal.fire({ title: 'Generando Excel…', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
     this.getExportCajaExcel(id_caja_small).subscribe({
@@ -149,10 +160,22 @@ export interface CajaAccountSummary {
   name: string;
   type: 'CASH' | 'BANK' | 'QR';
   currency: string;
+  id_bank?: number | null;
+  account_reference?: string | null;
   opening_amount: number;
   inflows: number;
   outflows: number;
   expected_amount: number;
+}
+
+export interface CajaPaymentAccount {
+  id_cuenta:number;
+  id_bank:number|null;
+  code:string;
+  name:string;
+  account_reference:string|null;
+  type:'BANK'|'QR';
+  currency:string;
 }
 
 export interface CajaCurrencySummary {

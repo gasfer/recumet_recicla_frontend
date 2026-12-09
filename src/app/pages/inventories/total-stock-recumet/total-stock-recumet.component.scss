@@ -34,7 +34,7 @@
     border: 1px solid var(--color-border);
     border-radius: 999px;
     background: var(--color-success-light);
-    color: var(--color-success);
+    color: var(--color-success-text);
     font-size: .68rem;
     line-height: 1.25;
   }
@@ -67,13 +67,6 @@
   border-radius: var(--radius-lg) !important;
   background: var(--color-surface) !important;
 }
-:host ::ng-deep .stock-total-filter-card .stock-filter-accordion .p-accordion-header,
-:host ::ng-deep .stock-total-filter-card .stock-filter-accordion .p-accordion-header-link {
-  border-radius: var(--radius-lg) !important;
-}
-:host ::ng-deep .stock-total-filter-card .stock-filter-accordion .p-accordion-tab-active .p-accordion-header-link {
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0 !important;
-}
 :host ::ng-deep .stock-total-filter-card .stock-filter-accordion .p-accordion-content {
   border: 0 !important;
   border-radius: 0 0 var(--radius-lg) var(--radius-lg) !important;
@@ -93,9 +86,9 @@
 
 :host ::ng-deep app-table.stock-total-table .p-datatable-thead > tr > th {
   padding: .42rem .55rem !important;
-  border-color: var(--color-primary) !important;
-  background: var(--color-primary) !important;
-  color: var(--color-primary-on) !important;
+  border-color: var(--color-table-header) !important;
+  background: var(--color-table-header) !important;
+  color: var(--color-table-header-text) !important;
   line-height: 1.2;
   font-weight: 700;
   vertical-align: middle;
@@ -164,8 +157,8 @@
 .stock-branch-totals { border: 1px solid var(--color-border) !important; border-radius: var(--radius-lg) !important; background: var(--color-surface) !important; }
 .stock-branch-totals .table { color: var(--color-text); }
 .stock-branch-totals .table > :not(caption) > * > * { padding: .4rem .6rem !important; border-color: var(--color-border-subtle) !important; }
-.stock-branch-totals .table thead tr { background: var(--color-primary) !important; color: var(--color-primary-on) !important; }
-.stock-branch-totals .table thead th { background: var(--color-primary) !important; color: var(--color-primary-on) !important; font-size: .74rem; }
+.stock-branch-totals .table thead tr { background: var(--color-table-header) !important; color: var(--color-table-header-text) !important; }
+.stock-branch-totals .table thead th { background: var(--color-table-header) !important; color: var(--color-table-header-text) !important; font-size: .74rem; }
 .stock-branch-totals .table tbody tr > * { background: var(--color-surface) !important; color: var(--color-text); transition: background-color var(--transition-fast); }
 .stock-branch-totals .table tbody tr:nth-child(even) > * { background: color-mix(in srgb, var(--color-primary) 2.5%, var(--color-surface)) !important; }
 .stock-branch-totals .table tbody tr:hover > * { background: var(--color-table-row-hover) !important; }

@@ -30,6 +30,7 @@ export interface OutputBig {
 }
 export interface OutputData {
     cashbox_type?:   'CHICA' | 'MAYOR';
+    id_cashbox_account?: number | null;
     type_output:    string;
     type_voucher:   string;
     type_registry:  string;

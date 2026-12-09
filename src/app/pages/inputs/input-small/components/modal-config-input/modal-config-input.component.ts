@@ -7,8 +7,8 @@ import { ValidatorsService } from 'src/app/services/validators.service';
   selector: 'app-modal-config-input',
   templateUrl: './modal-config-input.component.html',
   styles: [`
-    :host ::ng-deep .purchase-config-dialog .p-dialog-header { background:var(--color-table-header); color:var(--color-text-inverse); }
-    :host ::ng-deep .purchase-config-dialog .p-dialog-title { color:var(--color-text-inverse); }
+:host ::ng-deep .purchase-config-dialog .p-dialog-header { background:var(--color-table-header); color:var(--color-table-header-text); }
+:host ::ng-deep .purchase-config-dialog .p-dialog-title { color:var(--color-header-modal-text); }
     .purchase-config-options { padding:.65rem .8rem!important; }
     .purchase-config-options .field-checkbox { margin:0; min-height:34px; padding:.3rem .1rem!important; border-bottom:1px solid var(--color-border); }
     .purchase-config-options .field-checkbox:last-child { border-bottom:0; }

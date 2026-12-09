@@ -76,7 +76,15 @@ export class ModalAssignSucursalesComponent implements OnInit , OnDestroy{
         this.userService.save$.next(true);
         this.loading.set(false);
       },
-      error: (err) => this.loading.set(false)
+      error: (err) => {
+        this.loading.set(false);
+        Swal.fire({
+          title: 'No se asignaron las sucursales',
+          text: err?.error?.errors?.[0]?.msg ?? 'Verifica las asignaciones e inténtalo nuevamente.',
+          icon: 'error',
+          showClass: { popup: 'animated animate fadeInDown' },
+        });
+      }
     })
   }
 

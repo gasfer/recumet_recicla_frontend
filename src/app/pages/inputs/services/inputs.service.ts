@@ -310,10 +310,20 @@ getPurchaseReportPdf(params: FormSearchInputs, field_sort: string = 'date_vouche
         this.voucherPrintInProgress = false;
         Swal.close();
         console.error('Error al generar la boleta:', err);
-        const message = err?.name === 'TimeoutError'
-          ? 'El servidor tardó demasiado en responder. Intente nuevamente; no es necesario reiniciar la página.'
-          : 'Verifique su conexión e intente nuevamente.';
-        void Swal.fire('No se pudo generar la boleta', message, 'error');
+        const serverMessage = err?.error?.errors?.map((item: any) => item?.msg).filter(Boolean).join('\n')
+          || err?.error?.msg
+          || '';
+        const reason = err?.name === 'TimeoutError'
+          ? 'El servidor tardó demasiado en generar el PDF.'
+          : serverMessage || (err?.status === 0
+            ? 'No se recibió respuesta del servidor al solicitar el PDF.'
+            : `El servidor no pudo generar el PDF${err?.status ? ` (HTTP ${err.status})` : ''}.`);
+        void Swal.fire({
+          title: `Compra #${id_input} registrada; boleta no generada`,
+          text: `${reason} La compra ya quedó guardada. No la registre otra vez; puede reintentar la impresión desde Gestión de Compras.`,
+          icon: 'warning',
+          customClass: { container: 'swal-alert' },
+        });
       }
     });
   }

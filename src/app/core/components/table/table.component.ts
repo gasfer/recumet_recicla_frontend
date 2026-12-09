@@ -473,7 +473,7 @@ export class TableComponent implements OnInit, OnDestroy, OnChanges {
   @Input() responsiveStrategy: 'stack' | 'scroll' = 'stack';
 
   get responsiveTableClass(): string {
-    return `p-datatable-sm p-datatable-striped animated fadeIn app-table--${this.responsiveStrategy} ${this.responsiveStrategy === 'scroll' ? 'app-table-scroll' : ''}`.trim();
+    return `p-datatable-sm p-datatable-striped animated fadeIn erp-operational-table app-table--${this.responsiveStrategy} ${this.responsiveStrategy === 'scroll' ? 'app-table-scroll' : ''}`.trim();
   }
   @Output() rows!: number;
   @Output() rows$: EventEmitter<{ rows: number, page: number }> = new EventEmitter;
@@ -602,6 +602,15 @@ export class TableComponent implements OnInit, OnDestroy, OnChanges {
     }
     if (colField.isTextArray) { valReturn = valReturn?.join('\n'); }
     return valReturn;
+  }
+
+  isProviderEditing(rowData: any): boolean {
+    return Boolean(rowData?.editing_user);
+  }
+
+  isProviderNameColumn(col: ColsTable): boolean {
+    return col.isProviderIdentity === true || col.field2 === 'full_names'
+      || col.field === 'full_names' || (Array.isArray(col.field) && col.field.includes('full_names'));
   }
 
   getRowData2(rowData: any, colField: any) {

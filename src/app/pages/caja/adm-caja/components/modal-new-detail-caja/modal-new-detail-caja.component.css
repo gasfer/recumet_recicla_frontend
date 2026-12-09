@@ -135,16 +135,16 @@
 .caja-expense-form input[pInputText],
 .caja-expense-form ::ng-deep .p-dropdown,
 .caja-expense-form ::ng-deep .p-calendar .p-inputtext,
-.caja-expense-form ::ng-deep .p-inputnumber-input { min-height: 36px; }
+.caja-expense-form ::ng-deep .p-inputnumber-input { min-height: var(--field-height-table); }
 .caja-expense-form .p-error,
 .caja-expense-form .hint { display: block; margin-top: 3px; font-size: 10px; line-height: 1.35; }
 .caja-expense-form .p-error { color: var(--color-danger-text); }
 .caja-expense-form .hint { color: var(--color-text-muted); }
 .caja-expense-form textarea[pInputTextarea] { min-height: 64px; resize: vertical; }
 .caja-expense-form ::ng-deep .p-selectbutton { display: flex; flex-wrap: wrap; width: 100%; }
-.caja-expense-form ::ng-deep .p-selectbutton .p-button { flex: 1 1 auto; min-height: 36px; padding: 7px 10px; font-size: 11px; }
+.caja-expense-form ::ng-deep .p-selectbutton .p-button { flex: 1 1 auto; min-height: var(--button-height); padding: 7px 10px; font-size: 11px; }
 .caja-expense-form ::ng-deep .p-fileupload-basic { width: 100%; }
-.caja-expense-form ::ng-deep .p-fileupload-basic .p-button { min-height: 36px; }
+.caja-expense-form ::ng-deep .p-fileupload-basic .p-button { min-height: var(--button-height); }
 
 :host ::ng-deep .caja-expense-dialog.p-dialog {
   max-height: calc(100dvh - 24px);
@@ -254,7 +254,7 @@
 .personnel-option strong { color: var(--color-text); font-size: 12px; }
 .personnel-option small { color: var(--color-text-muted); font-size: 10px; }
 :host ::ng-deep .plant-personnel-dialog.p-dialog { max-height: calc(100dvh - 24px); border-radius: 15px; overflow: hidden; }
-:host ::ng-deep .plant-personnel-dialog .p-dialog-header { padding: 14px 18px; background: var(--color-action-primary); color: #fff; }
+:host ::ng-deep .plant-personnel-dialog .p-dialog-header { padding: 14px 18px; background: var(--color-action-primary); color: var(--color-action-primary-text); }
 :host ::ng-deep .plant-personnel-dialog .p-dialog-content { padding: 14px 18px; background: var(--color-bg); }
 :host ::ng-deep .plant-personnel-dialog .p-dialog-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 10px 18px; border-top: 1px solid var(--color-border); background: var(--color-surface); }
 .plant-personnel-form { display: grid; gap: 10px; }
@@ -266,16 +266,16 @@
 .plant-personnel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; }
 .plant-personnel-grid .erp-field { display: grid; min-width: 0; gap: 4px; }
 .plant-personnel-grid .erp-field > label { color: var(--color-text-secondary); font-size: 10px; font-weight: 650; }
-.plant-personnel-grid .erp-field input[pInputText], .plant-personnel-grid .erp-field textarea[pInputTextarea] { width: 100%; min-height: 36px; border-color: var(--color-border); background: var(--color-surface); color: var(--color-text); }
+.plant-personnel-grid .erp-field input[pInputText], .plant-personnel-grid .erp-field textarea[pInputTextarea] { width: 100%; min-height: var(--field-height-table); border-color: var(--color-border); background: var(--color-surface); color: var(--color-text); }
 .plant-personnel-grid .erp-field textarea[pInputTextarea] { min-height: 54px; resize: vertical; }
 .plant-personnel-grid .span-2 { grid-column: span 2; }
-.plant-personnel-grid ::ng-deep .p-multiselect { width: 100%; min-height: 36px; border-color: var(--color-border); background: var(--color-surface); color: var(--color-text); }
+.plant-personnel-grid ::ng-deep .p-multiselect { width: 100%; min-height: var(--field-height-table); border-color: var(--color-border); background: var(--color-surface); color: var(--color-text); }
 .plant-personnel-grid ::ng-deep .p-multiselect-label { padding: 7px 10px; font-size: 11px; }
 .plant-personnel-grid ::ng-deep .p-multiselect-token { padding: 3px 6px; background: var(--color-success-soft); color: var(--color-success-text); font-size: 10px; }
 .plant-personnel-grid ::ng-deep .p-multiselect.p-focus { border-color: var(--color-info); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-info) 14%, transparent); }
 .optional-label { margin-left: auto; padding: 3px 7px; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-text-muted); font-size: 9px; font-weight: 500; }
-.personnel-modal-cancel, .personnel-modal-save { display: inline-flex; min-height: 36px; align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
-.personnel-modal-save { border-color: var(--color-success-border); background: var(--color-success); color: var(--color-text-inverse, #fff); }
+.personnel-modal-cancel, .personnel-modal-save { display: inline-flex; min-height: var(--button-height); align-items: center; gap: 7px; padding: 7px 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-text); font: inherit; font-size: 11px; font-weight: 700; cursor: pointer; }
+.personnel-modal-save { border-color: var(--color-success-border); background: var(--color-success); color: var(--color-action-primary-text); }
 .personnel-modal-save:disabled { cursor: wait; opacity: .65; }
 .personnel-check { display:flex; align-items:center; gap:7px; color:var(--color-text-secondary); font-size:10px; font-weight:600; }
 .personnel-check input,.personnel-document-grid input { accent-color:var(--color-action-primary); }

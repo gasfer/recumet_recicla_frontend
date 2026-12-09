@@ -184,7 +184,7 @@ export class SessionManagementService {
         title: 'Horario de Turno Finalizado',
         text: 'Tu turno de trabajo asignado ha concluido. El sistema cerrará tu sesión por seguridad.',
         icon: 'info',
-        confirmButtonColor: '#556ee6',
+        confirmButtonColor: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim() || '#00B875',
         confirmButtonText: 'Entendido'
       }).then(() => {
         this.authService.logout();
@@ -200,7 +200,7 @@ export class SessionManagementService {
         title: 'Sesión Finalizada',
         text: message,
         icon: 'info',
-        confirmButtonColor: '#556ee6',
+        confirmButtonColor: getComputedStyle(document.documentElement).getPropertyValue('--color-primary').trim() || '#00B875',
         confirmButtonText: 'Aceptar'
       });
     });

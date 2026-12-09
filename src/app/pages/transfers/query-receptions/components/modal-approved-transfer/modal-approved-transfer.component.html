@@ -25,18 +25,18 @@
                 </div>
                 <div class="erp-field">
                     <label class="erp-label required" for="reception-date">Fecha de registro</label>
-                    <p-calendar
-                        inputId="reception-date" class="erp-input w-full"
-                        formControlName="date_received"
-                        appendTo="body"
-                        dateFormat="dd/mm/yy"
-                        [showIcon]="true"
-                        [showTime]="true"
-                        [hourFormat]="'24'"
-                        [class.ng-dirty]="validatorsService.inputValid('date_received',approvedForm)">
-                    </p-calendar>
-                    <small *ngIf="fieldError(approvedForm.get('date_received'), 'La fecha de recepción')" class="erp-error-msg" role="alert">
-                        {{ fieldError(approvedForm.get('date_received'), 'La fecha de recepción') }}
+                    <input id="reception-date" pInputText
+                        [value]="approvedForm.get('date_received')?.value | date:'dd/MM/yyyy HH:mm:ss'"
+                        class="erp-input w-full transfer-date-readonly" readonly aria-readonly="true" />
+                </div>
+                <div class="erp-field">
+                    <label class="erp-label required" for="reception-responsible">Responsable de recepción y pesaje</label>
+                    <input id="reception-responsible" pInputText class="erp-input w-full"
+                        formControlName="received_responsible" maxlength="160"
+                        placeholder="Persona que recibe y pesa la carga"
+                        [class.ng-dirty]="!!fieldError(approvedForm.get('received_responsible'), 'El responsable de recepcion')" />
+                    <small *ngIf="fieldError(approvedForm.get('received_responsible'), 'El responsable de recepcion')" class="erp-error-msg" role="alert">
+                        {{ fieldError(approvedForm.get('received_responsible'), 'El responsable de recepcion') }}
                     </small>
                 </div>
                 <div class="erp-field erp-col-full">
@@ -81,7 +81,7 @@
                 <span class="erp-counter-chip">{{ detailsFormArray.length }} productos</span>
             </div>
             <div class="reception-table-scroll" tabindex="0" aria-label="Tabla de productos recibidos; desplácese horizontalmente para ver todas las columnas">
-                <table class="reception-approval-table">
+                <table class="reception-approval-table erp-operational-table">
                     <thead>
                         <tr>
                             <th scope="col">Producto</th>
@@ -111,10 +111,13 @@
                                     [minFractionDigits]="decimalFormat.decimals()"
                                     [maxFractionDigits]="decimalFormat.decimals()"
                                     [showButtons]="true"
+                                    [step]="decimalFormat.minimumQuantity"
                                     decrementButtonClass="p-button-secondary"
                                     incrementButtonClass="p-button-primary"
                                     [placeholder]="decimalFormat.format(0)"
                                     [min]="0"
+                                    [pTooltip]="'La recepción admite hasta ' + decimalFormat.decimals() + ' posiciones decimales, según Empresa.'"
+                                    tooltipPosition="top"
                                     [class.ng-dirty]="group.get('quantity_received')?.invalid" class="w-full"></p-inputNumber>
                                 <small *ngIf="fieldError(group.get('quantity_received'), 'La cantidad recibida')" class="erp-error-msg" role="alert">
                                     {{ fieldError(group.get('quantity_received'), 'La cantidad recibida') }}

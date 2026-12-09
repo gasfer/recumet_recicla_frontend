@@ -74,6 +74,12 @@ export class TransferReviewTraceComponent {
 
   readonly reconciliationCases: ReconciliationCase[] = [
     {
+      label: 'Cierre histórico: diferencia ya igualada; sin movimiento de inventario',
+      value: 'DIFERENCIA_VERIFICADA_SISTEMA',
+      action: 'Solo para diferencias históricas cuyo saldo ya fue verificado e igualado. Cierra la pendiente sin modificar Stock ni Kardex.',
+      references: [],
+    },
+    {
       label: 'Diferencia de peso entre balanzas',
       value: 'DIFERENCIA_BALANZAS',
       action: 'Primero realice la clasificación o el traslado que regulariza los kilos. Después registre su número para que el sistema lo verifique.',

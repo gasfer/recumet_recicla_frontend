@@ -98,7 +98,7 @@
     </ng-template>
 
     <ng-template pTemplate="body" let-rowData let-columns="columns" let-rowIndex="rowIndex">
-      <tr *ngIf="!loading" class="erp-table-row">
+      <tr *ngIf="!loading" class="erp-table-row" [ngClass]="{'provider-editing-row': isProviderEditing(rowData)}">
         <td *ngFor="let col of columns" ngClass="tdwith" [style]="col.style"
             [class.app-table-action-column]="col.isButton"
             [class.erp-table-cell-center]="col.class === 'erp-table-cell-center'"
@@ -174,7 +174,7 @@
                   [ngClass]="'app-table-provider__code--' + (getRowData(rowData,col) || 'x').toString().toLowerCase()">
               {{ getRowData(rowData,col) || '?' }}
             </span>
-            <span class="app-table-provider__name">{{ getRowData2(rowData,col) }}</span>
+            <span class="app-table-provider__name" [ngClass]="{'provider-editing-name': isProviderEditing(rowData)}">{{ getRowData2(rowData,col) }}</span>
           </div>
 
           <div *ngIf="col.isImg">
@@ -245,7 +245,8 @@
 
           <div *ngIf="!col.isLink && !col.isDoubleValue && !col.isButton && !col.isArray
                       && !col.isTag && !col.isImg && !col.isText && !col.isValueUpdate && !col.isTextArray && !col.isSucursalBadge
-                      && !col.isInfoStack && !col.isReviewNotes && !col.isDocument && !col.isProviderIdentity && !col.isUserRole">
+                      && !col.isInfoStack && !col.isReviewNotes && !col.isDocument && !col.isProviderIdentity && !col.isUserRole"
+               [ngClass]="{'provider-editing-name': isProviderEditing(rowData) && isProviderNameColumn(col)}">
             {{ getRowData(rowData,col) }}
           </div>
         </td>
@@ -349,7 +350,7 @@
     </ng-template>
 
     <ng-template pTemplate="body" let-rowData let-columns="columns">
-      <tr *ngIf="!loading" class="rc-row">
+      <tr *ngIf="!loading" class="rc-row" [ngClass]="{'provider-editing-row': isProviderEditing(rowData)}">
         <td class="rc-cell">
           <div class="rc">
 
@@ -379,12 +380,12 @@
                 <div class="rc__field" [class.erp-table-cell-center]="col.class === 'erp-table-cell-center'"
                      *ngIf="!col.isButton && !col.isTag && !col.isImg && !col.isArray">
                   <span class="rc__label">{{ col.header }}</span>
-                  <span class="rc__value"
+                  <span class="rc__value" [ngClass]="{'provider-editing-name': isProviderEditing(rowData) && isProviderNameColumn(col)}"
                         *ngIf="!col.isLink && !col.isDoubleValue && !col.isValueUpdate
                                && !col.isTextArray && !col.isText">
                     {{ getRowData(rowData,col) }}
                   </span>
-                  <span class="rc__value app-u-white-space-pre-line-94badf9" *ngIf="col.isText || col.isTextArray"
+                  <span class="rc__value app-u-white-space-pre-line-94badf9" [ngClass]="{'provider-editing-name': isProviderEditing(rowData) && isProviderNameColumn(col)}" *ngIf="col.isText || col.isTextArray"
                        >
                     {{ getRowData(rowData,col) }}
                   </span>
@@ -540,7 +541,7 @@
 
     <!-- Grid de cards -->
     <div class="gc-grid" *ngIf="!loading">
-      <div class="gc-card" *ngFor="let rowData of data?.data">
+      <div class="gc-card" *ngFor="let rowData of data?.data" [ngClass]="{'provider-editing-row': isProviderEditing(rowData)}">
 
         <!-- â”€â”€ Zona imagen: click abre modal â”€â”€ -->
         <div class="gc-card__img-wrap" role="button" tabindex="0" aria-label="Abrir detalle"
@@ -589,7 +590,7 @@
           <ng-container *ngFor="let col of cols; let i = index">
 
             <!-- Nombre/título (col 0, excluye cod/img/btn/tag/array) -->
-            <p class="gc-card__title"
+            <p class="gc-card__title" [ngClass]="{'provider-editing-name': isProviderEditing(rowData) && isProviderNameColumn(col)}"
                *ngIf="i === 0 && !col.isButton && !col.isTag && !col.isImg && !col.isArray && !isCodField(col)">
               {{ getRowData(rowData,col) }}
             </p>

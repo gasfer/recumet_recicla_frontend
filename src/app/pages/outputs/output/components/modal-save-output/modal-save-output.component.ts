@@ -14,6 +14,7 @@ import { FormBuilder, FormGroup, UntypedFormGroup, Validators } from '@angular/f
 import { AuthService } from 'src/app/auth/auth.service';
 import { Scale } from 'src/app/pages/inventories/interfaces/scale.interface';
 import { Bank } from 'src/app/pages/managements/interfaces/bank.interface';
+import { CajaPaymentAccount, CajaService } from 'src/app/pages/caja/services/caja.service';
 import { NewOutputForm } from '../../../interfaces/output.interface';
 import Swal from 'sweetalert2';
 import { TransportCompanyService } from 'src/app/pages/managements/services/trasport-company.service';
@@ -36,6 +37,7 @@ import { ActivatedRoute } from '@angular/router';
 export class ModalSaveOutputComponent implements OnInit {
   outputService = inject(OutputService);
   bankService = inject(BankService);
+  cajaService = inject(CajaService);
   scalesService = inject(ScalesService);
   validatorsService = inject(ValidatorsService);
   decimalFormat = inject(DecimalFormatService);
@@ -106,6 +108,7 @@ export class ModalSaveOutputComponent implements OnInit {
   allCargoTrucks = signal<CargoTruck[]>([]);
   cargoTrucksSelect = signal<CargoTruck[]>([]);
   banks = signal<Bank[]>([]);
+  cashboxAccounts = signal<CajaPaymentAccount[]>([]);
   blockedOutputCredit = signal(false);
   loading = signal(false);
   types_registry = computed(() => this.outputService.types_registry());
@@ -140,6 +143,7 @@ export class ModalSaveOutputComponent implements OnInit {
       type_payment: ['EFECTIVO', [Validators.required]],
       comments: [null, []],
       id_bank: [null, []],
+      id_cashbox_account: [null, []],
       account_output: [null, []],
       status: ['ACTIVE'],
     }),
@@ -173,6 +177,7 @@ export class ModalSaveOutputComponent implements OnInit {
     );
     this.getAllScales();
     this.getAllBanks();
+    this.loadCashboxAccounts();
     this.getAllTrasportCompanies();
   }
 saveOutput() {
@@ -367,6 +372,8 @@ saveOutput() {
   }));
 
   const { output_data, output_big } = this.formOutput.getRawValue();
+  const selectedCashbox = String(this.route.snapshot.queryParamMap.get('cashbox_type') || 'CHICA').toUpperCase();
+  output_data.cashbox_type = selectedCashbox === 'MAYOR' ? 'MAYOR' : 'CHICA';
   delete output_big.id_transport_company;
 
   // 🔹 SIN FICHA → eliminar número
@@ -480,7 +487,7 @@ fieldError(path: string, label: string): string {
   selectTypePay() {
     const type_pay = this.formOutput.get('output_data.type_payment')?.value;
     this.formOutput.patchValue({
-      output_data: { account_output: null, id_bank: null },
+      output_data: { account_output: null, id_bank: null, id_cashbox_account: null },
     });
     if (type_pay != 'EFECTIVO') {
       this.formOutput
@@ -489,12 +496,15 @@ fieldError(path: string, label: string): string {
       this.formOutput
         .get('output_data.id_bank')
         ?.setValidators([Validators.required]);
+      this.formOutput.get('output_data.id_cashbox_account')?.setValidators([Validators.required]);
     } else {
       this.formOutput.get('output_data.account_output')?.clearValidators();
       this.formOutput.get('output_data.id_bank')?.clearValidators();
+      this.formOutput.get('output_data.id_cashbox_account')?.clearValidators();
     }
     this.formOutput.get('output_data.account_output')?.updateValueAndValidity();
     this.formOutput.get('output_data.id_bank')?.updateValueAndValidity();
+    this.formOutput.get('output_data.id_cashbox_account')?.updateValueAndValidity();
   }
 
   selectTypeOutput() {
@@ -639,6 +649,32 @@ fieldError(path: string, label: string): string {
       next: (resp) => this.banks.set(resp.banks.data),
       error: () => this.banks.set([]),
     });
+  }
+
+  cashboxBankOptions(): Array<CajaPaymentAccount & { label: string }> {
+    return this.cashboxAccounts().filter(account => account.type === 'BANK').map(account => ({
+      ...account,
+      label: `${account.name}${account.account_reference ? ` · ${account.account_reference}` : ''}`,
+    }));
+  }
+
+  loadCashboxAccounts(): void {
+    const branchId = Number(this.id_sucursal || this.validatorsService.id_sucursal());
+    const requestedType = String(this.route.snapshot.queryParamMap.get('cashbox_type') || 'CHICA').toUpperCase();
+    const cashboxType = requestedType === 'MAYOR' ? 'MAYOR' : 'CHICA';
+    if (!Number.isInteger(branchId) || branchId < 1) { this.cashboxAccounts.set([]); return; }
+    this.cajaService.getCajaPaymentAccounts(branchId, cashboxType).subscribe({
+      next: response => this.cashboxAccounts.set(response.accounts || []),
+      error: () => this.cashboxAccounts.set([]),
+    });
+  }
+
+  selectCashboxBankAccount(): void {
+    const account = this.cashboxAccounts().find(item => Number(item.id_cuenta) === Number(this.formOutput.get('output_data.id_cashbox_account')?.value));
+    if (!account) return;
+    const patch: Record<string, unknown> = { id_bank: account.id_bank };
+    if (this.formOutput.get('output_data.type_payment')?.value !== 'CHEQUE') patch['account_output'] = account.account_reference || '';
+    this.formOutput.patchValue({ output_data: patch });
   }
 
   onChangeDescuento() {

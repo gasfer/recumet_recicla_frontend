@@ -211,6 +211,26 @@
               </svg>
               Turnos y Permisos
             </button>
+            <button *ngIf="u.role === 'ADMINISTRADOR' || u.role === 'DESARROLLADOR'" type="button"
+                    class="pb-3 px-1 border-b-2 inline-flex items-center gap-1.5 transition-colors bg-transparent border-0 cursor-pointer"
+                    [class.text-erp-success]="activeTab() === 'sessions'"
+                    [class.border-erp-focus]="activeTab() === 'sessions'"
+                    [class.font-bold]="activeTab() === 'sessions'"
+                    [class.text-erp-text-muted]="activeTab() !== 'sessions'"
+                    [class.border-transparent]="activeTab() !== 'sessions'"
+                    (click)="activeTab.set('sessions'); loadActiveSessions()">
+              <i class="fa-solid fa-laptop"></i> Sesiones activas
+            </button>
+            <button type="button"
+                    class="pb-3 px-1 border-b-2 inline-flex items-center gap-1.5 transition-colors bg-transparent border-0 cursor-pointer whitespace-nowrap"
+                    [class.text-erp-success]="activeTab() === 'notifications'"
+                    [class.border-erp-focus]="activeTab() === 'notifications'"
+                    [class.font-bold]="activeTab() === 'notifications'"
+                    [class.text-erp-text-muted]="activeTab() !== 'notifications'"
+                    [class.border-transparent]="activeTab() !== 'notifications'"
+                    (click)="activeTab.set('notifications'); loadNotificationHistory(1)">
+              <i class="fa-solid fa-bell"></i> Historial de notificaciones
+            </button>
           </nav>
         </div>
 
@@ -617,6 +637,80 @@
 
             </div>
 
+          </div>
+
+          <div *ngIf="activeTab() === 'sessions' && (u.role === 'ADMINISTRADOR' || u.role === 'DESARROLLADOR')" class="space-y-4">
+            <div class="flex items-center justify-between gap-3">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-erp-success mb-1">Sesiones activas de cajeros</h3>
+                <p class="text-xs text-erp-text-muted mb-0">Equipo, sucursal e IP del inicio de sesión. Las sesiones sin actividad por 15 minutos se vencen.</p>
+              </div>
+              <button type="button" class="px-3 py-1.5 text-xs rounded border border-erp-border text-erp-text bg-erp-surface hover:bg-erp-bg" (click)="loadActiveSessions()">Actualizar</button>
+            </div>
+            <div *ngIf="loadingSessions()" class="text-xs text-erp-text-muted py-5 text-center">Cargando sesiones...</div>
+            <div *ngIf="!loadingSessions() && !activeSessions().length" class="rounded-lg border border-erp-border bg-erp-bg p-5 text-center text-xs text-erp-text-muted">No hay sesiones activas de cajeros.</div>
+            <div *ngIf="!loadingSessions() && activeSessions().length" class="overflow-x-auto border border-erp-border rounded-lg">
+              <table class="min-w-full text-xs">
+                <thead class="bg-erp-sidebar text-erp-text-inverse uppercase text-[10px]"><tr>
+                  <th class="px-3 py-2 text-left">Cajero</th><th class="px-3 py-2 text-left">Equipo / navegador</th><th class="px-3 py-2 text-left">Sucursal</th><th class="px-3 py-2 text-left">IP</th><th class="px-3 py-2 text-left">Actividad</th><th class="px-3 py-2"></th>
+                </tr></thead>
+                <tbody class="divide-y divide-erp-border">
+                  <tr *ngFor="let session of activeSessions()" class="text-erp-text">
+                    <td class="px-3 py-2 font-semibold">{{ session.user?.full_names || session.user?.email }}</td>
+                    <td class="px-3 py-2">{{ session.device_name || 'Equipo desconocido' }}</td>
+                    <td class="px-3 py-2">{{ session.id_sucursal || 'Aún no seleccionada' }}</td>
+                    <td class="px-3 py-2 font-mono">{{ session.ip_address || '—' }}</td>
+                    <td class="px-3 py-2">{{ session.last_activity_at | date:'dd/MM/yyyy HH:mm:ss' }}</td>
+                    <td class="px-3 py-2 text-right"><button type="button" class="px-2.5 py-1 rounded bg-erp-danger-soft text-erp-danger border border-erp-danger/30" (click)="revokeActiveSession(session)">Cerrar</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div *ngIf="activeTab() === 'notifications'" class="space-y-4">
+            <div class="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-erp-success mb-1">Historial de notificaciones</h3>
+                <p class="text-xs text-erp-text-muted mb-0">Consulta, busca y marca como leídas tus notificaciones.</p>
+              </div>
+              <button type="button" class="px-3 py-1.5 text-xs rounded border border-erp-border text-erp-text bg-erp-surface hover:bg-erp-bg" (click)="loadNotificationHistory(notificationPage())">Actualizar</button>
+            </div>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="search" class="form-control form-control-sm flex-1" placeholder="Buscar en título o mensaje" [value]="notificationQuery()" (input)="notificationQuery.set($any($event.target).value)" (keyup.enter)="loadNotificationHistory(1)">
+              <select class="form-select form-select-sm sm:max-w-48" [value]="notificationStatus()" (change)="notificationStatus.set($any($event.target).value); loadNotificationHistory(1)">
+                <option value="">Todas</option>
+                <option value="unread">No leídas</option>
+                <option value="read">Leídas</option>
+              </select>
+              <button type="button" class="px-3 py-1.5 text-xs rounded bg-erp-success text-white" (click)="loadNotificationHistory(1)">Buscar</button>
+            </div>
+            <div *ngIf="loadingNotificationHistory()" class="text-xs text-erp-text-muted py-5 text-center">Cargando notificaciones...</div>
+            <div *ngIf="!loadingNotificationHistory() && !notificationHistory().length" class="rounded-lg border border-erp-border bg-erp-bg p-5 text-center text-xs text-erp-text-muted">No hay notificaciones para estos filtros.</div>
+            <div *ngIf="!loadingNotificationHistory() && notificationHistory().length" class="divide-y divide-erp-border border border-erp-border rounded-lg">
+              <article *ngFor="let item of notificationHistory()" class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 p-3" [class.bg-erp-bg]="!item.is_read">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-erp-success" *ngIf="!item.is_read"></span>
+                    <h4 class="text-xs font-semibold text-erp-text mb-0">{{ item.title }}</h4>
+                    <span class="text-[10px] text-erp-text-muted">{{ item.type }}</span>
+                  </div>
+                  <p class="text-xs text-erp-text-muted mt-1 mb-1 whitespace-pre-line">{{ item.message }}</p>
+                  <time class="text-[10px] text-erp-text-muted">{{ item.createdAt | date:'dd/MM/yyyy HH:mm' }}</time>
+                </div>
+                <div class="flex shrink-0 gap-2 sm:justify-end">
+                  <button *ngIf="!item.is_read" type="button" class="px-2.5 py-1 text-[11px] rounded border border-erp-border text-erp-text" (click)="markProfileNotificationRead(item)">Marcar leída</button>
+                  <button *ngIf="notificationsService.getNotificationDestination(item)" type="button" class="px-2.5 py-1 text-[11px] rounded bg-erp-success text-white" (click)="openProfileNotification(item)">Abrir</button>
+                </div>
+              </article>
+            </div>
+            <div *ngIf="notificationTotal() > notificationPageSize" class="flex items-center justify-between text-xs">
+              <span class="text-erp-text-muted">Página {{ notificationPage() }} de {{ notificationPageCount() }} · {{ notificationTotal() }} registros</span>
+              <div class="flex gap-2">
+                <button type="button" class="px-3 py-1 rounded border border-erp-border disabled:opacity-50" [disabled]="notificationPage() <= 1" (click)="loadNotificationHistory(notificationPage() - 1)">Anterior</button>
+                <button type="button" class="px-3 py-1 rounded border border-erp-border disabled:opacity-50" [disabled]="notificationPage() >= notificationPageCount()" (click)="loadNotificationHistory(notificationPage() + 1)">Siguiente</button>
+              </div>
+            </div>
           </div>
 
         </div>

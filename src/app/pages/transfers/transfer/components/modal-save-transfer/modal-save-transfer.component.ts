@@ -16,8 +16,27 @@ import { registryNumberAvailabilityValidator } from 'src/app/core/validators/reg
 @Component({
   selector: 'app-modal-save-transfer',
   templateUrl: './modal-save-transfer.component.html',
-  styles: [
-  ]
+  styles: [`
+    .transfer-responsibility-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr);
+      align-items: start;
+      gap: 0.75rem;
+    }
+
+    .transfer-date-readonly {
+      background: #f5f7f8;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 720px) {
+      .transfer-responsibility-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+      }
+    }
+  `]
 })
 export class ModalSaveTransferComponent {
   validatorsService = inject( ValidatorsService );
@@ -39,6 +58,8 @@ export class ModalSaveTransferComponent {
 
   formTransferData: UntypedFormGroup  = this.fb.group({
     observations_send: ['',[Validators.max(2)]],
+    send_responsible: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(160)]],
+    transport_responsible: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(160)]],
     total:[,[Validators.required]],
     id_sucursal_send:[,[Validators.required]],
     id_storage_send:[,[Validators.required]],
@@ -141,6 +162,8 @@ export class ModalSaveTransferComponent {
   resetModal() {
     this.formTransferData.reset({
       observations_send: '',
+      send_responsible: '',
+      transport_responsible: '',
       total:'',
       date_send: new Date(),
       id_sucursal_send:'',

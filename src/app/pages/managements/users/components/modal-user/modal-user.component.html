@@ -47,6 +47,47 @@
         </div>
       </div>
     </section>
+    <section *ngIf="canAssignUserBankAccounts()" class="p-3 rounded-lg border border-violet-100 bg-violet-50/40 mb-3" aria-labelledby="user-bank-accounts-title">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <h3 id="user-bank-accounts-title" class="flex items-center gap-2 text-xs font-bold text-violet-800 uppercase mb-1">
+            <i class="fa-solid fa-building-columns" aria-hidden="true"></i> Cuenta bancaria del usuario
+          </h3>
+          <p class="text-xs text-slate-600 mb-0">Registra el banco y número de cuenta para identificar y controlar pagos a esta persona.</p>
+        </div>
+        <p-button *ngIf="bankAccountsArray.length === 0 || canHaveMultipleBankAccounts()"
+          type="button" icon="fa-solid fa-plus" label="Agregar cuenta" size="small"
+          styleClass="p-button-outlined p-button-sm" (onClick)="addBankAccount()"></p-button>
+      </div>
+      <div formArrayName="bank_accounts" class="space-y-2">
+        <div *ngFor="let account of bankAccountsArray.controls; let i = index" [formGroupName]="i"
+          class="erp-form-grid p-2 rounded-lg border border-violet-100 bg-white">
+          <div class="erp-field">
+            <label class="erp-label required" [for]="'user-bank-' + i">Banco</label>
+            <p-dropdown [inputId]="'user-bank-' + i" [options]="banks()" optionLabel="name" optionValue="id"
+              appendTo="body" formControlName="id_bank" placeholder="Selecciona un banco"
+              [class.ng-dirty]="account.get('id_bank')?.invalid && account.get('id_bank')?.touched"></p-dropdown>
+            <small *ngIf="account.get('id_bank')?.invalid && account.get('id_bank')?.touched" class="p-error">Selecciona un banco activo.</small>
+          </div>
+          <div class="erp-field">
+            <label class="erp-label required" [for]="'user-account-number-' + i">Número de cuenta</label>
+            <div class="flex gap-2">
+              <input [id]="'user-account-number-' + i" pInputText class="erp-input w-full" formControlName="account_number"
+                maxlength="64" placeholder="Número de cuenta bancaria">
+              <p-button *ngIf="bankAccountsArray.length > 1" type="button" icon="fa-solid fa-trash-can"
+                severity="danger" [text]="true" [rounded]="true" ariaLabel="Quitar cuenta bancaria"
+                (onClick)="removeBankAccount(i)"></p-button>
+            </div>
+            <small *ngIf="account.get('account_number')?.invalid && account.get('account_number')?.touched" class="p-error">Ingresa un número de 3 a 64 caracteres.</small>
+          </div>
+        </div>
+      </div>
+      <p *ngIf="bankAccountsArray.length === 0" class="text-xs text-slate-500 mb-0">Aún no se asignó una cuenta bancaria.</p>
+      <p *ngIf="bankAccountsArray.length > 1 && !canHaveMultipleBankAccounts()" class="text-xs text-amber-700 mt-2 mb-0">
+        Para guardar varias cuentas, el cargo debe ser Gerencia o Contabilidad. Retira las cuentas adicionales o actualiza el cargo.
+      </p>
+      <p *ngIf="canHaveMultipleBankAccounts()" class="text-xs text-violet-700 mt-2 mb-0">Gerencia y Contabilidad pueden registrar varias cuentas bancarias.</p>
+    </section>
     <section class="p-3 rounded-lg border border-blue-100 bg-blue-50/40 mb-3" aria-labelledby="user-security-title">
       <h3 id="user-security-title" class="flex items-center gap-2 text-xs font-bold text-blue-800 uppercase mb-3">
         <i class="fa-solid fa-lock" aria-hidden="true"></i> Acceso y seguridad

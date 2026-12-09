@@ -8,6 +8,7 @@ import { Bank } from 'src/app/pages/managements/interfaces/bank.interface';
 import { BankService } from 'src/app/pages/managements/services/bank.service';
 import { AccountsPayableProvider } from '../../../interfaces/accounts-payable-provider.interface';
 import { AbonosAccountPayableAllService } from '../../../services/abonos-accounts-payable-all.service';
+import { CajaPaymentAccount, CajaService } from 'src/app/pages/caja/services/caja.service';
 
 @Component({
   selector: 'app-modal-new-abonos-multiple-payable',
@@ -28,8 +29,10 @@ export class ModalNewAbonosMultiplePayableComponent implements OnInit {
   decimalLength = signal(this.validatorsService.decimalLength());
   decimal = signal(`1.${this.decimalLength()}-${this.decimalLength()}`);
   banks = signal<Bank[]>([]);
+  cashboxAccounts = signal<CajaPaymentAccount[]>([]);
   viewDetailsSub$!: Subscription;
   bankService = inject(BankService);
+  cajaService = inject(CajaService);
   nameProvider = signal('');
   voucherFile? : File;
   isVoucherDragOver = false;
@@ -46,6 +49,7 @@ export class ModalNewAbonosMultiplePayableComponent implements OnInit {
     id_sucursal: [null, [Validators.required]],
     id_bank: [null, []],
     id_bank_origin: [null,[]],
+    id_cashbox_account: [null,[]],
     account_origin: [null,[]],
     number_transaction: [null, []]
   });
@@ -56,6 +60,7 @@ export class ModalNewAbonosMultiplePayableComponent implements OnInit {
       this.getAccountsForProvider(accountPayable.id_provider);
     });
     this.getAllBanks();
+    this.loadCashboxAccounts();
   }
 
   getAccountsForProvider(id_provider: number) {
@@ -148,6 +153,7 @@ export class ModalNewAbonosMultiplePayableComponent implements OnInit {
       account_output: null,
       id_bank: null,
       id_bank_origin: null,
+      id_cashbox_account: null,
       account_origin: null,
       number_transaction: null
     });
@@ -158,19 +164,22 @@ export class ModalNewAbonosMultiplePayableComponent implements OnInit {
 
   selectTypePay() {
     const type = this.abonoForm.get('type_payment')?.value;
+    this.abonoForm.patchValue({ id_cashbox_account: null, id_bank_origin: null, account_origin: null }, { emitEvent: false });
     this.clearPaymentValidators();
 
     if (type == 'CHEQUE') {
       this.setRequired('account_output');
       this.setRequired('id_bank');
+      this.setRequired('id_cashbox_account');
     }
 
     if (type == 'TRANSFERENCIA' || type == 'QR') {
       this.setRequired('account_output');
       this.setRequired('id_bank');
-      this.setRequired('id_bank_origin');
+      this.setRequired('id_cashbox_account');
       this.setRequired('account_origin');
       this.setRequired('number_transaction');
+      if (type === 'TRANSFERENCIA') this.setRequired('id_bank_origin');
     }
   }
 
@@ -183,7 +192,7 @@ export class ModalNewAbonosMultiplePayableComponent implements OnInit {
   }
 
   clearPaymentValidators() {
-    const fields = ['account_output', 'id_bank', 'id_bank_origin', 'account_origin', 'number_transaction'];
+    const fields = ['account_output', 'id_bank', 'id_bank_origin', 'id_cashbox_account', 'account_origin', 'number_transaction'];
 
     fields.forEach(f => {
       const control = this.abonoForm.get(f);
@@ -197,6 +206,36 @@ export class ModalNewAbonosMultiplePayableComponent implements OnInit {
       next: (resp) => this.banks.set(resp.banks.data),
       error: () => this.banks.set([])
     });
+  }
+
+  cashboxBankOptions(): Array<CajaPaymentAccount & { label: string }> {
+    const requiredType = this.abonoForm.get('type_payment')?.value === 'QR' ? 'QR' : 'BANK';
+    return this.cashboxAccounts().filter(account => account.type === requiredType).map(account => ({
+      ...account,
+      label: `${account.name}${account.account_reference ? ` · ${account.account_reference}` : ''}`,
+    }));
+  }
+
+  loadCashboxAccounts(): void {
+    const branchId = Number(this.validatorsService.id_sucursal());
+    const cashboxType = this.abonoForm.get('cashbox_type')?.value === 'MAYOR' ? 'MAYOR' : 'CHICA';
+    if (!Number.isInteger(branchId) || branchId < 1) { this.cashboxAccounts.set([]); return; }
+    this.cajaService.getCajaPaymentAccounts(branchId, cashboxType).subscribe({
+      next: response => this.cashboxAccounts.set(response.accounts || []),
+      error: () => this.cashboxAccounts.set([]),
+    });
+  }
+
+  onCashboxTypeChange(): void {
+    this.abonoForm.patchValue({ id_cashbox_account: null, id_bank_origin: null, id_bank: null, account_origin: null }, { emitEvent: false });
+    this.loadCashboxAccounts();
+  }
+
+  selectCashboxBankAccount(): void {
+    const account = this.cashboxAccounts().find(item => Number(item.id_cuenta) === Number(this.abonoForm.get('id_cashbox_account')?.value));
+    if (!account) return;
+    if (this.abonoForm.get('type_payment')?.value === 'CHEQUE') this.abonoForm.patchValue({ id_bank: account.id_bank });
+    else this.abonoForm.patchValue({ id_bank_origin: account.id_bank, account_origin: account.account_reference || '' });
   }
 
   onVoucherFileChange(event: any) {

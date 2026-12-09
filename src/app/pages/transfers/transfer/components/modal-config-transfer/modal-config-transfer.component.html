@@ -1,6 +1,6 @@
 <p-dialog [header]="'Configuración de traslado'" [(visible)]="transfersService.showModalConfigTransfer"
     [modal]="true" [draggable]="false"
-    [resizable]="false" [dismissableMask]="true" styleClass="app-dialog--sm" transitionOptions="250ms cubic-bezier(0.2, 0, 0, 1)" closeIcon="fa-solid fa-xmark" closeAriaLabel="Cerrar modal">
+    [resizable]="false" [dismissableMask]="true" styleClass="app-dialog--sm erp-operational-dialog transfer-config-dialog" transitionOptions="250ms cubic-bezier(0.2, 0, 0, 1)" closeIcon="fa-solid fa-xmark" closeAriaLabel="Cerrar modal">
     <app-alert-notify [subTitle]="'Configurar los aspectos del módulo de traslado.'" [subTitle2]="'Por favor, tenga en cuenta que los casilleros de verificación se consideran como afirmativos.'" [required]="false"></app-alert-notify>
     <div [formGroup]="formConfig">
         <div class="field-checkbox">
@@ -21,8 +21,8 @@
         </div>
       </div>
       <ng-template pTemplate="footer">
-        <p-button (click)="saveConfig()" styleClass="p-button-sm p-button-rounded"
+        <p-button (click)="saveConfig()" severity="success" styleClass="p-button-sm p-button-rounded"
             label="Guardar" icon="fa-solid fa-floppy-disk"></p-button>
-        <p-button (click)="transfersService.showModalConfigTransfer = false" label="Cancelar" styleClass="p-button-outlined p-button-sm p-button-rounded"></p-button>
+        <p-button (click)="transfersService.showModalConfigTransfer = false" label="Cancelar" styleClass="p-button-outlined p-button-secondary p-button-sm p-button-rounded"></p-button>
     </ng-template>
 </p-dialog>

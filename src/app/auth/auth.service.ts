@@ -32,7 +32,10 @@ export class AuthService {
   }
 
   login(formData: FormAuth) : Observable<Auth> {
-    return this.http.post<Auth>(`${base_url}/auth`, formData).
+    const device_name = typeof navigator !== 'undefined'
+      ? `${navigator.platform || 'Equipo'} · ${navigator.userAgent.includes('Edg/') ? 'Edge' : navigator.userAgent.includes('Firefox/') ? 'Firefox' : navigator.userAgent.includes('Chrome/') ? 'Chrome' : 'Navegador'}`
+      : 'Equipo desconocido';
+    return this.http.post<Auth>(`${base_url}/auth`, { ...formData, device_name }).
       pipe(
         tap( (resp: Auth)  => {
           this._user.set(resp.user);
@@ -92,7 +95,20 @@ export class AuthService {
     return this.http.put<{ ok: boolean, msg: string }>(`${base_url}/user/profile/change-password`, data, this.headerToken);
   }
 
+  updateSessionContext(id_sucursal: number): Observable<{ ok: boolean }> {
+    return this.http.put<{ ok: boolean }>(`${base_url}/auth/session-context`, { id_sucursal }, this.headerToken);
+  }
+
+  getActiveSessions(): Observable<{ ok: boolean, sessions: any[] }> {
+    return this.http.get<{ ok: boolean, sessions: any[] }>(`${base_url}/auth/sessions`, this.headerToken);
+  }
+
+  revokeSession(id: number): Observable<{ ok: boolean, msg: string }> {
+    return this.http.delete<{ ok: boolean, msg: string }>(`${base_url}/auth/sessions/${id}`, this.headerToken);
+  }
+
   logout() {
+    if (this.token) this.http.post(`${base_url}/auth/logout`, {}, this.headerToken).subscribe({ error: () => undefined });
     localStorage.removeItem('token');
     this.validatorsService.clearWorkContext();
     this.router.navigateByUrl('/auth');

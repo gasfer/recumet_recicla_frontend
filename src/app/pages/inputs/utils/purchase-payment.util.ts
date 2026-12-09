@@ -3,6 +3,7 @@ export interface PurchasePaymentFields {
   type_payment: string;
   account_input: string | null;
   id_bank: number | null;
+  id_cashbox_account?: number | null;
   number_transaction: string | null;
 }
 
@@ -12,6 +13,7 @@ export function resetPaymentFieldsForCondition(): PurchasePaymentFields {
     type_payment: 'EFECTIVO',
     account_input: null,
     id_bank: null,
+    id_cashbox_account: null,
     number_transaction: null,
   };
 }
@@ -26,6 +28,7 @@ export function normalizePurchasePaymentData<T extends object>(inputData: T): T 
   if (data['type_payment'] === 'EFECTIVO') {
     data['account_input'] = null;
     data['id_bank'] = null;
+    data['id_cashbox_account'] = null;
     data['number_transaction'] = null;
   } else if (data['type_payment'] === 'CHEQUE') {
     data['number_transaction'] = null;

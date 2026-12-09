@@ -69,10 +69,9 @@
 :host ::ng-deep .provider-list-filter-card .p-accordion .p-accordion-header .p-accordion-header-link {
   min-height: 38px;
   padding: 0 .75rem;
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-md) var(--radius-md) 0 0;
-  background: var(--color-primary);
-  color: var(--color-text-inverse);
+  border: 1px solid var(--color-success-border);
+  background: var(--color-primary-light);
+  color: var(--color-success-text);
   font-size: .8125rem;
   font-weight: 700;
   box-shadow: none;
@@ -123,13 +122,13 @@
   transition: all 0.15s ease;
 }
 .tab-btn.active {
-  background: var(--color-action-primary);
-  color: var(--color-text-inverse);
+  background: var(--color-primary-light);
+  color: var(--color-success-text);
   box-shadow: 0 2px 5px color-mix(in srgb, var(--color-primary) 18%, transparent);
 }
 .tab-btn:hover:not(.active) {
   background: var(--color-success-light);
-  color: var(--color-success);
+  color: var(--color-success-text);
 }
 .provider-status-bar {
   margin-top: .75rem;
@@ -150,8 +149,8 @@
 }
 .tab-btn { min-height: 36px; border: 1px solid transparent; }
 .tab-btn.active i { color: inherit !important; }
-.tab-btn--inactive.active { background: var(--color-danger-light); border-color: var(--color-danger); color: var(--color-danger); box-shadow: none; }
-.tab-btn--pending.active { background: var(--color-warning-light); border-color: var(--color-warning); color: var(--color-warning); box-shadow: none; }
+.tab-btn--inactive.active { background: var(--color-danger-light); border-color: var(--color-danger-border); color: var(--color-danger-text); box-shadow: none; }
+.tab-btn--pending.active { background: var(--color-warning-light); border-color: var(--color-warning-border); color: var(--color-warning-text); box-shadow: none; }
 .tab-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 @media (max-width: 600px) {
   .provider-status-tabs { width: 100%; }
@@ -159,17 +158,12 @@
 }
 .provider-info-tabs { display:flex; overflow:auto; margin:0 -1rem 1rem; padding:0 1rem; background:var(--color-surface); border-bottom:1px solid var(--color-border); }
 .provider-info-tabs button { flex:1; min-width:180px; border:0; border-bottom:2px solid transparent; background:var(--color-surface); padding:.75rem 1rem; color:var(--color-text-muted); font-size:.73rem; font-weight:700; white-space:nowrap; }
-.provider-info-tabs button.active { border-color:var(--color-success); background:var(--color-success-light); color:var(--color-success); }
+.provider-info-tabs button.active { border-color:var(--color-success-border); background:var(--color-success-light); color:var(--color-success-text); }
 .provider-info-tabs button i { margin-right:.4rem; }
-.provider-info-tabs button b { margin-left:.35rem; padding:.08rem .38rem; border-radius:999px; background:var(--color-success-light); color:var(--color-success); }
+.provider-info-tabs button b { margin-left:.35rem; padding:.08rem .38rem; border-radius:999px; background:var(--color-success-light); color:var(--color-success-text); }
 .provider-info-pane { display:grid; gap:.75rem; }
 
 /* Armonía RECUMET para listas y ficha rápida. */
-:host ::ng-deep .provider-list-filter-card .p-accordion .p-accordion-header .p-accordion-header-link {
-  background: var(--color-primary-light);
-  border-color: var(--color-success-border);
-  color: var(--color-success-text);
-}
 .provider-status-tabs .tab-btn--active.active,
 .provider-info-tabs button.active {
   background: var(--color-primary-light);
@@ -204,18 +198,36 @@
   color: var(--color-success-text);
 }
 .provider-account-table-head th { border-bottom: 1px solid var(--color-success-border); }
+.provider-account-table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+.provider-account-table { min-width: 900px; }
 .provider-info-sheet .provider-info-banner .text-erp-text-muted { color: rgb(255 255 255 / 82%); }
-:host ::ng-deep .provider-results app-table .p-button-info,
-:host ::ng-deep .provider-results app-table .p-button-secondary,
-:host ::ng-deep .provider-results app-table .p-button-warning {
-  border-color: var(--color-success-border);
-  background: var(--color-primary-light);
-  color: var(--color-success-text);
+:host ::ng-deep .provider-results app-table .provider-editing-row > td {
+  background: color-mix(in srgb, var(--color-warning-light) 58%, var(--color-surface)) !important;
+  border-top-color: color-mix(in srgb, var(--color-warning-border) 70%, var(--color-border)) !important;
+  border-bottom-color: color-mix(in srgb, var(--color-warning-border) 70%, var(--color-border)) !important;
 }
-:host ::ng-deep .provider-results app-table .p-button-info:hover,
-:host ::ng-deep .provider-results app-table .p-button-secondary:hover,
-:host ::ng-deep .provider-results app-table .p-button-warning:hover {
-  border-color: var(--color-primary);
-  background: var(--color-success-light);
-  color: var(--color-success-text);
+:host ::ng-deep .provider-results app-table .provider-editing-row > td:first-child {
+  border-left: 3px solid var(--color-warning) !important;
+}
+:host ::ng-deep .provider-results app-table .provider-editing-name {
+  color: var(--color-warning-text) !important;
+  font-weight: 800 !important;
+}
+:host ::ng-deep .provider-results app-table .rc-row.provider-editing-row .rc,
+:host ::ng-deep .provider-results app-table .gc-card.provider-editing-row {
+  background: color-mix(in srgb, var(--color-warning-light) 58%, var(--color-surface)) !important;
+  border-color: var(--color-warning-border) !important;
+}
+:host ::ng-deep .provider-results app-table .provider-edit-locked-button {
+  background: var(--color-warning-light) !important;
+  border-color: var(--color-warning-border) !important;
+  color: var(--color-warning-text) !important;
+  cursor: not-allowed !important;
+  opacity: .72;
+}
+:host ::ng-deep .provider-results app-table .provider-edit-locked-button:hover {
+  background: var(--color-warning-light) !important;
+  border-color: var(--color-warning-border) !important;
+  color: var(--color-warning-text) !important;
+  opacity: 1;
 }

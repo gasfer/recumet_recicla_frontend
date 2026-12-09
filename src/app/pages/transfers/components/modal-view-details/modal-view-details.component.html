@@ -18,10 +18,26 @@
                         <td *ngIf="transfer()?.status == 'RECEIVED'" width="30%">{{transfer()?.date_received| date:'dd/MM/yyyy, HH:mm:ss'}}</td>
                     </tr>
                     <tr>
-                        <td width="20%" class="text-erp-text text-left font-bold bg-secondary-subtle">USUARIO ENVIÓ</td>
-                        <td width="30%">{{transfer()?.user_send?.full_names}}</td>
-                        <td *ngIf="transfer()?.status == 'RECEIVED'" width="20%" class="text-erp-text text-left font-bold bg-secondary-subtle">USUARIO RECEPCIÓN</td>
-                        <td *ngIf="transfer()?.status == 'RECEIVED'" width="30%">{{transfer()?.user_received?.full_names}}</td>
+                        <td width="20%" class="text-erp-text text-left font-bold bg-secondary-subtle">RESPONSABLE DE ENVIO Y PESAJE DE SALIDA</td>
+                        <td [attr.colspan]="transfer()?.status == 'RECEIVED' ? 1 : 3" width="30%">{{ transfer()?.send_responsible || transfer()?.send_weighing_responsible || 'No registrado' }}</td>
+                        <td *ngIf="transfer()?.status == 'RECEIVED'" width="20%" class="text-erp-text text-left font-bold bg-secondary-subtle">RESPONSABLE DE RECEPCION Y PESAJE</td>
+                        <td *ngIf="transfer()?.status == 'RECEIVED'" width="30%">{{ transfer()?.received_responsible || transfer()?.received_weighing_responsible || 'No registrado' }}</td>
+                    </tr>
+                    <tr>
+                        <td width="20%" class="text-erp-text text-left font-bold bg-secondary-subtle">RESPONSABLE TRANSPORTE</td>
+                        <td [attr.colspan]="transfer()?.status == 'RECEIVED' ? 1 : 3" width="30%">{{ transfer()?.transport_responsible || 'No registrado en traslados anteriores' }}</td>
+                    </tr>
+                    <tr *ngIf="transfer()?.status == 'RECEIVED'">
+                        <td width="20%" class="text-erp-text text-left font-bold bg-secondary-subtle">CONSOLIDO / CERRO REVISION</td>
+                        <td colspan="3" width="80%">{{ getConsolidatorNames() || 'Sin conciliacion cerrada' }}</td>
+                    </tr>
+                    <tr *ngIf="transfer()?.status == 'RECEIVED' && transfer()?.reviewNotes?.length">
+                        <td width="20%" class="text-erp-text text-left font-bold bg-secondary-subtle">REVISIÓN ASIGNADA A</td>
+                        <td colspan="3" width="80%">{{ getAssignedReviewerNames() || 'Sin asignación registrada' }}</td>
+                    </tr>
+                    <tr *ngIf="transfer()?.status == 'RECEIVED' && transfer()?.reviewNotes?.length">
+                        <td width="20%" class="text-erp-text text-left font-bold bg-secondary-subtle">AUTORIZÓ DIFERENCIA</td>
+                        <td colspan="3" width="80%">{{ getAuthorizerNames() || 'No requirió autorización registrada' }}</td>
                     </tr>
                     <tr>
                         <td width="20%" class="text-erp-text text-left font-bold bg-secondary-subtle">OBS. ENVIÓ</td>

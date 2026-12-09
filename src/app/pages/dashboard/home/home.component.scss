@@ -28,7 +28,7 @@ h1 { font-size: 19px; letter-spacing: -.35px; font-weight: 800; margin-top: 4px;
 .kpi-card { background: var(--color-surface); border: 1px solid var(--line); border-radius: 12px; min-height: 92px; padding: 14px; display: flex; gap: 12px; align-items: center; box-shadow: var(--shadow-md); }
 .kpi-card--primary { border-color: color-mix(in srgb, var(--emerald) 28%, var(--line)); background: color-mix(in srgb, var(--emerald) 5%, var(--color-surface)); }
 .kpi-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--emerald) 13%, var(--color-surface)); color: var(--emerald); font-size: 20px; flex: 0 0 auto; }
-.kpi-icon--blue { color: var(--color-info); background: var(--color-info-light); }
+.kpi-icon--blue { color: var(--color-info-text); background: var(--color-info-light); }
 .kpi-icon--amber { color: var(--color-warning-text); background: var(--color-warning-light); }
 .kpi-icon--violet { color: var(--color-accent-violet-text); background: var(--color-accent-violet-light); }
 .kpi-label { display: block; color: var(--color-text-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
@@ -45,21 +45,21 @@ h2 { font-size: 15px; font-weight: 800; margin-top: 5px; }
 .quick-card::after { content: ''; position: absolute; z-index: -1; top: 0; right: 0; width: 40px; height: 58px; background: var(--emerald); border-radius: 0 0 0 100%; transition: width .18s ease, height .18s ease, opacity .18s ease; }
 .quick-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px color-mix(in srgb, var(--emerald) 15%, transparent); border-color: color-mix(in srgb, var(--emerald) 45%, var(--line)); }
 .quick-card:hover::after { opacity: .16; width: 100%; height: 100%; border-radius: 0; }
-.quick-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; flex: 0 0 auto; background: var(--color-info-light); color: var(--color-info); }
-.quick-icon.module-products { background: var(--color-danger-light); color: var(--color-danger); }
-.quick-icon.module-purchases { background: var(--color-accent-violet-light); color: var(--color-accent-violet); }
+.quick-icon { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 19px; flex: 0 0 auto; background: var(--color-info-light); color: var(--color-info-text); }
+.quick-icon.module-products { background: var(--color-danger-light); color: var(--color-danger-text); }
+.quick-icon.module-purchases { background: var(--color-accent-violet-light); color: var(--color-accent-violet-text); }
 .quick-icon.module-classifieds { background: var(--color-success-light); color: var(--color-classified-icon); }
 .quick-icon.module-clients { background: var(--color-warning-light); color: var(--color-client-icon); }
-.quick-icon.module-sales { background: var(--color-info-card-light); color: var(--color-info-card); }
-.quick-icon.module-transfers { background: var(--color-accent-teal-light); color: var(--color-accent-teal); }
-.quick-icon.module-cash { background: var(--color-accent-orange-light); color: var(--color-accent-orange); }
-.quick-icon.module-inventory { background: var(--color-accent-cyan-light); color: var(--color-accent-cyan); }
+.quick-icon.module-sales { background: var(--color-info-card-light); color: var(--color-info-text); }
+.quick-icon.module-transfers { background: var(--color-accent-teal-light); color: var(--color-accent-teal-text); }
+.quick-icon.module-cash { background: var(--color-accent-orange-light); color: var(--color-accent-orange-text); }
+.quick-icon.module-inventory { background: var(--color-accent-cyan-light); color: var(--color-accent-cyan-text); }
 .quick-card h3 { font-size: 12px; font-weight: 800; }
 .quick-card p { font-size: 11px; color: var(--color-text-muted); margin-top: 3px; }
-.quick-arrow { position: absolute; right: 13px; top: 12px; color: var(--color-text-inverse); font-size: 10px; }
-.quick-card:first-child { background: var(--emerald); border-color: var(--emerald); color: var(--color-text-inverse); }
+.quick-arrow { position: absolute; right: 13px; top: 12px; color: var(--color-success-text); font-size: 10px; }
+.quick-card:first-child { background: var(--emerald); border-color: var(--emerald); color: var(--color-action-primary-text); }
 .quick-card:first-child::after { display: none; }
-.quick-card:first-child p, .quick-card:first-child .quick-arrow { color: color-mix(in srgb, var(--color-text-inverse) 86%, transparent); }
+.quick-card:first-child p, .quick-card:first-child .quick-arrow { color: color-mix(in srgb, var(--color-action-primary-text) 82%, transparent); }
 .quick-card:first-child:hover { background: var(--color-primary-hover); border-color: var(--color-primary-hover); }
 
 .activity-panel { border: 1px solid var(--line); border-radius: 14px; background: var(--color-surface); overflow: hidden; box-shadow: var(--shadow-md); }
@@ -68,7 +68,7 @@ h2 { font-size: 15px; font-weight: 800; margin-top: 5px; }
 .activity-tools label { height: 36px; border: 1px solid var(--color-border); border-radius: 8px; display: flex; align-items: center; padding: 0 10px; color: var(--color-text-muted); }
 .activity-tools input { width: 210px; border: 0; outline: 0; font-size: 12px; padding-left: 8px; color: var(--ink); background: transparent; }
 .activity-tools button { width: 36px; height: 36px; border: 1px solid var(--color-border); background: var(--color-action-secondary); border-radius: 8px; color: var(--color-action-secondary-text); cursor: pointer; }
-.view-action { width: 36px; height: 36px; border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 8px; color: var(--color-info); cursor: pointer; }
+.view-action { width: 36px; height: 36px; border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 8px; color: var(--color-info-text); cursor: pointer; }
 .activity-tools button:hover:not(:disabled) { background: var(--color-action-secondary-hover); border-color: var(--color-border); }
 .view-action:hover { background: var(--color-info-light); border-color: var(--color-info-border); color: var(--color-info-text); }
 .activity-tools button:disabled { opacity: .45; cursor: not-allowed; }

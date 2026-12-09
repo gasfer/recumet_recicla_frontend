@@ -466,11 +466,17 @@ export class ProvidersComponent implements OnInit, OnDestroy {
               }
             },
             {
-              label:'',icon:'fa-solid fa-pen-to-square',
-              tooltip: 'Editar',
+              label:'',icon: provider.editing_user ? 'fa-solid fa-lock' : 'fa-solid fa-pen-to-square',
+              tooltip: provider.editing_user ? `En edición por ${provider.editing_user}` : 'Editar',
+              ariaLabel: provider.editing_user ? `Edición bloqueada. En edición por ${provider.editing_user}` : 'Editar proveedor',
+              ariaDisabled: Boolean(provider.editing_user),
               disabled: this.canProviderAction('update'),
-              class:'p-button-rounded p-button-warning p-button-sm ms-1',
+              class: `p-button-rounded p-button-warning p-button-sm ms-1${provider.editing_user ? ' provider-edit-locked-button' : ''}`,
               eventClick: () => {
+                if (provider.editing_user) {
+                  void Swal.fire({ icon: 'info', title: 'Proveedor en edición', text: `Este proveedor está siendo editado por ${provider.editing_user}.` });
+                  return;
+                }
                 this.editShowModal(provider);
               }
             },
@@ -649,6 +655,24 @@ export class ProvidersComponent implements OnInit, OnDestroy {
 
   editShowModal(provider:Provider) {
     if (!this.canProviderAction('update')) return;
+    if (provider.estado_registro === 'PENDIENTE') {
+      this.providersService.acquireEditLock(provider.id).subscribe({
+        next: () => {
+          this.providersService.pendingEditLockId = provider.id;
+          this.openProviderEditor(provider);
+        },
+        error: error => {
+          const detail = error?.error?.errors?.[0]?.msg || 'Otro usuario está editando este proveedor.';
+          void Swal.fire({ icon: 'warning', title: 'Proveedor en edición', text: detail });
+          this.getAllAndSearchProviders(this.page(), this.rows(), this.status());
+        },
+      });
+      return;
+    }
+    this.openProviderEditor(provider);
+  }
+
+  private openProviderEditor(provider: Provider) {
     this.providersService.isInfo = false;
     this.providersService.isEdit = true;
     this.providersService.editSubs.emit(provider);

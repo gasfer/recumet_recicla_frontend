@@ -187,8 +187,8 @@
       <div class="bg-erp-success-soft border border-erp-border rounded-lg p-2"><small class="block text-erp-success">Pagado</small><b>Bs. {{ history.totals.total_abonados || 0 | number:'1.2-2' }}</b></div>
       <div class="bg-erp-warning-soft border border-erp-border rounded-lg p-2"><small class="block text-erp-warning">Pendiente</small><b>Bs. {{ history.totals.total_restante || 0 | number:'1.2-2' }}</b></div>
     </div>
-    <div class="overflow-auto border border-erp-border rounded-lg">
-      <table class="w-full text-xs border-collapse">
+    <div class="provider-account-table-scroll overflow-auto border border-erp-border rounded-lg">
+      <table class="provider-account-table w-full text-xs border-collapse">
         <thead class="provider-account-table-head"><tr><th class="p-2 text-left">Boleta</th><th class="p-2 text-left">Fecha compra</th><th class="p-2 text-left">Tipo</th><th class="p-2 text-left">Estado</th><th class="p-2 text-right">Total</th><th class="p-2 text-right">Pagado</th><th class="p-2 text-right">Saldo</th><th class="p-2 text-left">Historial de pagos</th></tr></thead>
         <tbody>
           <tr *ngFor="let account of history.data" class="border-b border-erp-border align-top">

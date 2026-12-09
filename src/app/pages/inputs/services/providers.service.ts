@@ -59,6 +59,7 @@ export class ProvidersService {
   isEdit: boolean = false;
   isInfo: boolean = false;
   showModal : boolean = false;
+  pendingEditLockId: number | null = null;
   showPreRegisterModal : boolean = false;
   showModalNewSector : boolean = false;
   showModalSectors : boolean = false;
@@ -124,6 +125,14 @@ getAllAndSearch(
     const {id, ...body}= form;
     const url = `${base_url}/provider/${form.id}`;
     return this.http.put(url, body);
+  }
+
+  acquireEditLock(id: number) {
+    return this.http.post<{ok: boolean; lock: {user_name: string; expires_at: string}}>(`${base_url}/provider/${id}/edit-lock`, {});
+  }
+
+  releaseEditLock(id: number) {
+    return this.http.delete<{ok: boolean}>(`${base_url}/provider/${id}/edit-lock`);
   }
 
   putInactiveOrActive(id:number,status:boolean) {

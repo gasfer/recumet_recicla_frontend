@@ -65,14 +65,6 @@
   background: var(--color-surface) !important;
 }
 
-:host ::ng-deep .stock-filter-accordion :is(.p-accordion-header, .p-accordion-header-link) {
-  border-radius: var(--radius-lg) !important;
-}
-
-:host ::ng-deep .stock-filter-accordion .p-accordion-tab-active .p-accordion-header-link {
-  border-radius: var(--radius-lg) var(--radius-lg) 0 0 !important;
-}
-
 :host ::ng-deep .stock-filter-accordion .p-accordion-content {
   border: 0 !important;
   border-radius: 0 0 var(--radius-lg) var(--radius-lg) !important;
@@ -108,7 +100,7 @@
   .p-multiselect { height: auto; min-height: var(--field-height); align-items: stretch; }
   .p-multiselect-label-container { overflow: visible; }
   .p-multiselect-label { display: flex; flex-wrap: wrap; align-content: center; align-items: center; gap: .2rem; min-height: calc(var(--field-height) - 2px); padding: .3rem .5rem; white-space: normal; overflow: visible; }
-  .p-multiselect-token { max-width: 100%; margin: 0; padding: .1rem .35rem; border: 1px solid var(--color-border); border-radius: 999px; background: var(--color-success-light); color: var(--color-success); font-size: .68rem; line-height: 1.25; }
+  .p-multiselect-token { max-width: 100%; margin: 0; padding: .1rem .35rem; border: 1px solid var(--color-success-border); border-radius: 999px; background: var(--color-success-light); color: var(--color-success-text); font-size: .68rem; line-height: 1.25; }
   .p-multiselect-token-label { white-space: normal; overflow-wrap: anywhere; }
   .p-tag { border-radius: var(--radius-md) !important; }
 }
@@ -159,17 +151,17 @@ p-dropdown {
 }
 
 :host ::ng-deep app-table.kardex-physical-summary .p-datatable-thead > tr > th {
-  border-color: var(--color-primary) !important;
-  background: var(--color-primary) !important;
-  color: var(--color-primary-on) !important;
+  border-color: var(--color-table-header) !important;
+  background: var(--color-table-header) !important;
+  color: var(--color-table-header-text) !important;
   font-weight: 700;
   padding: .42rem .55rem !important;
   line-height: 1.2;
 }
 
 :host ::ng-deep app-table.kardex-physical-summary .p-datatable-thead > tr > th.background-primary {
-  background: var(--color-primary) !important;
-  color: var(--color-primary-on) !important;
+  background: var(--color-table-header) !important;
+  color: var(--color-table-header-text) !important;
 }
 
 :host ::ng-deep app-table.kardex-physical-summary .p-datatable-tbody > tr > td {
@@ -253,23 +245,23 @@ p-dropdown {
 .valued-kardex__mobile { display: none; }
 
 ::ng-deep .valued-kardex-table { min-width: 1420px; }
-::ng-deep .valued-kardex-table .p-datatable-thead > tr > th { border-color: var(--color-border); color: var(--color-text); font-size: .72rem; letter-spacing: .035em; text-align: center; }
+::ng-deep .valued-kardex-table .p-datatable-thead > tr > th { border-color: var(--color-table-header); background: var(--color-table-header); color: var(--color-table-header-text); font-size: .72rem; letter-spacing: .035em; text-align: center; }
 ::ng-deep .valued-kardex-table .p-datatable-tbody > tr > td { border-color: var(--color-border); padding: .85rem .75rem; vertical-align: middle; }
-::ng-deep .valued-kardex-table .group-input, .value-input { background: var(--color-bg); color: var(--color-success); }
-::ng-deep .valued-kardex-table .group-output, .value-output { background: var(--color-bg); color: var(--color-danger); }
-::ng-deep .valued-kardex-table .group-balance, .value-balance { background: var(--color-bg); color: var(--color-info); }
+::ng-deep .valued-kardex-table .group-input, .value-input { background: var(--color-bg); color: var(--color-success-text); }
+::ng-deep .valued-kardex-table .group-output, .value-output { background: var(--color-bg); color: var(--color-danger-text); }
+::ng-deep .valued-kardex-table .group-balance, .value-balance { background: var(--color-bg); color: var(--color-info-text); }
 ::ng-deep .valued-kardex-table .valued-kardex-groups .group-input { background: var(--color-bg); }
 ::ng-deep .valued-kardex-table .valued-kardex-groups .group-output { background: var(--color-bg); }
 ::ng-deep .valued-kardex-table .valued-kardex-groups .group-balance { background: var(--color-bg); }
 ::ng-deep .valued-kardex-table .valued-kardex-groups i { margin-right: .35rem; font-size: .55rem; }
 .kardex-date, .kardex-product, .kardex-concept { min-width: 190px; }
 .kardex-date { display: grid; gap: .2rem; min-width: 170px; }.kardex-date small { color: var(--color-text-muted); }
-.kardex-product { display: grid; gap: .3rem; min-width: 250px; }.kardex-product a { color: var(--color-info); font-weight: 800; text-decoration: none; }.kardex-product span,.kardex-product small { color: var(--color-text-muted); font-size: .73rem; }
+.kardex-product { display: grid; gap: .3rem; min-width: 250px; }.kardex-product a { color: var(--color-info-text); font-weight: 800; text-decoration: none; }.kardex-product span,.kardex-product small { color: var(--color-text-muted); font-size: .73rem; }
 .kardex-concept { min-width: 245px; }.kardex-concept strong,.kardex-concept small { display: block; margin-top: .35rem; }.kardex-concept small { color: var(--color-text-muted); font-style: italic; }
 .kardex-event { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .55rem; border: 1px solid; border-radius: .4rem; font-size: .68rem; font-weight: 800; }
-.kardex-event--input { border-color: var(--color-success); background: var(--color-success-light); color: var(--color-success); }.kardex-event--output { border-color: var(--color-danger); background: var(--color-danger-light); color: var(--color-danger); }.kardex-event--adjustment { border-color: var(--color-warning); background: var(--color-bg); color: var(--color-danger); }
+.kardex-event--input { border-color: var(--color-success-border); background: var(--color-success-light); color: var(--color-success-text); }.kardex-event--output { border-color: var(--color-danger-border); background: var(--color-danger-light); color: var(--color-danger-text); }.kardex-event--adjustment { border-color: var(--color-warning-border); background: var(--color-warning-light); color: var(--color-warning-text); }
 .value-input,.value-output,.value-balance { min-width: 88px; text-align: right; font-variant-numeric: tabular-nums; }.value-total { font-weight: 800; }
-.kardex-user { min-width: 135px; text-align: center; }.kardex-user > span,.kardex-user > i { display: grid; width: 2rem; height: 2rem; margin: 0 auto .3rem; place-items: center; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-bg); color: var(--color-info); font-style: normal; font-weight: 800; }.kardex-user small { display: block; max-width: 130px; overflow: hidden; color: var(--color-text); text-overflow: ellipsis; white-space: nowrap; }
+.kardex-user { min-width: 135px; text-align: center; }.kardex-user > span,.kardex-user > i { display: grid; width: 2rem; height: 2rem; margin: 0 auto .3rem; place-items: center; border: 1px solid var(--color-info-border); border-radius: 50%; background: var(--color-info-light); color: var(--color-info-text); font-style: normal; font-weight: 800; }.kardex-user small { display: block; max-width: 130px; overflow: hidden; color: var(--color-text); text-overflow: ellipsis; white-space: nowrap; }
 
 @media (max-width: 768px) {
   .kardex-fisico-filter-actions { display: grid; grid-template-columns: 1fr; }

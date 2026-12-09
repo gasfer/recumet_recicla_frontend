@@ -42,6 +42,7 @@ export interface Provider {
     total_products: number,
     saldo_cuentas_por_pagar: number,
     estado_registro?: 'PENDIENTE' | 'VALIDADO';
+    editing_user?: string | null;
     commercial_name?: string;
     entity_type?: string;
     origin_channel?: string;

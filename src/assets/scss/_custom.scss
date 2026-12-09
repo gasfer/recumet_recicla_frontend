@@ -201,7 +201,7 @@ a.ck.ck-button.ck-on {
     }
 
     .bs-datepicker-container {
-        background-color: #2a3042 !important;
+        background-color: var(--color-surface) !important;
 
     }
 
@@ -350,8 +350,8 @@ a.ck.ck-button.ck-on {
     line-height: 28px !important;
     font-size: 20px !important;
     border-radius: 50% !important;
-    background-color: rgba(85, 110, 230, .25) !important;
-    color: #556ee6 !important;
+    background-color: color-mix(in srgb, var(--color-primary) 16%, transparent) !important;
+    color: var(--color-primary) !important;
     justify-content: center !important;
     margin: 4px 8px !important;
     display: inline-flex !important;

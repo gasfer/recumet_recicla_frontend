@@ -4,8 +4,12 @@
 }
 
 :host ::ng-deep .transfer-review-trace-dialog {
-  width: min(110rem, 98vw);
-  max-height: 94vh;
+  display: flex;
+  flex-direction: column;
+  width: min(94rem, 96vw);
+  max-width: calc(100vw - 1rem);
+  max-height: calc(100dvh - 1rem);
+  margin: .5rem auto;
 }
 
 :host ::ng-deep .transfer-review-alert-dialog .p-dialog-content,
@@ -67,8 +71,17 @@
 }
 
 :host ::ng-deep .transfer-review-trace-dialog .p-dialog-content {
-  padding: 1.1rem 1.25rem 1.25rem;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: clamp(.8rem, 1.5vw, 1.4rem);
   background: var(--color-surface-secondary);
+}
+
+:host ::ng-deep .transfer-review-trace-dialog .p-dialog-header,
+:host ::ng-deep .transfer-review-trace-dialog .p-dialog-footer {
+  flex: 0 0 auto;
 }
 
 .review-intro,
@@ -236,6 +249,7 @@
 }
 
 .trace-section {
+  min-width: 0;
   margin-top: 1.25rem;
 }
 
@@ -301,7 +315,7 @@
 }
 
 .historical-status--complete {
-  color: var(--color-primary);
+  color: var(--color-success-text);
   background: var(--color-success-light);
 }
 
@@ -331,6 +345,7 @@
 }
 
 .review-case {
+  min-width: 0;
   overflow: hidden;
   padding: 0;
   border: 1px solid var(--color-warning-border);
@@ -419,21 +434,30 @@
 
 .review-next-step--completed {
   border-color: var(--color-success-light);
-  color: var(--color-primary);
+  color: var(--color-success-text);
   background: var(--color-success-light);
 }
 
 .review-next-step--completed p {
-  color: var(--color-primary);
+  color: var(--color-success-text);
 }
 
 .review-differences-table {
+  box-sizing: border-box;
+  display: block;
+  width: calc(100% - 2.2rem);
+  max-width: 100%;
   margin: 0 1.1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
   border: 1px solid var(--color-border);
   border-radius: .5rem;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .review-differences-table table {
+  width: 100%;
   min-width: 64rem;
   margin: 0;
 }
@@ -450,6 +474,13 @@
 .review-differences-table tbody td {
   padding: .7rem .6rem;
   border-color: var(--color-border);
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.review-differences-table td:last-child .erp-btn {
+  max-width: 100%;
+  white-space: normal;
 }
 
 .review-detail--pending {
@@ -481,7 +512,7 @@
 }
 
 .review-detail-status--completed {
-  color: var(--color-primary);
+  color: var(--color-success-text);
   background: var(--color-success-light);
 }
 
@@ -501,7 +532,7 @@
 
 .btn-review-primary {
   border: 1px solid var(--color-warning);
-  color: var(--color-text-inverse);
+  color: var(--color-action-warning-text);
   background: var(--color-warning);
 }
 
@@ -525,15 +556,16 @@
 
 .btn-review-secondary:hover,
 .btn-review-secondary:focus-visible {
-  color: var(--color-text-inverse);
-  background: var(--color-info);
+  color: var(--color-info-text);
+  border-color: var(--color-info);
+  background: var(--color-info-light);
 }
 
 .review-detail-done {
   display: inline-flex;
   gap: .35rem;
   align-items: center;
-  color: var(--color-primary);
+  color: var(--color-success-text);
   font-size: .78rem;
   font-weight: 700;
 }
@@ -550,7 +582,7 @@
   margin-top: .75rem;
   padding: .65rem .75rem;
   border-left: 4px solid var(--color-primary);
-  color: var(--color-primary);
+  color: var(--color-success-text);
   background: var(--color-success-light);
   font-size: .82rem;
   font-weight: 700;
@@ -563,10 +595,11 @@
 }
 
 .review-assignment-step {
-  display: flex;
-  gap: 1rem;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--spacing-md);
   align-items: center;
-  justify-content: space-between;
   margin-top: .8rem;
   padding: .75rem 0;
   border-top: 1px solid var(--color-border);
@@ -583,10 +616,12 @@
 .review-assignment-step__summary {
   display: flex;
   gap: .75rem;
-  align-items: center;
+  align-items: flex-start;
+  min-width: 0;
 }
 
 .review-assignment-step__summary > div {
+  flex: 1 1 auto;
   min-width: 0;
 }
 
@@ -607,6 +642,14 @@
   margin: .15rem 0 0;
   color: var(--color-text-muted);
   font-size: .78rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.review-assignment-step > .erp-btn {
+  justify-self: end;
+  max-width: 100%;
+  white-space: normal;
 }
 
 .review-assignment-form {
@@ -668,6 +711,8 @@
 
 .documentary-close-panel {
   container-type: inline-size;
+  box-sizing: border-box;
+  max-width: 100%;
   min-width: 0;
   margin: .7rem;
   padding: 1rem;
@@ -678,10 +723,10 @@
 }
 
 .documentary-close-panel__header {
-  display: flex;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
+  gap: var(--spacing-md);
   align-items: flex-start;
-  justify-content: space-between;
   padding-bottom: .85rem;
   border-bottom: 1px solid var(--color-border);
 }
@@ -719,11 +764,12 @@
   display: flex;
   gap: .55rem;
   align-items: center;
-  flex: 0 0 18rem;
+  min-width: 0;
+  width: 100%;
   padding: .65rem .75rem;
   border: 1px solid var(--color-success-light);
   border-radius: .4rem;
-  color: var(--color-primary);
+  color: var(--color-success-text);
   background: var(--color-success-light);
 }
 
@@ -742,8 +788,8 @@
 
 .documentary-form-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: .75rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--spacing-sm);
   margin-top: .9rem;
 }
 
@@ -757,8 +803,16 @@
 :host ::ng-deep .documentary-form-grid .p-inputnumber,
 :host ::ng-deep .documentary-form-grid .p-inputtext,
 :host ::ng-deep .documentary-reference-row .p-dropdown {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
+}
+
+:host ::ng-deep .documentary-form-grid .p-dropdown {
+  display: flex;
+  height: auto !important;
+  min-height: var(--field-height, 38px) !important;
+  align-items: stretch;
 }
 
 :host ::ng-deep .documentary-form-grid .p-dropdown-label,
@@ -767,6 +821,19 @@
 .documentary-close-panel__header p {
   overflow-wrap: anywhere;
   white-space: normal;
+}
+
+:host ::ng-deep .documentary-form-grid .p-dropdown-label {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: calc(var(--field-height, 38px) - 2px);
+  padding-block: .4rem;
+  line-height: 1.35;
+}
+
+:host ::ng-deep .documentary-form-grid .p-dropdown-trigger {
+  flex: 0 0 2.5rem;
 }
 
 .documentary-form-grid label,
@@ -917,8 +984,17 @@
   background: var(--color-surface);
 }
 
+@container (max-width: 70rem) {
+  .documentary-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
 @container (max-width: 46rem) {
-  .documentary-close-panel__header,
+  .documentary-form-grid { grid-template-columns: minmax(0, 1fr); }
+
+  .documentary-close-panel__header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .documentary-partial-toggle,
   .documentary-close-panel__actions {
     align-items: stretch;
@@ -933,7 +1009,6 @@
   .documentary-partial-quantity {
     width: 100%;
     margin-left: 0;
-    flex-basis: auto;
   }
 }
 
@@ -956,7 +1031,7 @@
   padding: .55rem 1rem;
   border: 1px solid var(--color-primary);
   border-radius: .4rem;
-  color: var(--color-text-inverse);
+  color: var(--color-action-primary-text);
   background: var(--color-primary);
   font-size: .82rem;
   font-weight: 700;
@@ -965,7 +1040,7 @@
 .btn-review-confirm:hover,
 .btn-review-confirm:focus-visible {
   border-color: var(--color-primary);
-  color: var(--color-text-inverse);
+  color: var(--color-action-primary-text);
   background: var(--color-primary);
 }
 
@@ -1206,16 +1281,16 @@
 
 .review-ready-to-close p {
   margin: .2rem 0 0;
-  color: var(--color-primary);
+  color: var(--color-success-text);
   font-size: .8rem;
 }
 
 @media (max-width: 767.98px) {
   :host ::ng-deep .transfer-review-alert-dialog,
   :host ::ng-deep .transfer-review-trace-dialog {
-    width: 100vw;
-    max-height: 100vh;
-    margin: 0;
+    max-width: calc(100vw - 1rem);
+    max-height: calc(100dvh - 1rem);
+    margin: .5rem;
   }
 
   .trace-header {
@@ -1250,6 +1325,9 @@
     flex-direction: column;
   }
 
+  .review-assignment-step { grid-template-columns: minmax(0, 1fr); }
+  .review-assignment-step > .erp-btn { justify-self: stretch; }
+
   .review-assignment-form__actions {
     grid-column: auto;
     grid-row: auto;
@@ -1277,7 +1355,8 @@
     white-space: normal;
   }
 
-  .documentary-close-panel__header,
+  .documentary-close-panel__header { grid-template-columns: minmax(0, 1fr); }
+
   .documentary-partial-toggle,
   .documentary-close-panel__actions {
     align-items: stretch;

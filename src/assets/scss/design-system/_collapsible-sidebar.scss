@@ -4,7 +4,7 @@ body[data-layout='vertical'] {
   --sidebar-current-width: var(--erp-shell-sidebar-width);
 }
 body[data-layout='vertical'].vertical-collpsed { --sidebar-current-width: var(--erp-shell-sidebar-collapsed-width); }
-body[data-layout='vertical'] .vertical-menu { background: #080f1d !important; }
+body[data-layout='vertical'] .vertical-menu { background: var(--color-sidebar) !important; }
 @media (min-width: 768px) {
   body[data-layout='vertical'] .vertical-menu {
     position: fixed; top: 0; bottom: 0; height: 100dvh !important;

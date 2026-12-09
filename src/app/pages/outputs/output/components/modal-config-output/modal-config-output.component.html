@@ -24,8 +24,8 @@
         </div>
       </div>
       <ng-template pTemplate="footer">
-        <p-button type="button" (click)="saveConfig()" styleClass="p-button-sm p-button-rounded"
+        <p-button type="button" (click)="saveConfig()" severity="success" styleClass="p-button-sm p-button-rounded"
             label="Guardar" icon="fa-solid fa-floppy-disk"></p-button>
-        <p-button type="button" (click)="outputService.showModalConfigInput = false" label="Cancelar" styleClass="p-button-outlined p-button-sm p-button-rounded"></p-button>
+        <p-button type="button" (click)="outputService.showModalConfigInput = false" label="Cancelar" styleClass="p-button-outlined p-button-secondary p-button-sm p-button-rounded"></p-button>
     </ng-template>
 </p-dialog>

@@ -10,6 +10,8 @@ import { DecimalPipe } from '@angular/common';
 import { GetAllTotalesMovements } from '../interfaces/adm-caja.interface';
 import { AuthService } from 'src/app/auth/auth.service';
 import { ActivatedRoute } from '@angular/router';
+import { SucursalesService } from '../../managements/services/sucursales.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-query-caja',
@@ -31,22 +33,26 @@ export class QueryCajaComponent implements OnInit{
   authService           = inject( AuthService );
   cajaService           = inject( CajaService );
   usersService          = inject( UsersService );
+  sucursalesService     = inject( SucursalesService );
   route                 = inject( ActivatedRoute );
   cashboxType: 'CHICA' | 'MAYOR' = 'CHICA';
 
   users                 = signal<{name:string, code:string}[]>([]);
+  branches              = signal<{name:string, code:number}[]>([]);
   loading               = signal(false);
   rows                  = signal(50);
   page                  = signal(1);
   type                  = signal('');
   query                 = signal('');
   cajasSmall            = signal<CajasSmall|undefined>(undefined);
-  paramsSearch          = signal<{}>({
+  paramsSearch          = signal<Record<string, any>>({
     filterBy:'MONTH',
     date1: '',
     date2: '',
     id_sucursal: null,
-    id_user: null
+    id_user: null,
+    status: '',
+    currency: '',
   });
   types_filtrado    = signal([
     {name: 'DIA', code: 'DAY'},
@@ -54,6 +60,12 @@ export class QueryCajaComponent implements OnInit{
     {name: 'AÑO', code: 'YEAR'},
     {name: 'RANGO', code: 'RANGE'},
   ]);
+  statusOptions = [
+    { name: 'Todos los estados', code: '' }, { name: 'Abiertas', code: 'OPEN' }, { name: 'Cerradas', code: 'CLOSED' },
+  ];
+  currencyOptions = [
+    { name: 'Todas las monedas', code: '' }, { name: 'Bolivianos (BOB)', code: 'BOB' }, { name: 'Dólares (USD)', code: 'USD' },
+  ];
   totalMovements  = signal<GetAllTotalesMovements|undefined>(undefined);
   pipeNumber      = new DecimalPipe('en-US');
   decimalLength   = signal(this.validatorsService.decimalLength());
@@ -62,19 +74,18 @@ export class QueryCajaComponent implements OnInit{
     filterBy: ['MONTH'],
     dates: [new Date(), [Validators.required]],
     id_user:[],
-    id_sucursal: [this.validatorsService.id_sucursal()]
+    id_sucursal: [this.validatorsService.id_sucursal()],
+    status: [''],
+    currency: [''],
   });
   cols = signal<ColsTable[]>([
     { field: 'date_apertura', header: 'FECHA APERTURA' , style:'min-width:100px;max-width:100px;', tooltip: true, isDate: true},
     { field: 'date_cierre',   header: 'FECHA CIERRE' , style:'min-width:100px;max-width:100px;', tooltip: true, isDate: true},
-    { field: `monto_apertura`, header: 'M. APERTURA' , style:'min-width:100px;max-width:100px;text-align: center;', tooltip: true ,
-      isValueUpdate:true,tagValue: (val:number)=>  this.pipeNumber.transform(val,this.decimal()),
+    { field: `opening_currency_summary`, header: 'APERTURA POR MONEDA' , style:'min-width:160px;text-align: center;', tooltip: true, isText: true,
     },
-    { field: `total_movements.monto_apertura_mas_saldo`,   header: 'APERTURA + SALDO' , style:'min-width:110px;max-width:110px;text-align: center;', tooltip: true,
-      isValueUpdate:true,tagValue: (val:number)=>  this.pipeNumber.transform(val,this.decimal()),
+    { field: `expected_currency_summary`,   header: 'SALDO ESPERADO POR MONEDA' , style:'min-width:180px;text-align: center;', tooltip: true, isText: true,
     },
-    { field: `monto_cierre`,   header: 'M. CIERRE' , style:'min-width:100px;max-width:100px;text-align: center;', tooltip: true,
-      isValueUpdate:true,tagValue: (val:number)=>  this.pipeNumber.transform(val,this.decimal()),
+    { field: `counted_currency_summary`,   header: 'CONTADO POR MONEDA' , style:'min-width:150px;text-align: center;', tooltip: true, isText: true,
     },
     { field: 'status', header: 'ESTADO' , style:'min-width:70px;max-width:70px;', tooltip: false, isTag: true,
       tagValue: (val:string)=>  val == 'ABIERTO' ? 'ABIERTO': 'CERRADO',
@@ -95,6 +106,7 @@ export class QueryCajaComponent implements OnInit{
     this.getAllAndSearchCajasSmall(1,this.rows());
     if(this.authService.getUser.role == 'ADMINISTRADOR') {
       this.getAllUsers();
+      this.getAllBranches();
     }
   }
 
@@ -112,34 +124,29 @@ export class QueryCajaComponent implements OnInit{
       next: (resp) => {
         this.cajasSmall.set(resp.cajas_small);
         this.cajasSmall()!.data.forEach((caja_small) => {
-          caja_small.options = caja_small.status == 'ABIERTO' ? [
-            { 
-              label:'',icon:'fas fa-print', 
-              tooltip: 'Imprimir detalle',
-              class:'p-button-rounded p-button-sm',
-              eventClick: () => {
-                this.cajaService.printPdfArqueoCaja(caja_small.id);
-              }
-            },
+          const amounts = caja_small.total_movements?.amounts_by_currency || [];
+          caja_small.opening_currency_summary = amounts.map(item => `${item.currency} ${this.pipeNumber.transform(Number(item.monto_apertura || 0) + Number(item.apertura_transferencia || 0), this.decimal())}`).join(' · ') || `BOB ${this.pipeNumber.transform(Number(caja_small.monto_apertura || 0), this.decimal())}`;
+          caja_small.expected_currency_summary = amounts.map(item => `${item.currency} ${this.pipeNumber.transform(Number(item.monto_apertura_mas_saldo || 0) + Number(item.total_transferencia || 0), this.decimal())}`).join(' · ') || `BOB ${this.pipeNumber.transform(Number(caja_small.total_movements?.monto_apertura_mas_saldo || 0), this.decimal())}`;
+          caja_small.counted_currency_summary = (caja_small.close_amounts_by_currency || []).map(item => `${item.currency} ${this.pipeNumber.transform(Number(item.amount || 0), this.decimal())}`).join(' · ') || (caja_small.status === 'ABIERTO' ? 'Caja abierta' : 'Sin detalle de conteo');
+          const ownerOptions = caja_small.status === 'ABIERTO'
+            && Number(caja_small.id_user) === Number(this.authService.getUser.id)
+            ? [{
+                label: '', icon: 'fa-solid fa-shop-lock', tooltip: 'Cerrar caja',
+                class: 'p-button-rounded p-button-danger p-button-sm ms-1',
+                eventClick: () => {
+                  this.cajaService.showModalOpenCaja = true;
+                  this.cajaService.type_event = 'CLOSE_CAJA';
+                  this.totalMovements.set(caja_small.total_movements);
+                }
+              }]
+            : [];
+          caja_small.options = [
             {
-              label:'',icon:'fa-solid fa-shop-lock', 
-              tooltip: 'Cerrar caja',
-              class:'p-button-rounded p-button-danger p-button-sm ms-1',
-              eventClick: () => {
-                this.cajaService.showModalOpenCaja = true;
-                this.cajaService.type_event = 'CLOSE_CAJA';
-                this.totalMovements.set(caja_small.total_movements);
-              }
+              label: '', icon: 'fas fa-print', tooltip: 'Imprimir detalle',
+              class: 'p-button-rounded p-button-sm',
+              eventClick: () => this.cajaService.printPdfArqueoCaja(caja_small.id),
             },
-          ] : [
-            { 
-              label:'',icon:'fas fa-print', 
-              tooltip: 'Imprimir detalle',
-              class:'p-button-rounded p-button-sm',
-              eventClick: () => {
-                this.cajaService.printPdfArqueoCaja(caja_small.id);
-              }
-            },  
+            ...ownerOptions,
           ];
         });
       },
@@ -151,13 +158,15 @@ export class QueryCajaComponent implements OnInit{
   
   formParamsByForm() {
     this.paramsSearch.update((params)=> {
-      const { filterBy, id_sucursal, id_user, dates} = this.formReport.value;      
+      const { filterBy, id_sucursal, id_user, dates, status, currency} = this.formReport.value;
       const formatDate1 = filterBy == 'MONTH' ? 'MM' : filterBy == 'YEAR' ? 'YYYY' : 'DD-MM-YYYY'; 
       const formatDate2 = filterBy == 'MONTH' ? 'YYYY' : 'DD-MM-YYYY';
       return {
         cashbox_type: this.cashboxType,
         id_sucursal: id_sucursal ? id_sucursal : '',
         id_user: id_user ? id_user : '',
+        status: status || '',
+        currency: currency || '',
         filterBy: filterBy,
         date1: filterBy == 'RANGE' ?  moment(dates[0]).format(formatDate1) : moment(dates).format(formatDate1),
         date2: filterBy == 'RANGE' ?  dates[1] ? moment(dates[1]).format(formatDate1) : '' : moment(dates).format(formatDate2),
@@ -204,12 +213,44 @@ export class QueryCajaComponent implements OnInit{
     });
   }
 
+  getAllBranches(): void {
+    this.sucursalesService.getAllAndSearch(1, 1000, true).subscribe({
+      next: response => this.branches.set((response.sucursales?.data || []).filter(branch => Number.isInteger(Number(branch.id))).map(branch => ({ name: branch.name, code: Number(branch.id) }))),
+      error: () => this.branches.set([]),
+    });
+  }
+
+  downloadConsolidatedReport(format: 'pdf' | 'xlsx'): void {
+    if (!this.formReport.valid) { this.formReport.markAllAsTouched(); return; }
+    this.formParamsByForm();
+    const params = this.paramsSearch();
+    this.loading.set(true);
+    this.cajaService.getConsolidatedCashReport(format, params).subscribe({
+      next: blob => {
+        this.loading.set(false);
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `reporte-consolidado-caja.${format}`;
+        link.target = format === 'pdf' ? '_blank' : '_self';
+        document.body.appendChild(link); link.click(); link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      },
+      error: () => {
+        this.loading.set(false);
+        Swal.fire('No se pudo generar el reporte', 'Verifica los filtros y vuelve a intentarlo.', 'error');
+      },
+    });
+  }
+
  
   clearInputs() {
     this.formReport.patchValue({
       filterBy: 'MONTH',
       dates: new Date(),
       id_user: '',
+      status: '',
+      currency: '',
     });
   }
 }

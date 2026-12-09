@@ -218,12 +218,13 @@
       <div *ngIf="shouldCollectPaymentDetails() && formInput.get('type_payment')?.value != 'EFECTIVO'" class="erp-form-grid animated fadeInDown mb-2">
         <div class="erp-field">
           <label class="erp-label required">Banco</label>
-          <p-dropdown [options]="banks()" placeholder="Selecciona banco" optionLabel="name" optionValue="id"
-            appendTo="body" [virtualScrollItemSize]="38" [lazy]="true" formControlName="id_bank" class="erp-input w-full"
-            [class.ng-dirty]="validatorsService.inputValid('id_bank',formInput)"></p-dropdown>
-          <small *ngIf="validatorsService.inputValid('id_bank',formInput)" class="erp-error-msg">
-            {{ validatorsService.inputValidMessage("id_bank",formInput) }}
+          <p-dropdown [options]="cashboxBankOptions()" placeholder="Selecciona una cuenta habilitada" optionLabel="label" optionValue="id_cuenta"
+            appendTo="body" [virtualScrollItemSize]="38" [lazy]="true" formControlName="id_cashbox_account" (onChange)="selectCashboxBankAccount()" class="erp-input w-full"
+            [class.ng-dirty]="validatorsService.inputValid('id_cashbox_account',formInput)"></p-dropdown>
+          <small *ngIf="validatorsService.inputValid('id_cashbox_account',formInput)" class="erp-error-msg">
+            {{ validatorsService.inputValidMessage("id_cashbox_account",formInput) }}
           </small>
+          <small *ngIf="cashboxBankOptions().length === 0" class="text-muted">No hay cuentas bancarias/QR habilitadas para la Caja seleccionada.</small>
         </div>
 
         <div class="erp-field">
@@ -253,7 +254,7 @@
           <label class="erp-label">Comprobante de Pago (Opcional)</label>
           <div class="flex items-center gap-2 mt-1 purchase-attachment">
             <input type="file" #fileInput (change)="onVoucherFileChange($event)" accept="image/png,image/jpeg,image/webp,.pdf" class="hidden"/>
-            <button type="button" pButton (click)="fileInput.click()" label="Subir Archivo" icon="fa-solid fa-upload" class="p-button-sm p-button-outlined"></button>
+      <button type="button" pButton (click)="fileInput.click()" label="Subir Archivo" icon="fa-solid fa-upload" class="p-button-sm p-button-outlined p-button-secondary"></button>
             <span class="text-xs text-erp-text-muted" *ngIf="!voucherFile">Sin archivo adjunto</span>
             <div *ngIf="voucherFile" class="erp-badge erp-badge-success flex items-center gap-1">
               <span class="purchase-attachment-name">{{ voucherFile.name }}</span>
@@ -350,6 +351,6 @@
       styleClass="p-button-sm p-button-rounded p-button-success" [label]="inputsService.isEdit ? 'Guardar cambios' : 'Guardar y continuar'" icon="fa-solid fa-floppy-disk"
       [loading]="loading()" [disabled]="loading()"></p-button>
     <p-button (click)="inputsService.showModalSaveInput = false" label="Cancelar"
-      styleClass="p-button-outlined p-button-sm p-button-rounded"></p-button>
+            styleClass="p-button-outlined p-button-secondary p-button-sm p-button-rounded"></p-button>
   </ng-template>
 </p-dialog>

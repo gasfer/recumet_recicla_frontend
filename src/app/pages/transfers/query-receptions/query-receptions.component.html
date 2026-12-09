@@ -1,19 +1,19 @@
 <div [formGroup]="formReport" class="reception-query-page erp-operational-list min-w-0 transfer-query-page">
-  <section class="erp-section rounded-xl border mb-4 overflow-hidden">
+  <section class="erp-section reception-query-panel rounded-xl border mb-4 overflow-hidden">
     <div class="p-4">
       <h3 class="text-erp-text text-lg font-bold mb-3">Consulta de recepciones</h3>
       <p-accordion [activeIndex]="-1">
         <p-accordionTab>
           <ng-template pTemplate="header"><span class="flex items-center gap-2"><i class="fa-solid fa-filter" aria-hidden="true"></i> Filtros de recepciones</span></ng-template>
-          <div class="erp-form-grid cols-3 gap-4">
+          <div class="erp-form-grid reception-filter-grid">
             <div class="erp-field"><label class="erp-label required" for="reception-period">Período</label>
               <p-dropdown inputId="reception-period" class="erp-input" [options]="types_filtrado()" formControlName="filterBy" optionLabel="name" optionValue="code" appendTo="body" (onChange)="onChangeTypesFilter()"></p-dropdown>
             </div>
             <div class="erp-field"><label class="erp-label required" [attr.for]="'reception-date-' + formReport.get('filterBy')?.value">Fecha</label>
-              <p-calendar *ngIf="formReport.get('filterBy')?.value === 'MONTH'" class="erp-input" formControlName="dates" view="month"  dateFormat="mm/yy" inputId="reception-date-MONTH" [showIcon]="true" [readonlyInput]="true" [class.ng-dirty]="validatorsService.inputValid('dates',formReport)"></p-calendar>
-<p-calendar *ngIf="formReport.get('filterBy')?.value === 'YEAR'" class="erp-input" formControlName="dates" view="year"  dateFormat="yy" inputId="reception-date-YEAR" [showIcon]="true" [readonlyInput]="true" [class.ng-dirty]="validatorsService.inputValid('dates',formReport)"></p-calendar>
-<p-calendar *ngIf="formReport.get('filterBy')?.value === 'DAY'" class="erp-input" formControlName="dates"   dateFormat="dd/mm/yy" inputId="reception-date-DAY" [showIcon]="true" [readonlyInput]="true" [class.ng-dirty]="validatorsService.inputValid('dates',formReport)"></p-calendar>
-<p-calendar *ngIf="formReport.get('filterBy')?.value === 'RANGE'" class="erp-input" formControlName="dates"  selectionMode="range" dateFormat="dd/mm/yy" inputId="reception-date-RANGE" [showIcon]="true" [readonlyInput]="true" [class.ng-dirty]="validatorsService.inputValid('dates',formReport)"></p-calendar>
+              <p-calendar *ngIf="formReport.get('filterBy')?.value === 'MONTH'" class="erp-input" formControlName="dates" view="month" dateFormat="mm/yy" inputId="reception-date-MONTH" [showIcon]="true" [readonlyInput]="true" appendTo="body" [class.ng-dirty]="validatorsService.inputValid('dates',formReport)"></p-calendar>
+              <p-calendar *ngIf="formReport.get('filterBy')?.value === 'YEAR'" class="erp-input" formControlName="dates" view="year" dateFormat="yy" inputId="reception-date-YEAR" [showIcon]="true" [readonlyInput]="true" appendTo="body" [class.ng-dirty]="validatorsService.inputValid('dates',formReport)"></p-calendar>
+              <p-calendar *ngIf="formReport.get('filterBy')?.value === 'DAY'" class="erp-input" formControlName="dates" dateFormat="dd/mm/yy" inputId="reception-date-DAY" [showIcon]="true" [readonlyInput]="true" appendTo="body" [class.ng-dirty]="validatorsService.inputValid('dates',formReport)"></p-calendar>
+              <p-calendar *ngIf="formReport.get('filterBy')?.value === 'RANGE'" class="erp-input" formControlName="dates" selectionMode="range" dateFormat="dd/mm/yy" inputId="reception-date-RANGE" [showIcon]="true" [readonlyInput]="true" appendTo="body" [class.ng-dirty]="validatorsService.inputValid('dates',formReport)"></p-calendar>
               <small *ngIf="validatorsService.inputValid('dates',formReport)" class="text-erp-danger">{{ validatorsService.inputValidMessage('dates',formReport) }}</small>
             </div>
             <div class="erp-field"><label class="erp-label" for="reception-origin">Sucursal de origen</label>
@@ -30,6 +30,11 @@
       </p-accordion>
     </div>
     <p-tabMenu [model]="searchItems()" [styleClass]="loading() ? 'p-disabled' : ''" [activeItem]="activeSearchItem()"></p-tabMenu>
+    <div class="reception-table-panel" aria-label="Listado de recepciones">
+      <app-table class="erp-filter-table-aligned" responsiveStrategy="scroll" [cols]="cols()" [searchFor]="searchFor()" (rows$)="paginate($event)" (search$)="search($event)"
+        [data]="transfers()" [loading]="loading()" (customSort$)="customSort($event)">
+      </app-table>
+    </div>
   </section>
   <div *ngIf="isInconclusiveMode" class="alert reception-query-page__alert mb-3">
     <div class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-2"></i>Cola de trabajo: revisiones de recepción abiertas</div>
@@ -42,9 +47,6 @@
     <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
     <div><strong>No quedan recepciones inconclusas en esta sucursal y almacén.</strong><span>La conciliación se guardó correctamente. Puede revisar el detalle actualizado en el modal o cambiar de pestaña para consultar otras recepciones.</span></div>
   </div>
-  <app-table class="erp-filter-table-aligned" responsiveStrategy="scroll" [cols]="cols()" [searchFor]="searchFor()" (rows$)="paginate($event)" (search$)="search($event)"
-    [data]="transfers()" [loading]="loading()" (customSort$)="customSort($event)">
-  </app-table>
   <app-modal-view-details-transfer></app-modal-view-details-transfer>
   <app-modal-approved-transfer [id_transfer]="id_transfer()" (save$)="this.getAllAndSearchTransfers(1,this.rows())"></app-modal-approved-transfer>
   <app-transfer-review-trace (reviewChanged)="refreshInconclusiveReviews()"></app-transfer-review-trace>

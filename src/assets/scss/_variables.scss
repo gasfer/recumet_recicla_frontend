@@ -10,13 +10,13 @@ $sidebar-menu-item-color:                             #545a6d;
 $sidebar-menu-sub-item-color:                         #545a6d;
 $sidebar-menu-item-icon-color:                        #7f8387;
 $sidebar-menu-item-hover-color:                       #383c40;
-$sidebar-menu-item-active-color:                      #556ee6;
+$sidebar-menu-item-active-color:                      $green;
 $sidebar-width:                                       220px;
 $sidebar-collapsed-width:                             70px;
 $sidebar-width-sm:                                    140px;
 
 // Vertical Sidebar - Dark
-$sidebar-dark-bg:                                     #2a3042; //2c313a
+$sidebar-dark-bg:                                     #0b1528;
 $sidebar-dark-menu-item-color:                        #a6b0cf;
 $sidebar-dark-menu-sub-item-color:                    #79829c;
 $sidebar-dark-menu-item-icon-color:                   #6a7187;
@@ -29,7 +29,7 @@ $header-bg:                                           $white;
 $header-item-color:                                   #555b6d;
 
 // Topbar - Dark
-$header-dark-bg:                                      #2a3042;
+$header-dark-bg:                                      #0b1528;
 $header-dark-item-color:                              #e9ecef;
 
 // Topbar Search
@@ -44,7 +44,7 @@ $footer-color:                                        #74788d;
 $topnav-bg:                                           $white;
 
 $menu-item-color:                                     #545a6d;
-$menu-item-active-color:                              #556ee6;
+$menu-item-active-color:                              $green;
 
 // Right Sidebar
 $rightbar-width:                                      280px;
@@ -113,7 +113,7 @@ $pink:    #e83e8c;
 $red:     #dc3545;
 $orange:  #de6930;
 $yellow:  #fbbf24;
-$green:   #00b875; // Sass build bridge; runtime palette is centralized in form-tokens.css.
+$green:   #00b875; // Bootstrap compile-time bridge; keep in sync with --color-primary.
 $teal:    $green;
 $cyan:    #2196f3;
 // scss-docs-end color-variables
@@ -141,9 +141,9 @@ $colors: (
 $primary:       $green;
 $secondary:     $gray-600;
 $success:       $green;
-$info:          $cyan;
-$warning:       $yellow;
-$danger:        $red;
+$info:          #3b82f6; // --color-info
+$warning:       #f59e0b; // --color-warning
+$danger:        #ef4444; // --color-danger
 $light:         $gray-200;
 $dark:          $gray-800;
 // scss-docs-end theme-color-variables

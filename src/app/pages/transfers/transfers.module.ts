@@ -14,6 +14,7 @@ import { ModalApprovedTransferComponent } from './query-receptions/components/mo
 import { ClassifiedsModule } from "../classifieds/classifieds.module";
 import { TransferReviewTraceComponent } from './query-receptions/components/transfer-review-trace/transfer-review-trace.component';
 import { ReconciliationsComponent } from './reconciliations/reconciliations.component';
+import { TooltipModule } from 'primeng/tooltip';
 
 
 @NgModule({
@@ -33,7 +34,8 @@ import { ReconciliationsComponent } from './reconciliations/reconciliations.comp
     CommonModule,
     TransfersRoutingModule,
     PagesModule,
-    ClassifiedsModule
+    ClassifiedsModule,
+    TooltipModule
 ],
   exports: [
     ModalViewDetailsComponent

@@ -17,6 +17,7 @@ import { ScalesService } from 'src/app/pages/inventories/services/scales.service
 import { Scale } from 'src/app/pages/inventories/interfaces/scale.interface';
 import { BankService } from 'src/app/pages/managements/services/bank.service';
 import { Bank } from 'src/app/pages/managements/interfaces/bank.interface';
+import { CajaPaymentAccount, CajaService } from 'src/app/pages/caja/services/caja.service';
 import { NewInputForm } from '../../../interfaces/input.interface';
 import Swal from 'sweetalert2';
 import { ComponentsService } from 'src/app/core/services/components.service';
@@ -43,6 +44,7 @@ export class ModalSaveInputComponent implements OnInit {
   inputsService = inject(InputsService);
   providerService = inject(ProvidersService);
   bankService = inject(BankService);
+  cajaService = inject(CajaService);
   scalesService = inject(ScalesService);
   validatorsService = inject(ValidatorsService);
   decimalFormat = inject(DecimalFormatService);
@@ -75,6 +77,7 @@ export class ModalSaveInputComponent implements OnInit {
   types_registry = computed(() => this.inputsService.types_registry());
   scalas = signal<Scale[]>([]);
   banks = signal<Bank[]>([]);
+  cashboxAccounts = signal<CajaPaymentAccount[]>([]);
   blockedInputCredit = signal(false);
   loading = signal(false);
   voucherFile?: File;
@@ -108,6 +111,7 @@ export class ModalSaveInputComponent implements OnInit {
     comments: [null, []],
     account_input: [null, []],
     id_bank: [null, []],
+    id_cashbox_account: [null, []],
     number_transaction: [null, []],
     type_registry: ['BOLETA', [Validators.required]],
     is_paid: [false, [Validators.required]], //si es con factura
@@ -153,6 +157,7 @@ export class ModalSaveInputComponent implements OnInit {
     );
     this.getAllScalas();
     this.getAllBanks();
+    this.loadCashboxAccounts();
     this.onOldCustomerChange();
     this.formInput.get('pay_to_credit')?.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -291,18 +296,17 @@ export class ModalSaveInputComponent implements OnInit {
     this.inputsService.resetInput();
     this.componentService.clearInputSearch$.next(true);
 
-    Swal.fire({
-      title: 'Éxito!',
-      text: `Compra Registrada exitosamente`,
-      icon: 'success',
-      showClass: { popup: 'animated animate fadeInDown' },
-      customClass: { container: 'swal-alert' },
-    });
-    if (
-      this.inputsService._inputConfig.printAfter &&
-      this.canPrintAfterSave()
-    ) {
+    const shouldPrint = this.inputsService._inputConfig.printAfter && this.canPrintAfterSave();
+    if (shouldPrint) {
       this.inputsService.printPdfReport(id_input);
+    } else {
+      void Swal.fire({
+        title: 'Éxito!',
+        text: `Compra registrada exitosamente`,
+        icon: 'success',
+        showClass: { popup: 'animated animate fadeInDown' },
+        customClass: { container: 'swal-alert' },
+      });
     }
   }
 
@@ -356,6 +360,8 @@ export class ModalSaveInputComponent implements OnInit {
       status: 'ACTIVE',
     }));
     const inputData = normalizePurchasePaymentData({ ...this.formInput.getRawValue() });
+    const selectedCashbox = String(this.route.snapshot.queryParamMap.get('cashbox_type') || 'CHICA').toUpperCase();
+    inputData.cashbox_type = selectedCashbox === 'MAYOR' ? 'MAYOR' : 'CHICA';
     if (inputData.type_registry === 'SIN FICHA') {
       delete inputData.registry_number;
     }
@@ -466,6 +472,7 @@ export class ModalSaveInputComponent implements OnInit {
     this.formInput.patchValue({
       account_input: null,
       id_bank: null,
+      id_cashbox_account: null,
       number_transaction: null,
     });
     this.updatePaymentValidators();
@@ -486,11 +493,18 @@ export class ModalSaveInputComponent implements OnInit {
     const type_pay = this.formInput.get('type_payment')?.value;
     const collectPaymentDetails = this.shouldCollectPaymentDetails();
     if (collectPaymentDetails && type_pay != 'EFECTIVO') {
-      this.formInput.get('account_input')?.setValidators([Validators.required]);
-      this.formInput.get('id_bank')?.setValidators([Validators.required]);
+      this.formInput.get('id_cashbox_account')?.setValidators([Validators.required]);
+      if (type_pay === 'QR') {
+        this.formInput.get('account_input')?.clearValidators();
+        this.formInput.get('id_bank')?.clearValidators();
+      } else {
+        this.formInput.get('account_input')?.setValidators([Validators.required]);
+        this.formInput.get('id_bank')?.setValidators([Validators.required]);
+      }
     } else {
       this.formInput.get('account_input')?.clearValidators();
       this.formInput.get('id_bank')?.clearValidators();
+      this.formInput.get('id_cashbox_account')?.clearValidators();
     }
 
     if (collectPaymentDetails && (type_pay == 'TRANSFERENCIA' || type_pay == 'QR')) {
@@ -501,6 +515,7 @@ export class ModalSaveInputComponent implements OnInit {
 
     this.formInput.get('account_input')?.updateValueAndValidity();
     this.formInput.get('id_bank')?.updateValueAndValidity();
+    this.formInput.get('id_cashbox_account')?.updateValueAndValidity();
     this.formInput.get('number_transaction')?.updateValueAndValidity();
   }
 
@@ -515,6 +530,34 @@ export class ModalSaveInputComponent implements OnInit {
     this.bankService.getAllAndSearch(1, 10000, true).subscribe({
       next: (resp) => this.banks.set(resp.banks.data),
       error: () => this.banks.set([]),
+    });
+  }
+
+  cashboxBankOptions(): Array<CajaPaymentAccount & { label: string }> {
+    const requiredType = this.formInput.get('type_payment')?.value === 'QR' ? 'QR' : 'BANK';
+    return this.cashboxAccounts().filter(account => account.type === requiredType).map(account => ({
+      ...account,
+      label: `${account.name}${account.account_reference ? ` · ${account.account_reference}` : ''}`,
+    }));
+  }
+
+  loadCashboxAccounts(): void {
+    const branchId = Number(this.formInput.get('id_sucursal')?.value || this.validatorsService.id_sucursal());
+    const requestedType = String(this.route.snapshot.queryParamMap.get('cashbox_type') || 'CHICA').toUpperCase();
+    const cashboxType = requestedType === 'MAYOR' ? 'MAYOR' : 'CHICA';
+    if (!Number.isInteger(branchId) || branchId < 1) { this.cashboxAccounts.set([]); return; }
+    this.cajaService.getCajaPaymentAccounts(branchId, cashboxType).subscribe({
+      next: response => this.cashboxAccounts.set(response.accounts || []),
+      error: () => this.cashboxAccounts.set([]),
+    });
+  }
+
+  selectCashboxBankAccount(): void {
+    const account = this.cashboxAccounts().find(item => Number(item.id_cuenta) === Number(this.formInput.get('id_cashbox_account')?.value));
+    if (!account) return;
+    this.formInput.patchValue({
+      id_bank: account.id_bank,
+      ...(this.formInput.get('type_payment')?.value === 'CHEQUE' ? {} : { account_input: account.account_reference || '' }),
     });
   }
 

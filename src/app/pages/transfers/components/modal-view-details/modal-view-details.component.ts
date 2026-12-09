@@ -19,6 +19,28 @@ export class ModalViewDetailsComponent implements OnInit, OnDestroy{
   totalQuantityItems= computed(() => this.transfer()?.detailsTransfers.reduce( (sum, product) => Number(sum) + Number(product.quantity),0));
   totalQuantityReceivedItems = computed(() => this.transfer()?.detailsTransfers.reduce( (sum, product) => Number(sum) + Number(product.quantity_received !== null && product.quantity_received !== undefined ? product.quantity_received : product.quantity),0));
 
+  getAuthorizerNames(): string {
+    const names = (this.transfer()?.reviewNotes || [])
+      .flatMap(note => note.resolutionActions || [])
+      .map(action => action.approvedUser?.full_names)
+      .filter((name): name is string => !!name);
+    return [...new Set(names)].join(', ');
+  }
+
+  getConsolidatorNames(): string {
+    const names = (this.transfer()?.reviewNotes || [])
+      .map(note => note.resolvedUser?.full_names)
+      .filter((name): name is string => !!name);
+    return [...new Set(names)].join(', ');
+  }
+
+  getAssignedReviewerNames(): string {
+    const names = (this.transfer()?.reviewNotes || [])
+      .map(note => note.assignedUser?.full_names)
+      .filter((name): name is string => !!name);
+    return [...new Set(names)].join(', ');
+  }
+
   ngOnInit(): void {
     this.viewDetailsSub$ = this.transfersService.detailsSubs$.subscribe(transfer => {
       this.transfer.set(transfer);
