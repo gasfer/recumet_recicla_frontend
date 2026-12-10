@@ -22,7 +22,7 @@
               [class.closed]="!isCajaOpen()">
           <span class="caja-status-dot"></span>
           <i [class]="isCajaOpen() ? 'fa-solid fa-cash-register' : 'fa-solid fa-shop-lock'" class="mr-1"></i>
-          {{ isCajaOpen() ? 'TU SESIÓN / ABIERTA' : 'TU SESIÓN / CERRADA' }}
+          {{ isCajaOpen() ? (canCloseSession() ? 'TU CAJA / ABIERTA' : 'CAJA ABIERTA / SOLO LECTURA') : 'CAJA / CERRADA' }}
         </span>
         <span class="caja-date">
           <i class="fa-regular fa-calendar mr-1"></i>
@@ -71,6 +71,13 @@
       <strong><i class="fa-solid fa-lock mr-2" aria-hidden="true"></i>Caja ya abierta en esta sucursal</strong>
       <span *ngIf="branchOpenSession()?.is_owner">Tienes abierta Caja {{ branchOpenSession()?.cashbox_type === 'MAYOR' ? 'Mayor' : 'Chica' }} desde {{ formatOpenedDay(branchOpenSession()?.opened_day) }}. Debes cerrarla antes de iniciar otra.</span>
       <span *ngIf="!branchOpenSession()?.is_owner">Caja {{ branchOpenSession()?.cashbox_type === 'MAYOR' ? 'Mayor' : 'Chica' }} abierta por {{ branchOpenSession()?.opened_by || 'otro usuario' }}. Solo quien abrió la sesión puede cerrarla.</span>
+    </div>
+  </section>
+
+  <section class="caja-overdue-notice" *ngIf="isCajaOpen() && !canCloseSession()" role="status">
+    <div class="caja-overdue-notice__copy">
+      <strong><i class="fa-solid fa-eye mr-2" aria-hidden="true"></i>Vista de solo lectura</strong>
+      <span>Esta caja fue abierta por {{ activeSession()?.opened_by || 'otro usuario' }}. Puedes consultar saldos y movimientos; solo quien la abrió puede registrar, modificar o cerrar.</span>
     </div>
   </section>
 
@@ -242,6 +249,28 @@
             <span class="cst-amount">{{ summaryAmount('total_pagos_atrasados_transferencia') | number: decimal() }}</span>
           </div>
         </div>
+
+        <div class="expense-summary-heading">
+          <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+          <span>Gastos y activos registrados</span>
+        </div>
+        <div class="cst-row cst-row--expense-line expense-summary-row" *ngFor="let row of expenseSummary()">
+          <div class="cst-cell cst-cell--label">
+            <span class="cst-badge cst-badge--minus">-</span>
+            <div class="cst-label-group">
+              <span class="cst-label-main">{{ row.register_type === 'ACTIVO' ? 'Activo' : 'Gasto' }} · {{ expenseCategoryLabel(row.category) }}</span>
+              <span class="cst-label-sub">{{ row.subcategory }} · {{ row.count }} {{ row.count === 1 ? 'registro' : 'registros' }}</span>
+            </div>
+          </div>
+          <div class="cst-cell cst-cell--val cst-cell--expense"><span class="cst-curr">{{ selectedCurrency() }}</span><span class="cst-amount">{{ row.cash_amount | number: decimal() }}</span></div>
+          <div class="cst-cell cst-cell--val cst-cell--expense"><span class="cst-curr">{{ selectedCurrency() }}</span><span class="cst-amount">{{ row.digital_amount | number: decimal() }}</span></div>
+        </div>
+        <div class="cst-row cst-row--total-expense expense-summary-total" *ngIf="expenseSummary().length">
+          <div class="cst-cell cst-cell--label"><strong>Total gastos registrados</strong></div>
+          <div class="cst-cell cst-cell--val"><span class="cst-curr">{{ selectedCurrency() }}</span><span class="cst-amount">{{ expenseSummaryTotal('cash_amount') | number: decimal() }}</span></div>
+          <div class="cst-cell cst-cell--val"><span class="cst-curr">{{ selectedCurrency() }}</span><span class="cst-amount">{{ expenseSummaryTotal('digital_amount') | number: decimal() }}</span></div>
+        </div>
+        <div class="expense-summary-empty" *ngIf="!expenseSummary().length">No hay gastos registrados en {{ selectedCurrency() }} para esta caja.</div>
 
         <div class="cst-divider"></div>
 

@@ -444,14 +444,12 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnChanges, OnDes
       NAVIGATION_DESTINATIONS.cashMajorExpenses.path,
     ]);
     if (item.link === NAVIGATION_DESTINATIONS.cashPersonnel.path) {
-      if (role === 'ADMINISTRADOR' || role === 'LIQUIDACION_CAJA') return true;
+      if (role === 'ADMINISTRADOR') return true;
       return ['CAJA', 'CAJA_CHICA', 'CAJA CHICA', 'CAJA_MAYOR'].some(module =>
         this.validatorsService.withPermission(module, 'view') || this.validatorsService.withPermission(module, 'create'),
       );
     }
     if (cashSmallPaths.has(item.link ?? '')) {
-      if (role === 'LIQUIDACION_CAJA') return true;
-
       // Caja Chica accepts its canonical permission name and legacy aliases.
       const modules = ['CAJA', 'CAJA_CHICA', 'CAJA CHICA'];
       const actions = item.link === NAVIGATION_DESTINATIONS.cashSmallDashboard.path

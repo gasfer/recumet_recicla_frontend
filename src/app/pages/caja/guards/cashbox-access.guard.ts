@@ -7,16 +7,14 @@ export const cashboxAccessGuard: CanActivateFn = (route) => {
   const router = inject(Router);
   const type = route.data['cashboxType'] as 'CHICA' | 'MAYOR' | 'PERSONNEL';
   const role = validators.user()?.role;
-  const allowed = role === 'ADMINISTRADOR'
+  const isAdmin = role === 'ADMINISTRADOR';
+  const hasCashPermission = (modules: string[]) => modules.some(module =>
+    validators.withPermission(module, 'view') || validators.withPermission(module, 'create'));
+  const allowed = isAdmin
     || (type === 'PERSONNEL'
-      ? role === 'LIQUIDACION_CAJA' || ['CAJA', 'CAJA_CHICA', 'CAJA CHICA', 'CAJA_MAYOR'].some(module =>
-        validators.withPermission(module, 'view') || validators.withPermission(module, 'create'))
+      ? hasCashPermission(['CAJA', 'CAJA_CHICA', 'CAJA CHICA', 'CAJA_MAYOR'])
       : type === 'MAYOR'
-      ? validators.withPermission('CAJA_MAYOR', 'view') || validators.withPermission('CAJA_MAYOR', 'create')
-      : role === 'LIQUIDACION_CAJA'
-        || validators.withPermission('CAJA_CHICA', 'view')
-        || validators.withPermission('CAJA CHICA', 'view')
-        || validators.withPermission('CAJA', 'view')
-        || validators.withPermission('CAJA', 'create'));
-  return allowed ? true : router.parseUrl('/caja/adm-caja');
+      ? hasCashPermission(['CAJA_MAYOR'])
+      : hasCashPermission(['CAJA_CHICA', 'CAJA CHICA', 'CAJA']));
+  return allowed ? true : router.parseUrl('/dashboard/home');
 };

@@ -44,7 +44,7 @@ export class CajaExpensesComponent implements OnInit {
   canCreateExpense(): boolean {
     const role = this.validatorsService.user()?.role;
     if (this.cashboxType === 'MAYOR') return role === 'ADMINISTRADOR';
-    if (role === 'ADMINISTRADOR' || role === 'LIQUIDACION_CAJA') return true;
+    if (role === 'ADMINISTRADOR') return true;
     return ['CAJA', 'CAJA_CHICA', 'CAJA CHICA'].some(module =>
       this.validatorsService.withPermission(module, 'create'),
     );

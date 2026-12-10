@@ -7,26 +7,67 @@
         <p class="caja-close-load-state" role="status" *ngIf="cajaService.type_event === 'CLOSE_CAJA' && accountsLoading()">Cargando saldos de efectivo y cuentas bancarias para el arqueo…</p>
         <p class="caja-close-load-state is-error" role="alert" *ngIf="cajaService.type_event === 'CLOSE_CAJA' && accountsLoadError()">No se pudieron cargar las cuentas. Vuelve a abrir el cierre o actualiza la información antes de confirmar.</p>
         <section class="caja-mode-panel" *ngIf="cajaService.type_event === 'OPEN_CAJA'">
-            <div class="caja-open-type-picker" *ngIf="allowedOpenCashboxTypes.length > 1" role="group" aria-label="Selecciona el tipo de caja a abrir">
-                <button type="button" *ngFor="let type of allowedOpenCashboxTypes" [class.is-selected]="selectedOpenCashboxType === type" [attr.aria-pressed]="selectedOpenCashboxType === type" (click)="selectOpenCashbox(type)">
+            <div class="caja-mode-heading">Apertura de {{ allowedOpenCashboxTypes.length > 1 ? 'Caja Dinámica' : (cashboxType === 'MAYOR' ? 'Caja Mayor' : 'Caja Chica') }}</div>
+            <small class="caja-mode-note">{{ cashboxType === 'MAYOR' ? 'Define el saldo inicial de cada cuenta habilitada.' : 'Registra el efectivo. Las transferencias son opcionales.' }}</small>
+            <div class="caja-open-type-picker" *ngIf="allowedOpenCashboxTypes.length > 1" role="tablist" aria-label="Tipo de caja">
+                <button type="button" *ngFor="let type of allowedOpenCashboxTypes" role="tab" [class.is-selected]="selectedOpenCashboxType === type" [attr.aria-selected]="selectedOpenCashboxType === type" (click)="selectOpenCashbox(type)">
                     <i class="fa-solid" [ngClass]="type === 'MAYOR' ? 'fa-building-columns' : 'fa-wallet'" aria-hidden="true"></i>
-                    <span><strong>Caja {{ type === 'MAYOR' ? 'Mayor' : 'Chica' }}</strong><small>{{ type === 'MAYOR' ? 'Efectivo y múltiples cuentas' : 'Efectivo; cuenta bancaria opcional' }}</small></span>
-                    <i class="fa-solid fa-circle-check caja-open-type-picker__check" *ngIf="selectedOpenCashboxType === type" aria-hidden="true"></i>
+                    <span>Caja {{ type === 'MAYOR' ? 'Mayor' : 'Chica' }}</span>
                 </button>
             </div>
-            <div class="caja-mode-heading">Apertura de {{ cashboxType === 'MAYOR' ? 'Caja Mayor' : 'Caja Chica' }}</div>
-            <small class="caja-mode-note">{{ cashboxType === 'MAYOR' ? 'Registra efectivo y las cuentas bancarias que administrará esta sesión.' : 'La apertura puede hacerse solo con efectivo. Selecciona una cuenta habilitada si registrarás saldo por transferencia.' }}</small>
             <p class="caja-close-load-state" role="status" *ngIf="accountsLoading()">Cargando las cuentas de Caja {{ cashboxType === 'MAYOR' ? 'Mayor' : 'Chica' }}.</p>
             <p class="caja-close-load-state is-error" role="alert" *ngIf="accountsLoadError()">No se pudieron cargar las cuentas de esta caja. Revisa la sucursal y tus permisos, y vuelve a intentarlo.</p>
-            <div class="caja-bank-picker" *ngIf="cashboxType === 'CHICA' && bankAccounts.length">
-                <label class="erp-label">Cuenta para saldo por transferencia <small>(opcional)</small></label>
-                <p-dropdown [options]="bankAccounts" [(ngModel)]="selectedBankAccountId" [ngModelOptions]="{standalone: true}" optionLabel="name" optionValue="id_cuenta" [showClear]="true" placeholder="Solo efectivo; sin saldo bancario" styleClass="w-full"></p-dropdown>
-            </div>
-            <p class="caja-close-load-state" *ngIf="cashboxType === 'CHICA' && !accountsLoading() && !accountsLoadError() && !bankAccounts.length">No hay una cuenta bancaria habilitada para esta sucursal. Puedes abrir Caja Chica solo con efectivo; para registrar transferencias, primero deben habilitarte una cuenta.</p>
         </section>
-        <section class="caja-account-grid mb-3" *ngIf="visibleAccounts.length" aria-label="Saldos por cuenta">
+        <section class="caja-opening-cards" *ngIf="cajaService.type_event === 'OPEN_CAJA' && cashboxType === 'CHICA' && cashOpeningAccount" aria-label="Saldos iniciales de Caja Chica">
+            <article class="caja-open-account-card caja-open-account-card--cash">
+                <div class="caja-open-account-card__header">
+                    <span class="caja-open-account-card__icon"><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i></span>
+                    <div><strong>Efectivo / Caja</strong><small>Saldo en efectivo</small></div>
+                    <span class="caja-open-account-card__tag is-cash">Físico</span>
+                </div>
+                <div class="caja-open-account-card__body">
+                    <label class="erp-label" [for]="'open-cash-' + cashOpeningAccount.id_cuenta">Monto de apertura <span>{{ cashOpeningAccount.currency }}</span></label>
+                    <p-inputNumber [inputId]="'open-cash-' + cashOpeningAccount.id_cuenta" [name]="'open-cash-' + cashOpeningAccount.id_cuenta" [ngModelOptions]="{standalone: true}" [(ngModel)]="accountAmounts[cashOpeningAccount.id_cuenta]" [min]="0" [minFractionDigits]="decimalLength()" [maxFractionDigits]="decimalLength()" class="erp-input w-full"></p-inputNumber>
+                </div>
+            </article>
+            <article class="caja-open-account-card caja-open-account-card--bank">
+                <div class="caja-open-account-card__header">
+                    <span class="caja-open-account-card__icon"><i class="fa-solid fa-building-columns" aria-hidden="true"></i></span>
+                    <div><strong>Banco / Transferencias</strong><small>{{ selectedTransferAccount ? (selectedTransferAccount.bank_name || selectedTransferAccount.name) : 'Cuenta bancaria opcional' }}</small></div>
+                    <span class="caja-open-account-card__tag is-bank">Digital</span>
+                </div>
+                <div class="caja-bank-toggle-row">
+                    <span><strong>Habilitar transferencias</strong><small>{{ useTransfers ? 'Selecciona la cuenta y registra el saldo.' : 'La apertura puede ser solo en efectivo.' }}</small></span>
+                    <button type="button" class="caja-transfer-switch" role="switch" [class.is-on]="useTransfers" [disabled]="!transferAccounts.length" [attr.aria-checked]="useTransfers" aria-label="Habilitar transferencias" (click)="onTransferToggle(!useTransfers)"><span></span></button>
+                </div>
+                <div *ngIf="useTransfers" class="caja-transfer-account">
+                    <label class="erp-label required">Banco y número de cuenta</label>
+                    <p-dropdown [options]="transferAccounts" [(ngModel)]="selectedBankAccountId" [ngModelOptions]="{standalone: true}" optionLabel="name" optionValue="id_cuenta" placeholder="Seleccionar cuenta bancaria" styleClass="w-full">
+                        <ng-template pTemplate="item" let-account>
+                            <div class="d-flex flex-column"><strong>{{ account.bank_name || account.name }}</strong><small>{{ account.account_reference }}</small></div>
+                        </ng-template>
+                        <ng-template pTemplate="selectedItem" let-account>
+                            <span *ngIf="account">{{ account.bank_name || account.name }} - {{ account.account_reference }}</span>
+                        </ng-template>
+                    </p-dropdown>
+                    <small class="erp-error-msg" *ngIf="!selectedTransferAccount">Selecciona una cuenta.</small>
+                </div>
+                <div class="caja-open-account-card__body" *ngIf="useTransfers && selectedTransferAccount">
+                    <label class="erp-label" [for]="'open-bank-' + selectedTransferAccount.id_cuenta">Monto de apertura <span>BOB</span></label>
+                    <p-inputNumber [inputId]="'open-bank-' + selectedTransferAccount.id_cuenta" [name]="'open-bank-' + selectedTransferAccount.id_cuenta" [ngModelOptions]="{standalone: true}" [(ngModel)]="accountAmounts[selectedTransferAccount.id_cuenta]" [min]="0" [minFractionDigits]="decimalLength()" [maxFractionDigits]="decimalLength()" class="erp-input w-full"></p-inputNumber>
+                </div>
+                <small class="caja-transfer-info" *ngIf="!transferAccounts.length"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Sin cuenta asignada; puedes abrir solo con efectivo.</small>
+            </article>
+        </section>
+        <section class="caja-account-grid mb-3" *ngIf="visibleAccounts.length && !(cajaService.type_event === 'OPEN_CAJA' && cashboxType === 'CHICA')" aria-label="Saldos por cuenta">
             <div class="erp-field caja-account-field" *ngFor="let account of visibleAccounts">
-                <label class="erp-label">{{ account.name }} · {{ account.currency }} <small *ngIf="cajaService.type_event === 'CLOSE_CAJA'">(esperado: {{ account.expected_amount | number:'1.2-2' }} {{ account.currency }})</small></label>
+                <div class="caja-account-field__header" *ngIf="cajaService.type_event === 'OPEN_CAJA'">
+                    <span class="caja-open-account-card__icon" [class.is-bank]="account.type !== 'CASH'"><i class="fa-solid" [ngClass]="account.type === 'CASH' ? 'fa-money-bill-wave' : 'fa-building-columns'" aria-hidden="true"></i></span>
+                    <div><strong>{{ account.type === 'CASH' ? 'Efectivo / Caja' : (account.name || 'Banco / Transferencias') }}</strong><small>{{ account.currency }} · {{ account.account_reference || account.code }}</small></div>
+                    <span class="caja-open-account-card__tag" [class.is-cash]="account.type === 'CASH'" [class.is-bank]="account.type !== 'CASH'">{{ account.type === 'CASH' ? 'Físico' : 'Digital' }}</span>
+                </div>
+                <label class="erp-label" *ngIf="cajaService.type_event !== 'OPEN_CAJA'">{{ account.name }} · {{ account.currency }} <small *ngIf="cajaService.type_event === 'CLOSE_CAJA'">(esperado: {{ account.expected_amount | number:'1.2-2' }} {{ account.currency }})</small></label>
+                <label class="erp-label" *ngIf="cajaService.type_event === 'OPEN_CAJA'">Monto de apertura <span>{{ account.currency }}</span></label>
                 <p-inputNumber [inputId]="'account-' + account.id_cuenta" [name]="'account-' + account.id_cuenta" [ngModelOptions]="{standalone: true}" [(ngModel)]="accountAmounts[account.id_cuenta]" [min]="0" [minFractionDigits]="decimalLength()" [maxFractionDigits]="decimalLength()" class="erp-input w-full"></p-inputNumber>
                 <small *ngIf="cajaService.type_event === 'CLOSE_CAJA'" class="caja-account-difference" [class.caja-account-difference--nonzero]="accountDifference(account) !== 0">
                     Diferencia: {{ accountDifference(account) | number:'1.2-2' }} {{ account.currency }}

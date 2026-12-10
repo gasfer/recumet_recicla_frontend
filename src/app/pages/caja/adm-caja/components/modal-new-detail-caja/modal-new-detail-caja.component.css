@@ -111,6 +111,8 @@
 .caja-expense-form .form-grid > .field-col-4 { grid-column: span 4; min-width: 0; }
 .caja-expense-form .form-grid > .field-col-6 { grid-column: span 6; min-width: 0; }
 .caja-expense-form .form-grid > .field-col-12 { grid-column: 1 / -1; min-width: 0; }
+.caja-expense-form .expense-step-title { grid-column: 1 / -1; display: flex; align-items: center; gap: 9px; margin: 3px 0 0; padding: 7px 0 1px; border-top: 1px solid var(--color-border); color: var(--color-success-text); font-size: 11px; font-weight: 750; letter-spacing: .15px; }
+.caja-expense-form .expense-step-title::before { width: 6px; height: 6px; border-radius: 50%; background: var(--color-success); content: ''; }
 .caja-expense-form .provider-fields-section .form-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, .75fr) minmax(0, .8fr); }
 .caja-expense-form .provider-fields-section .form-grid > [class*="field-col-"] { grid-column: auto; }
 .caja-expense-form .erp-field { min-width: 0; margin: 0; }
@@ -322,3 +324,9 @@
   .attachment-browse { margin-left: 46px; }
   .caja-expense-form ::ng-deep .p-selectbutton .p-button { min-width: 0; padding-inline: 7px; }
 }
+
+/* Los tres medios de pago comparten una sola fila; el adjunto usa el ancho completo. */
+.caja-expense-form .payment-method-field ::ng-deep .p-selectbutton { flex-wrap: nowrap; }
+.caja-expense-form .payment-method-field ::ng-deep .p-selectbutton .p-button { flex: 1 1 0; min-width: 0; }
+.caja-expense-form .attachment-full-width { grid-column: 1 / -1 !important; }
+.caja-expense-form .attachment-full-width .attachment-dropzone { width: 100%; min-height: 74px; }

@@ -53,4 +53,5 @@ export interface AssignSucursales {
 export interface FormAuth {
     email:    string;
     password: string;
+    session_action?: 'resume' | 'replace';
 }

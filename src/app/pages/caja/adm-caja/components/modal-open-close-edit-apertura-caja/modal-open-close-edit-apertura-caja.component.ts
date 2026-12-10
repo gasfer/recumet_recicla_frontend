@@ -32,6 +32,7 @@ export class ModalOpenCloseEditAperturaCajaComponent {
   accountAmounts: Record<number, number> = {};
   branchInfo: {name: string; city: string} | null = null;
   selectedBankAccountId: number | null = null;
+  useTransfers = false;
   selectedOpenCashboxType: 'CHICA' | 'MAYOR' = 'CHICA';
   private cashboxTypeBeforeOpen: 'CHICA' | 'MAYOR' = 'CHICA';
   private openingCompleted = false;
@@ -40,19 +41,32 @@ export class ModalOpenCloseEditAperturaCajaComponent {
   get allowedOpenCashboxTypes(): Array<'CHICA' | 'MAYOR'> {
     const role = this.validatorsService.user()?.role;
     if (role === 'ADMINISTRADOR') return ['CHICA', 'MAYOR'];
-    if (role === 'LIQUIDACION_CAJA'
-      || ['CAJA', 'CAJA_CHICA', 'CAJA CHICA'].some(module => this.validatorsService.withPermission(module, 'create'))) return ['CHICA'];
-    return [];
+    const allowed: Array<'CHICA' | 'MAYOR'> = [];
+    if (['CAJA', 'CAJA_CHICA', 'CAJA CHICA'].some(module => this.validatorsService.withPermission(module, 'create'))) allowed.push('CHICA');
+    if (this.validatorsService.withPermission('CAJA_MAYOR', 'create')) allowed.push('MAYOR');
+    return allowed;
   }
   get branchLabel(): string {
     return [this.branchInfo?.city, this.branchInfo?.name].filter(value => !!value?.trim()).join(' - ');
   }
-get bankAccounts(): CajaAccountSummary[] { return this.accounts.filter(account => account.type !== 'CASH'); }
+  get bankAccounts(): CajaAccountSummary[] {
+    return this.accounts.filter(account => account.type === 'BANK' && account.currency === 'BOB');
+  }
+  get transferAccounts(): CajaAccountSummary[] {
+    return this.bankAccounts.filter(account => Boolean(account.id_bank && account.account_reference?.trim()));
+  }
+  get selectedTransferAccount(): CajaAccountSummary | undefined {
+    return this.transferAccounts.find(account => account.id_cuenta === this.selectedBankAccountId);
+  }
   get visibleAccounts(): CajaAccountSummary[] {
     if (this.cajaService.type_event !== 'OPEN_CAJA' || this.cajaService.cashboxType === 'MAYOR') return this.accounts;
     const cash = this.accounts.filter(account => account.type === 'CASH');
-    const bank = this.bankAccounts.find(account => account.id_cuenta === this.selectedBankAccountId);
-    return bank ? [...cash, bank] : cash;
+    const bank = this.selectedTransferAccount;
+    return this.useTransfers && bank ? [...cash, bank] : cash;
+  }
+  get cashOpeningAccount(): CajaAccountSummary | undefined {
+    return this.visibleAccounts.find(account => account.type === 'CASH' && account.currency === 'BOB')
+      || this.visibleAccounts.find(account => account.type === 'CASH');
   }
   hasCloseDifference(): boolean {
     return this.accounts.some(account => Math.abs(Number(this.accountAmounts[account.id_cuenta] ?? account.expected_amount) - Number(account.expected_amount || 0)) > 0.0001);
@@ -95,6 +109,7 @@ showModal() {
     this.openingCompleted = false;
     if (this.cajaService.type_event === 'OPEN_CAJA') this.cashboxTypeBeforeOpen = this.cajaService.cashboxType;
     this.selectedBankAccountId = null;
+    this.useTransfers = false;
     this.accounts = [];
     this.accountAmounts = {};
     this.branchInfo = null;
@@ -124,9 +139,15 @@ showModal() {
     this.selectedOpenCashboxType = type;
     this.cajaService.cashboxType = type;
     this.selectedBankAccountId = null;
+    this.useTransfers = false;
     this.accounts = [];
     this.accountAmounts = {};
     this.loadAccountsForCurrentCashbox();
+  }
+
+  onTransferToggle(enabled: boolean): void {
+    this.useTransfers = enabled;
+    if (!enabled) this.selectedBankAccountId = null;
   }
 
   private loadAccountsForCurrentCashbox(): void {
@@ -143,6 +164,7 @@ showModal() {
         // Caja Chica inicia solo con efectivo. La cuenta bancaria se incorpora
         // a la apertura únicamente cuando el usuario la selecciona.
         this.selectedBankAccountId = null;
+        this.useTransfers = false;
         this.accountAmounts = Object.fromEntries(this.accounts.map(account => [account.id_cuenta,
           this.cajaService.type_event === 'CLOSE_CAJA' ? account.expected_amount : 0]));
         const cash = this.accounts.find(account => account.type === 'CASH');
@@ -176,12 +198,21 @@ showModal() {
   openCaja() {
     this.form.markAllAsTouched();
     if(!this.form.valid) return;
+    if (this.cashboxType === 'CHICA' && this.useTransfers && !this.selectedTransferAccount) {
+      Swal.fire({ title: 'Falta configurar la cuenta bancaria', text: 'Para abrir con transferencias selecciona una cuenta que tenga banco y número de cuenta registrados.', icon: 'warning', customClass: { container: 'swal-alert' } });
+      return;
+    }
     const cashAccount = this.visibleAccounts.find(account => account.type === 'CASH' && account.currency === 'BOB') || this.visibleAccounts.find(account => account.type === 'CASH');
     const amount = Number(cashAccount ? this.accountAmounts[cashAccount.id_cuenta] || 0 : this.form.get('monto')?.value || 0);
+    const bankAccount = this.useTransfers ? this.selectedTransferAccount : undefined;
+    const bankAmount = bankAccount ? Number(this.accountAmounts[bankAccount.id_cuenta] || 0) : 0;
+    const transferSummary = bankAccount
+      ? `<br>Transferencias iniciales (${this.escapeHtml(bankAccount.bank_name || bankAccount.name)} / ${this.escapeHtml(bankAccount.account_reference || '')}): <b>Bs ${bankAmount.toLocaleString('es-BO', { minimumFractionDigits: this.decimalLength() })}</b>`
+      : '';
     const branch = this.branchLabel || `Sucursal ${this.form.get('id_sucursal')?.value}`;
     Swal.fire({
       title: '¿Confirmar apertura de caja?',
-      html: `Sucursal: <b>${this.escapeHtml(branch)}</b><br>Tipo: <b>Caja ${this.cajaService.cashboxType}</b><br>Efectivo inicial: <b>Bs ${amount.toLocaleString('es-BO', { minimumFractionDigits: this.decimalLength() })}</b>`,
+      html: `Sucursal: <b>${this.escapeHtml(branch)}</b><br>Tipo: <b>Caja ${this.cajaService.cashboxType}</b><br>Efectivo inicial: <b>Bs ${amount.toLocaleString('es-BO', { minimumFractionDigits: this.decimalLength() })}</b>${transferSummary}`,
       icon: 'question', showCancelButton: true, confirmButtonText: 'Abrir caja', cancelButtonText: 'Revisar',
       confirmButtonColor: 'var(--color-primary)', customClass: { container: 'swal-alert' },
     }).then(result => {
@@ -195,7 +226,7 @@ showModal() {
     const selectedAccounts = this.visibleAccounts;
     const balances = selectedAccounts.map(account => ({ id_cuenta: account.id_cuenta, opening_amount: Number(this.accountAmounts[account.id_cuenta] || 0) }));
     const cashAmount = balances.find(row => { const account = selectedAccounts.find(item => item.id_cuenta === row.id_cuenta); return account?.type === 'CASH' && account.currency === 'BOB'; })?.opening_amount ?? Number(this.form.get('monto')?.value || 0);
-    this.cajaService.postOpenCaja(this.form.get('id_sucursal')?.value, cashAmount, balances.length ? balances : undefined, this.cajaService.cashboxType).subscribe({
+    this.cajaService.postOpenCaja(this.form.get('id_sucursal')?.value, cashAmount, balances.length ? balances : undefined, this.cajaService.cashboxType, this.useTransfers).subscribe({
       next: response => {
         this.loading.set(false);
         this.openingCompleted = true;
@@ -318,5 +349,7 @@ showModal() {
       monto: '',
       observations: '',
     });
+    this.selectedBankAccountId = null;
+    this.useTransfers = false;
   }
 }

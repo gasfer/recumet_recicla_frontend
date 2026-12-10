@@ -27,8 +27,9 @@ export class ModalNewDetailCajaComponent {
 
   // ─── Opciones de pago ──────────────────────────────────────────────────────
   tipoPagoOptions = [
-    { label: 'Efectivo',        value: 'EFECTIVO',        icon: 'fa-money-bill-wave' },
-    { label: 'Cuenta bancaria', value: 'CUENTA_BANCARIA', icon: 'fa-building-columns' },
+    { label: 'Efectivo', value: 'EFECTIVO', icon: 'fa-money-bill-wave' },
+    { label: 'Transferencia', value: 'TRANSFERENCIA', icon: 'fa-building-columns' },
+    { label: 'QR', value: 'QR', icon: 'fa-qrcode' },
   ];
 
   // ─── Tipo registro ─────────────────────────────────────────────────────────
@@ -39,25 +40,105 @@ export class ModalNewDetailCajaComponent {
 
   // ─── Catálogo de clasificaciones ───────────────────────────────────────────
   clasificacionOptions = [
-    { label: 'Insumos consumibles',      value: 'INSUMOS_CONSUMIBLES',  tipoRegistro: 'GASTO'  },
-    { label: 'Lubricantes y aceites',    value: 'LUBRICANTES',          tipoRegistro: 'GASTO'  },
-    { label: 'Repuestos vehículos',      value: 'REPUESTOS_VEHICULOS',  tipoRegistro: 'GASTO'  },
-    { label: 'Repuestos maquinaria',     value: 'REPUESTOS_MAQUINARIA', tipoRegistro: 'GASTO'  },
-    { label: 'Mantenimiento preventivo', value: 'MANT_PREVENTIVO',      tipoRegistro: 'GASTO'  },
-    { label: 'Mantenimiento correctivo', value: 'MANT_CORRECTIVO',      tipoRegistro: 'GASTO'  },
-    { label: 'Servicios técnicos ext.',  value: 'SERV_TECNICOS',        tipoRegistro: 'GASTO'  },
-    { label: 'Servicios básicos',        value: 'SERVICIOS_BASICOS',    tipoRegistro: 'GASTO'  },
-    { label: 'Gastos administrativos',   value: 'GASTOS_ADMIN',         tipoRegistro: 'GASTO'  },
-    { label: 'Refrigerios',              value: 'REFRIGERIOS',          tipoRegistro: 'GASTO'  },
-    { label: 'Viáticos y transporte',    value: 'VIATICOS',             tipoRegistro: 'GASTO'  },
-    { label: 'Otros gastos operativos',  value: 'OTROS_GASTOS',         tipoRegistro: 'GASTO'  },
-    { label: 'Compra maquinaria',        value: 'COMPRA_MAQUINARIA',    tipoRegistro: 'ACTIVO' },
-    { label: 'Compra vehículo',          value: 'COMPRA_VEHICULO',      tipoRegistro: 'ACTIVO' },
-    { label: 'Herramientas',             value: 'HERRAMIENTAS',         tipoRegistro: 'ACTIVO' },
-    { label: 'Muebles y equipos',        value: 'MUEBLES_EQUIPOS',      tipoRegistro: 'ACTIVO' },
+    { label: 'Operación de planta y producción', value: 'OPERACION_PLANTA', tipoRegistro: 'GASTO' },
+    { label: 'Transporte y logística', value: 'TRANSPORTE_LOGISTICA', tipoRegistro: 'GASTO' },
+    { label: 'Mantenimiento e infraestructura', value: 'MANTENIMIENTO_INFRAESTRUCTURA', tipoRegistro: 'GASTO' },
+    { label: 'Repuestos de vehículos', value: 'REPUESTOS_VEHICULOS', tipoRegistro: 'GASTO' },
+    { label: 'Repuestos de maquinaria', value: 'REPUESTOS_MAQUINARIA', tipoRegistro: 'GASTO' },
+    { label: 'Lubricantes y combustible', value: 'LUBRICANTES', tipoRegistro: 'GASTO' },
+    { label: 'Personal y cargas laborales', value: 'PERSONAL_Y_CARGAS', tipoRegistro: 'GASTO' },
+    { label: 'Servicios básicos', value: 'SERVICIOS_BASICOS', tipoRegistro: 'GASTO' },
+    { label: 'Servicios técnicos y externos', value: 'SERV_TECNICOS', tipoRegistro: 'GASTO' },
+    { label: 'Administración', value: 'GASTOS_ADMIN', tipoRegistro: 'GASTO' },
+    { label: 'Impuestos y tasas', value: 'IMPUESTOS_TASAS', tipoRegistro: 'GASTO' },
+    { label: 'Otros gastos', value: 'OTROS_GASTOS', tipoRegistro: 'GASTO' },
+    { label: 'Maquinaria de proceso', value: 'COMPRA_MAQUINARIA', tipoRegistro: 'ACTIVO' },
+    { label: 'Vehículos y transporte', value: 'COMPRA_VEHICULO', tipoRegistro: 'ACTIVO' },
+    { label: 'Montacargas y equipos de carga', value: 'EQUIPOS_CARGA', tipoRegistro: 'ACTIVO' },
+    { label: 'Herramientas industriales', value: 'HERRAMIENTAS', tipoRegistro: 'ACTIVO' },
+    { label: 'Infraestructura de planta', value: 'INFRAESTRUCTURA', tipoRegistro: 'ACTIVO' },
+    { label: 'Tecnología y comunicaciones', value: 'TECNOLOGIA_COMUNICACIONES', tipoRegistro: 'ACTIVO' },
+    { label: 'Muebles y equipos', value: 'MUEBLES_EQUIPOS', tipoRegistro: 'ACTIVO' },
   ];
 
-  // ─── Tipo de uso (lubricantes) ─────────────────────────────────────────────
+  subcategoriasPorCategoria: Record<string, { label: string; value: string }[]> = {
+    OPERACION_PLANTA: [
+      { label: 'Limpieza y preparación de material', value: 'LIMPIEZA_PREPARACION' }, { label: 'Clasificación y producción', value: 'MATERIALES_PRODUCCION' },
+      { label: 'Enfardado y empaque', value: 'EMPAQUE_ENFARDADO' }, { label: 'Protección personal', value: 'EPP' },
+      { label: 'Herramientas menores y consumibles', value: 'HERRAMIENTAS_CONSUMIBLES' },
+    ],
+    TRANSPORTE_LOGISTICA: [
+      { label: 'Flete contratado / camión externo', value: 'FLETE_TERCEROS' }, { label: 'Combustible de flota propia', value: 'COMBUSTIBLE_FLOTA' },
+      { label: 'Mantenimiento de transporte propio', value: 'MANTENIMIENTO_FLOTA' }, { label: 'Peajes, permisos y documentación', value: 'PEAJES_PERMISOS' },
+      { label: 'Carga, descarga y manipulación', value: 'CARGA_DESCARGA' }, { label: 'Flete local, nacional o de exportación', value: 'FLETE_EXPORTACION' },
+    ],
+    MANTENIMIENTO_INFRAESTRUCTURA: [
+      { label: 'Trituradora y molino', value: 'TRITURADORA' }, { label: 'Enfardadora y prensa', value: 'ENFARDADORA' },
+      { label: 'Montacargas y equipo de carga', value: 'MONTACARGAS' }, { label: 'Vehículos de la empresa', value: 'VEHICULOS_EMPRESA' },
+      { label: 'Instalaciones de planta', value: 'INSTALACIONES_PLANTA' }, { label: 'Mantenimiento preventivo', value: 'PREVENTIVO_GENERAL' },
+      { label: 'Reparación correctiva', value: 'CORRECTIVO' },
+    ],
+    REPUESTOS_VEHICULOS: [
+      { label: 'Motor y transmisión', value: 'VEH_MOTOR' }, { label: 'Llantas y neumáticos', value: 'VEH_LLANTAS' },
+      { label: 'Frenos y suspensión', value: 'VEH_FRENOS' }, { label: 'Repuestos varios', value: 'VEH_VARIOS' },
+    ],
+    REPUESTOS_MAQUINARIA: [
+      { label: 'Trituradora y molino', value: 'MAQ_TRITURADORA' }, { label: 'Enfardadora y prensa', value: 'MAQ_ENFARDADORA' },
+      { label: 'Montacargas', value: 'MAQ_MONTACARGAS' }, { label: 'Repuestos varios', value: 'MAQ_VARIOS' },
+    ],
+    LUBRICANTES: [
+      { label: 'Vehículos propios', value: 'LUB_VEHICULO' }, { label: 'Maquinaria industrial', value: 'LUB_MAQUINARIA' },
+      { label: 'Montacargas y grúas', value: 'LUB_CARGA' }, { label: 'Uso general', value: 'LUB_GENERAL' },
+    ],
+    PERSONAL_Y_CARGAS: [
+      { label: 'Alimentación de personal', value: 'ALIMENTACION_PERSONAL' }, { label: 'Viáticos y alojamiento', value: 'VIATICOS' },
+      { label: 'Personal eventual y cargadores', value: 'PERSONAL_EVENTUAL' }, { label: 'Cargas laborales', value: 'CARGAS_LABORALES' },
+    ],
+    SERVICIOS_BASICOS: [
+      { label: 'Electricidad', value: 'ELECTRICIDAD' }, { label: 'Agua', value: 'AGUA' },
+      { label: 'Internet y telefonía', value: 'INTERNET_TELEFONIA' }, { label: 'Otros servicios', value: 'OTROS_SERVICIOS' },
+    ],
+    SERV_TECNICOS: [
+      { label: 'Reparación técnica externa', value: 'REPARACION_EXTERNA' }, { label: 'Calibración y pesaje', value: 'CALIBRACION' },
+      { label: 'Servicios de aduana y exportación', value: 'SERVICIO_ADUANA' }, { label: 'Otros servicios contratados', value: 'SERVICIO_OTRO' },
+    ],
+    GASTOS_ADMIN: [
+      { label: 'Papelería y suministros', value: 'PAPELERIA' }, { label: 'Software y licencias', value: 'SOFTWARE' },
+      { label: 'Gastos bancarios', value: 'GASTOS_BANCARIOS' }, { label: 'Otros administrativos', value: 'ADMIN_OTROS' },
+    ],
+    IMPUESTOS_TASAS: [
+      { label: 'Impuestos nacionales', value: 'IMPUESTOS_NACIONALES' }, { label: 'Tasas municipales', value: 'TASAS_MUNICIPALES' },
+      { label: 'Aduana y exportación', value: 'TASAS_ADUANA' }, { label: 'Licencias y permisos', value: 'LICENCIAS' },
+    ],
+    OTROS_GASTOS: [{ label: 'No clasificado en otra categoría', value: 'OTRO' }],
+    COMPRA_MAQUINARIA: [
+      { label: 'Trituradora o molino', value: 'ACT_TRITURADORA' }, { label: 'Enfardadora o prensa', value: 'ACT_ENFARDADORA' },
+      { label: 'Línea de limpieza y procesamiento', value: 'ACT_PROCESO' }, { label: 'Otra maquinaria industrial', value: 'ACT_MAQUINARIA' },
+    ],
+    COMPRA_VEHICULO: [
+      { label: 'Camión', value: 'ACT_CAMION' }, { label: 'Camioneta / utilitario', value: 'ACT_CAMIONETA' },
+      { label: 'Acoplado / remolque', value: 'ACT_REMOLQUE' }, { label: 'Otro vehículo', value: 'ACT_VEHICULO' },
+    ],
+    EQUIPOS_CARGA: [
+      { label: 'Montacargas', value: 'ACT_MONTACARGAS' }, { label: 'Grúa / elevación', value: 'ACT_GRUA' },
+      { label: 'Balanza industrial', value: 'ACT_BALANZA' }, { label: 'Accesorios de carga', value: 'ACT_CARGA' },
+    ],
+    HERRAMIENTAS: [
+      { label: 'Herramientas industriales', value: 'ACT_HERRAMIENTA' }, { label: 'Herramienta eléctrica', value: 'ACT_HERRAMIENTA_ELECTRICA' },
+      { label: 'Equipo de taller', value: 'ACT_TALLER' },
+    ],
+    INFRAESTRUCTURA: [
+      { label: 'Obra civil', value: 'ACT_OBRA_CIVIL' }, { label: 'Instalación eléctrica', value: 'ACT_INSTALACION_ELECTRICA' },
+      { label: 'Adecuación de patio o galpón', value: 'ACT_ADECUACION' },
+    ],
+    TECNOLOGIA_COMUNICACIONES: [
+      { label: 'Computadoras e impresoras', value: 'ACT_COMPUTACION' }, { label: 'Comunicación y redes', value: 'ACT_COMUNICACION' },
+      { label: 'Software y equipos tecnológicos', value: 'ACT_TECNOLOGIA' },
+    ],
+    MUEBLES_EQUIPOS: [
+      { label: 'Mobiliario de oficina', value: 'ACT_MOBILIARIO' }, { label: 'Equipamiento administrativo', value: 'ACT_EQUIPO_ADMIN' },
+    ],
+  };
   tipoUsoOptions = [
     { label: 'Vehículo',   value: 'VEHICULO'   },
     { label: 'Maquinaria', value: 'MAQUINARIA' },
@@ -91,6 +172,9 @@ export class ModalNewDetailCajaComponent {
     { id: 'MQ1', nombre: 'Enfardadora UBC',      tipo: 'MAQUINARIA', icono: 'fa-gears' },
     { id: 'MQ2', nombre: 'Enfardadora Perfil',   tipo: 'MAQUINARIA', icono: 'fa-gears' },
     { id: 'MQ3', nombre: 'Enfardadora Plásticos',tipo: 'MAQUINARIA', icono: 'fa-gears' },
+    { id: 'MQ4', nombre: 'Trituradora industrial', tipo: 'MAQUINARIA', icono: 'fa-gears' },
+    { id: 'MQ5', nombre: 'Montacargas', tipo: 'MAQUINARIA', icono: 'fa-gears' },
+    { id: 'MQ6', nombre: 'Equipo de limpieza y clasificación', tipo: 'MAQUINARIA', icono: 'fa-gears' },
   ];
 
 
@@ -119,7 +203,9 @@ export class ModalNewDetailCajaComponent {
 
   // ─── Opciones dinámicas ────────────────────────────────────────────────────
   clasificacionGastoOptions: any[] = [];
+  subcategoriaOptions: {label:string; value:string}[] = [];
   cuentasBancarias:          any[] = [];   // TODO: cargar desde servicio
+  cuentasIngreso:            any[] = [];
   expenseCategories: {id:number; name:string}[] = [];
   cashAccountId: number | null = null;
   //usuariosOptions:           any[] = [];   // TODO: cargar desde servicio
@@ -160,7 +246,16 @@ export class ModalNewDetailCajaComponent {
     const branchId = this.validatorsService.id_sucursal();
     this.cajaService.getCajaAccounts(branchId, this.cajaService.cashboxType).subscribe({ next: response => {
       this.cashAccountId = response.accounts.find(account => account.type === 'CASH')?.id_cuenta || null;
-      this.cuentasBancarias = response.accounts.filter(account => account.type !== 'CASH').map(account => ({ id: account.id_cuenta, nombre: account.name }));
+      this.cuentasBancarias = response.accounts.filter(account => account.type !== 'CASH').map(account => ({ id: account.id_cuenta, nombre: account.name, type: account.type }));
+      this.cuentasIngreso = response.accounts.filter(account => ['CASH', 'BANK'].includes(account.type)).map(account => ({
+        id: account.id_cuenta,
+        type: account.type,
+        currency: account.currency,
+        name: account.name,
+        label: `${account.type === 'CASH' ? 'Efectivo' : 'Banco'} · ${account.name} · ${account.currency}`,
+      }));
+      const defaultIncomeAccount = this.cuentasIngreso.find(account => account.type === 'CASH') || this.cuentasIngreso[0];
+      this.form.patchValue({ cuentaIngreso: defaultIncomeAccount?.id || null });
     }});
     if (!this.isIncome) {
       this.cajaService.getExpenseCategories().subscribe({ next: response => this.expenseCategories = response.categories || [] });
@@ -172,7 +267,10 @@ export class ModalNewDetailCajaComponent {
     if (!branchId) { this.personnelOptions = []; return; }
     this.loadingPersonnel.set(true);
     this.cajaService.getCajaPersonnel(branchId).subscribe({
-      next: response => { this.personnelOptions = response.personnel || []; this.loadingPersonnel.set(false); },
+      next: response => {
+        this.personnelOptions = response.personnel || [];
+        this.loadingPersonnel.set(false);
+      },
       error: () => { this.personnelOptions = []; this.loadingPersonnel.set(false); },
     });
   }
@@ -250,10 +348,15 @@ export class ModalNewDetailCajaComponent {
     // pago
     type_payment:   ['EFECTIVO', [Validators.required]],
     cuentaBancaria: [null],
+    cuentaIngreso:  [null, [Validators.required]],
+    referenciaPago: [null],
 
     // clasificación
     tipoRegistro:       [null, [Validators.required]],
     clasificacionGasto: [{ value: null, disabled: true }, [Validators.required]],
+    subcategoria:       [{ value: null, disabled: true }, [Validators.required]],
+    assetName:          [null],
+    assetQuantity:      [null],
 
     // condicionales de clasificación
     tipoUso:         [null],   // LUBRICANTES
@@ -313,7 +416,20 @@ export class ModalNewDetailCajaComponent {
   // ─── Getters de visibilidad ────────────────────────────────────────────────
 
   get esCuentaBancaria(): boolean {
-    return this.form.get('type_payment')?.value === 'CUENTA_BANCARIA';
+    return this.form.get('type_payment')?.value !== 'EFECTIVO';
+  }
+
+  get cuentasPago(): any[] {
+    const expectedType = this.form.get('type_payment')?.value === 'QR' ? 'QR' : 'BANK';
+    return this.cuentasBancarias.filter(account => account.type === expectedType);
+  }
+
+  get esActivo(): boolean { return this.form.get('tipoRegistro')?.value === 'ACTIVO'; }
+  get tieneDatosComprobante(): boolean { return this.form.get('tipoComprobante')?.value !== 'SIN_COMPROBANTE'; }
+
+  onReceiptTypeChange(event: any): void {
+    if (event.value !== 'SIN_COMPROBANTE') return;
+    this.form.patchValue({ proveedorNombre: '', proveedorNit: '', numeroFactura: '', fechaFactura: null });
   }
 
   get isIncome(): boolean {
@@ -325,12 +441,15 @@ export class ModalNewDetailCajaComponent {
   }
 
   get esInsumosConsumibles(): boolean {
-    return this.form.get('clasificacionGasto')?.value === 'INSUMOS_CONSUMIBLES';
+    return ['INSUMOS_CONSUMIBLES', 'OPERACION_PLANTA'].includes(this.form.get('clasificacionGasto')?.value);
   }
 
   /** Solo lista de vehículos (repuestos exclusivos de vehículo) */
   get soloVehiculo(): boolean {
-    return this.form.get('clasificacionGasto')?.value === 'REPUESTOS_VEHICULOS';
+    const category = this.form.get('clasificacionGasto')?.value;
+    const subcategory = this.form.get('subcategoria')?.value;
+    return category === 'REPUESTOS_VEHICULOS'
+      || (category === 'TRANSPORTE_LOGISTICA' && ['COMBUSTIBLE_FLOTA', 'MANTENIMIENTO_FLOTA', 'PEAJES_PERMISOS'].includes(subcategory));
   }
 
   /** Solo lista de maquinaria (repuestos exclusivos de maquinaria) */
@@ -341,19 +460,19 @@ export class ModalNewDetailCajaComponent {
   /** Lista unificada: mantenimiento preventivo O correctivo */
   get esMantenimiento(): boolean {
     const v = this.form.get('clasificacionGasto')?.value;
-    return v === 'MANT_PREVENTIVO' || v === 'MANT_CORRECTIVO';
+    return v === 'MANT_PREVENTIVO' || v === 'MANT_CORRECTIVO' || v === 'MANTENIMIENTO_INFRAESTRUCTURA';
   }
 
   // ─── Lógica tipo de pago ──────────────────────────────────────────────────
   onTipoPagoChange(event: any): void {
     const ctrl = this.form.get('cuentaBancaria')!;
-    if (event.value === 'CUENTA_BANCARIA') {
-      ctrl.setValidators([Validators.required]);
-    } else {
-      ctrl.reset();
-      ctrl.clearValidators();
-    }
+    const reference = this.form.get('referenciaPago')!;
+    ctrl.reset();
+    reference.reset();
+    if (event.value === 'EFECTIVO') { ctrl.reset(); ctrl.clearValidators(); reference.reset(); reference.clearValidators(); }
+    else { ctrl.setValidators([Validators.required]); reference.setValidators([Validators.required, Validators.maxLength(80)]); }
     ctrl.updateValueAndValidity();
+    reference.updateValueAndValidity();
   }
 
   // ─── Lógica tipo registro → filtra clasificación ──────────────────────────
@@ -362,19 +481,41 @@ export class ModalNewDetailCajaComponent {
       c => c.tipoRegistro === event.value
     );
     this.form.get('clasificacionGasto')?.enable({ emitEvent: false });
-    this.form.patchValue({ clasificacionGasto: null });
+    this.form.patchValue({ clasificacionGasto: null, subcategoria: null });
+    this.subcategoriaOptions = [];
+    this.form.get('subcategoria')?.disable({ emitEvent: false });
+    const assetName = this.form.get('assetName')!;
+    const assetQuantity = this.form.get('assetQuantity')!;
+    if (event.value === 'ACTIVO') {
+      assetName.setValidators([Validators.required, Validators.minLength(2), Validators.maxLength(160)]);
+      assetQuantity.setValidators([Validators.required, Validators.min(0.001)]);
+    } else {
+      assetName.reset(); assetName.clearValidators();
+      assetQuantity.reset(); assetQuantity.clearValidators();
+    }
+    assetName.updateValueAndValidity(); assetQuantity.updateValueAndValidity();
     this._resetCondicionales();
   }
 
   // ─── Lógica clasificación → activa campos dependientes ────────────────────
   onClasificacionChange(event: any): void {
     this._resetCondicionales();
+    this.subcategoriaOptions = this.subcategoriasPorCategoria[event.value as string] || [];
+    const subcategory = this.form.get('subcategoria')!;
+    if (!event.value) {
+      subcategory.reset(); subcategory.clearValidators(); subcategory.disable({ emitEvent: false });
+      subcategory.updateValueAndValidity();
+      return;
+    }
+    subcategory.reset(); subcategory.setValidators([Validators.required]);
+    subcategory.enable({ emitEvent: false }); subcategory.updateValueAndValidity();
 
     switch (event.value as string) {
       case 'LUBRICANTES':
         this._setRequired('tipoUso');
         break;
       case 'INSUMOS_CONSUMIBLES':
+      case 'OPERACION_PLANTA':
         this._setRequired('areaSolicitante');
         break;
       case 'REPUESTOS_VEHICULOS':
@@ -385,9 +526,21 @@ export class ModalNewDetailCajaComponent {
         break;
       case 'MANT_PREVENTIVO':
       case 'MANT_CORRECTIVO':
+      case 'MANTENIMIENTO_INFRAESTRUCTURA':
         this._setRequired('equipoAsignado');
         break;
     }
+  }
+
+  onSubcategoriaChange(): void {
+    const category = this.form.get('clasificacionGasto')?.value;
+    const subcategory = this.form.get('subcategoria')?.value;
+    if (category !== 'TRANSPORTE_LOGISTICA') return;
+    const vehicle = this.form.get('vehiculo')!;
+    const requiresVehicle = ['COMBUSTIBLE_FLOTA', 'MANTENIMIENTO_FLOTA', 'PEAJES_PERMISOS'].includes(subcategory);
+    vehicle.reset();
+    vehicle.setValidators(requiresVehicle ? [Validators.required] : []);
+    vehicle.updateValueAndValidity();
   }
 
   // ─── Helpers privados ──────────────────────────────────────────────────────
@@ -433,10 +586,10 @@ export class ModalNewDetailCajaComponent {
     this.archivoAdjunto = null;
     this.form.patchValue({ comprobante: null });
     const extension = file.name.split('.').pop()?.toLowerCase();
-    const validType = file.type === 'application/pdf' || file.type.startsWith('image/')
-      || ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp'].includes(extension || '');
+    const validType = ['application/pdf', 'image/jpeg', 'image/png', 'image/webp'].includes(file.type)
+      || ['pdf', 'jpg', 'jpeg', 'png', 'webp'].includes(extension || '');
     if (!validType) {
-      this.attachmentError = 'Formato no válido. Adjunta un PDF o una imagen.';
+      this.attachmentError = 'Formato no válido. Adjunta PDF, JPG, PNG o WEBP.';
       return;
     }
     if (file.size > 5_000_000) {
@@ -455,8 +608,9 @@ export class ModalNewDetailCajaComponent {
     if (isIncome) {
       this.form.get('monto')?.markAsTouched();
       this.form.get('description')?.markAsTouched();
-      if (this.form.get('monto')?.invalid || this.form.get('description')?.invalid || !this.cashAccountId) {
-        if (!this.cashAccountId) Swal.fire({ title: 'Cuenta de efectivo no disponible', text: 'Asigna una cuenta de efectivo a esta caja antes de registrar ingresos.', icon: 'warning' });
+      this.form.get('cuentaIngreso')?.markAsTouched();
+      if (this.form.get('monto')?.invalid || this.form.get('description')?.invalid || this.form.get('cuentaIngreso')?.invalid) {
+        if (!this.cuentasIngreso.length) Swal.fire({ title: 'No hay cuenta habilitada', text: 'Asigna una cuenta de efectivo o bancaria activa a esta caja antes de registrar ingresos.', icon: 'warning' });
         return;
       }
     } else {
@@ -477,8 +631,15 @@ export class ModalNewDetailCajaComponent {
       const values = this.form.getRawValue();
       const expenseDetails = Object.fromEntries(['tipoUso', 'areaSolicitante', 'vehiculo', 'maquinaria', 'equipoAsignado']
         .map(key => [key, values[key]]).filter(([, value]) => value != null && value !== ''));
+      Object.assign(expenseDetails, {
+        subcategory: this.subcategoriaOptions.find(item => item.value === values.subcategoria)?.label || null,
+        subcategory_code: values.subcategoria || null,
+        asset_name: values.assetName || null,
+        asset_quantity: values.assetQuantity == null || values.assetQuantity === '' ? null : Number(values.assetQuantity),
+      });
       this.cajaService.createCajaExpense({ id_sucursal: this.validatorsService.id_sucursal(), id_cuenta: accountId, id_categoria: category.id,
         description: values.description, amount: Number(values.monto), register_type: values.tipoRegistro,
+        payment_method: values.type_payment, payment_reference: values.referenciaPago,
         expense_date: values.fecha instanceof Date
           ? `${values.fecha.getFullYear()}-${String(values.fecha.getMonth() + 1).padStart(2, '0')}-${String(values.fecha.getDate()).padStart(2, '0')}`
           : values.fecha,
@@ -506,10 +667,17 @@ export class ModalNewDetailCajaComponent {
       return;
     }
 
+    const selectedIncomeAccountId = Number(this.form.get('cuentaIngreso')?.value);
+    const selectedIncomeAccount = this.cuentasIngreso.find(account => Number(account.id) === selectedIncomeAccountId);
+    if (!selectedIncomeAccount) {
+      this.loading.set(false);
+      Swal.fire({ title: 'Selecciona una cuenta', text: 'Elige una cuenta activa de esta caja para registrar el ingreso.', icon: 'warning' });
+      return;
+    }
     const payload = {
       type: 'INGRESO',
-      type_payment: 'EFECTIVO',
-      id_cuenta: this.cashAccountId,
+      type_payment: selectedIncomeAccount.type === 'CASH' ? 'EFECTIVO' : 'TRANSFERENCIA',
+      id_cuenta: selectedIncomeAccount.id,
       id_sucursal: this.validatorsService.id_sucursal(),
       account_payment: null,
       monto: Number(this.form.get('monto')?.value),
@@ -553,14 +721,20 @@ export class ModalNewDetailCajaComponent {
     this.attachmentError           = null;
     this.isDraggingAttachment      = false;
     this.clasificacionGastoOptions = [];
+    this.subcategoriaOptions = [];
 
     this.form.reset({
       type:               '',
       id_sucursal:        this.validatorsService.id_sucursal(),
       type_payment:       'EFECTIVO',
+      cuentaIngreso:      null,
       cuentaBancaria:     null,
+      referenciaPago:     null,
       tipoRegistro:       null,
       clasificacionGasto: null,
+      subcategoria:       null,
+      assetName:          null,
+      assetQuantity:      null,
       tipoUso:            null,
       areaSolicitante:    null,
       vehiculo:           null,
@@ -582,6 +756,13 @@ export class ModalNewDetailCajaComponent {
     this.form.get('cuentaBancaria')!.clearValidators();
     this.form.get('cuentaBancaria')!.updateValueAndValidity();
     this.form.get('clasificacionGasto')?.disable({ emitEvent: false });
+    this.form.get('subcategoria')?.disable({ emitEvent: false });
+    this.form.get('subcategoria')?.clearValidators();
+    this.form.get('subcategoria')?.updateValueAndValidity();
+    this.form.get('cuentaBancaria')?.clearValidators();
+    this.form.get('cuentaBancaria')?.updateValueAndValidity();
+    this.form.get('referenciaPago')?.clearValidators();
+    this.form.get('referenciaPago')?.updateValueAndValidity();
     this._resetCondicionales();
   }
 }

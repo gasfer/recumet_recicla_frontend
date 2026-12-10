@@ -5,7 +5,7 @@ import { MenuItem } from 'primeng/api';
 import { ColsTable, SearchFor } from 'src/app/core/components/interfaces/OptionsTable.interface';
 import { ValidatorsService } from 'src/app/services/validators.service';
 import { ActivatedRoute } from '@angular/router';
-import { CurrencyMovementSummary, Detail, GetAllTotalesMovements } from '../interfaces/adm-caja.interface';
+import { CurrencyMovementSummary, Detail, ExpenseSummaryRow, GetAllTotalesMovements } from '../interfaces/adm-caja.interface';
 import { CajaAccountSummary, CajaCurrencySummary, CajaService } from '../services/caja.service';
 import Swal from 'sweetalert2';
 
@@ -324,7 +324,7 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
         this.activeSession.set(response.session);
         this.branchOpenSession.set(response.branchSession || null);
         this.sessionChecking.set(false);
-        if (response.session?.is_overdue) {
+        if (response.session?.is_overdue && response.session?.is_owner) {
           this.cajaService.type_event = 'CLOSE_CAJA';
           this.cajaService.showModalOpenCaja = true;
         }
@@ -381,7 +381,6 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
   canCreateCashbox(): boolean {
     const role = this.validatorsService.user()?.role;
     if (role === 'ADMINISTRADOR') return true;
-    if (this.cashboxType === 'CHICA' && role === 'LIQUIDACION_CAJA') return true;
     const modules = this.cashboxType === 'MAYOR'
       ? ['CAJA_MAYOR']
       : ['CAJA', 'CAJA_CHICA', 'CAJA CHICA'];
@@ -391,19 +390,19 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
   }
 
   canUpdateCashbox(): boolean {
+    if (!this.canCloseSession()) return false;
     const role = this.validatorsService.user()?.role;
     if (role === 'ADMINISTRADOR') return true;
-    if (this.cashboxType === 'CHICA' && role === 'LIQUIDACION_CAJA') return true;
     const modules = this.cashboxType === 'MAYOR' ? ['CAJA_MAYOR'] : ['CAJA', 'CAJA_CHICA', 'CAJA CHICA'];
     return modules.some(module => this.validatorsService.withPermission(module, 'update'));
   }
 
   canCreateExpense(): boolean {
-    return !this.isSessionOverdue() && this.canCreateCashbox();
+    return this.canCloseSession() && !this.isSessionOverdue() && this.canCreateCashbox();
   }
 
   canCreateIncome(): boolean {
-    return !this.isSessionOverdue() && this.canCreateCashbox() && this.accountSummary().some(account => account.type === 'CASH');
+    return this.canCloseSession() && !this.isSessionOverdue() && this.canCreateCashbox() && this.accountSummary().some(account => account.type === 'CASH');
   }
 
   openCajaAction(action: 'UPDATE_CAJA' | 'CLOSE_CAJA'): void {
@@ -546,6 +545,29 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
 
   summaryAmount(key: keyof CurrencyMovementSummary): number {
     return Number(this.selectedCurrencySummary(this.totalMovements())[key] || 0);
+  }
+
+  expenseSummary(): ExpenseSummaryRow[] {
+    return (this.totalMovements()?.expense_summary || []).filter(row => row.currency === this.selectedCurrency());
+  }
+
+  expenseSummaryTotal(key: 'cash_amount' | 'digital_amount' | 'total'): number {
+    return this.expenseSummary().reduce((total, row) => total + Number(row[key] || 0), 0);
+  }
+
+  expenseCategoryLabel(code: string): string {
+    const labels: Record<string, string> = {
+      OPERACION_PLANTA: 'Operación de planta y producción', TRANSPORTE_LOGISTICA: 'Transporte y logística',
+      MANTENIMIENTO_INFRAESTRUCTURA: 'Mantenimiento e infraestructura', REPUESTOS_VEHICULOS: 'Repuestos de vehículos',
+      REPUESTOS_MAQUINARIA: 'Repuestos de maquinaria', LUBRICANTES: 'Lubricantes y combustible',
+      PERSONAL_Y_CARGAS: 'Personal y cargas laborales', SERVICIOS_BASICOS: 'Servicios básicos',
+      SERV_TECNICOS: 'Servicios técnicos y externos', GASTOS_ADMIN: 'Administración', IMPUESTOS_TASAS: 'Impuestos y tasas',
+      OTROS_GASTOS: 'Otros gastos', COMPRA_MAQUINARIA: 'Maquinaria de proceso', COMPRA_VEHICULO: 'Vehículos y transporte',
+      EQUIPOS_CARGA: 'Montacargas y equipos de carga', HERRAMIENTAS: 'Herramientas industriales',
+      INFRAESTRUCTURA: 'Infraestructura de planta', TECNOLOGIA_COMUNICACIONES: 'Tecnología y comunicaciones',
+      MUEBLES_EQUIPOS: 'Muebles y equipos',
+    };
+    return labels[code] || String(code || 'Sin categoría').replace(/_/g, ' ').toLocaleLowerCase();
   }
 
   selectSummaryCurrency(currency: string): void {

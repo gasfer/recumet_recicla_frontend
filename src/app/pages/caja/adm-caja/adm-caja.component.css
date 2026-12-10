@@ -903,3 +903,11 @@
   .caja-account-code-heading { align-items: flex-start; }
   :host ::ng-deep .caja-account-dialog .p-dialog-content { padding: 14px; }
 }
+
+/* Desglose compacto integrado en la sección de egresos. */
+.expense-summary-heading { display:flex; align-items:center; gap:7px; min-height:32px; margin-top:5px; padding:6px 12px; border-top:1px solid var(--border-soft); background:var(--expense-bg); color:var(--expense-txt); font-size:10px; font-weight:750; letter-spacing:.35px; text-transform:uppercase; }
+.expense-summary-row { min-height:38px; }
+.expense-summary-row .cst-label-main { font-size:11.5px; }
+.expense-summary-row .cst-label-sub { font-size:10px; }
+.expense-summary-total { min-height:38px; border-top:1px solid var(--border); }
+.expense-summary-empty { padding:9px 12px; color:var(--text-xs); font-size:11px; text-align:center; }

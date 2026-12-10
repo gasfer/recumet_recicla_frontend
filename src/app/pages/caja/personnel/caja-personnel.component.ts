@@ -190,7 +190,7 @@ export class CajaPersonnelComponent implements OnInit {
   branchNames(person: CajaPlantPersonnel): string { return (person.branches || []).map(branch => branch.name).join(', ') || '—'; }
   can(action: 'view'|'create'|'update'|'delete'): boolean {
     const role = this.validatorsService.user()?.role;
-    if (role === 'ADMINISTRADOR' || role === 'LIQUIDACION_CAJA') return true;
+    if (role === 'ADMINISTRADOR') return true;
     return ['CAJA', 'CAJA_CHICA', 'CAJA CHICA', 'CAJA_MAYOR'].some(module => this.validatorsService.withPermission(module, action));
   }
 }

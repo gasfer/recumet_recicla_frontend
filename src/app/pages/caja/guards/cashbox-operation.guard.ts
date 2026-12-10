@@ -12,8 +12,7 @@ export const cashboxOperationGuard: CanActivateFn = async (_route, state) => {
   const router = inject(Router);
   const role = validators.user()?.role;
   const isAdmin = role === 'ADMINISTRADOR';
-  const isCashboxOperator = isAdmin || role === 'LIQUIDACION_CAJA'
-    || validators.withPermission('CAJA_CHICA', 'create')
+  const isCashboxOperator = isAdmin || validators.withPermission('CAJA_CHICA', 'create')
     || validators.withPermission('CAJA CHICA', 'create')
     || validators.withPermission('CAJA', 'create');
   if (!isCashboxOperator) return true;

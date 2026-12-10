@@ -17,32 +17,100 @@
   font-weight: 700;
 }
 
-.caja-bank-picker { margin-top: .8rem; }
-.caja-mode-note { display: block; margin-top: .7rem; color: var(--color-text-muted); }
-
-.caja-open-type-picker { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; margin-bottom: .9rem; }
-.caja-open-type-picker button {
-  display: flex; align-items: center; gap: .7rem; min-width: 0; padding: .75rem;
-  border: 1px solid var(--color-border); border-radius: .7rem; background: var(--color-surface);
-  color: var(--color-text); text-align: left; cursor: pointer; transition: 160ms ease;
+.caja-mode-note { display: block; margin: -.35rem 0 .85rem; color: var(--color-text-muted); }
+.caja-transfer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  gap: .75rem;
 }
-.caja-open-type-picker button:hover { border-color: var(--color-success-border); background: var(--color-success-soft); }
-.caja-open-type-picker button.is-selected { border-color: var(--color-success-border); background: var(--color-success-soft); box-shadow: inset 0 0 0 1px var(--color-success-border); color: var(--color-success-text); }
-.caja-open-type-picker button > .fa-solid:first-child { display: grid; flex: 0 0 34px; place-items: center; width: 34px; height: 34px; border-radius: .55rem; background: var(--color-surface-secondary); }
-.caja-open-type-picker button span { display: grid; gap: .15rem; min-width: 0; }
-.caja-open-type-picker button strong { font-size: .82rem; }
-.caja-open-type-picker button small { color: var(--color-text-muted); font-size: .68rem; }
-.caja-open-type-picker__check { margin-left: auto; }
+.caja-transfer-row.has-bank-selector { grid-template-columns: minmax(15rem, .9fr) minmax(0, 1.1fr); }
+.caja-transfer-option {
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  min-height: 3.35rem; min-width: 0;
+  padding: .65rem .8rem; border: 1px solid var(--color-border); border-radius: .65rem;
+  background: var(--color-surface); transition: border-color 160ms ease, background 160ms ease;
+}
+.caja-transfer-option.is-enabled { border-color: var(--color-success-border); background: var(--color-success-light); }
+.caja-transfer-option__info { display: flex; align-items: center; gap: .65rem; color: var(--color-text); }
+.caja-transfer-option__info > i { color: var(--color-info-text); font-size: .9rem; }
+.caja-transfer-option__info > span { display: grid; gap: .1rem; }
+.caja-transfer-option__info strong { font-size: .82rem; }
+.caja-transfer-option__info small { color: var(--color-text-muted); font-size: .72rem; }
+.caja-transfer-switch {
+  position: relative; flex: 0 0 2.5rem; width: 2.5rem; height: 1.4rem; padding: .15rem;
+  border: 0; border-radius: 999px; background: var(--color-border-strong, #94a3b8);
+  cursor: pointer; transition: background 160ms ease, opacity 160ms ease;
+}
+.caja-transfer-switch span { display: block; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(15 23 42 / 25%); transition: transform 160ms ease; }
+.caja-transfer-switch.is-on { background: var(--color-success); }
+.caja-transfer-switch.is-on span { transform: translateX(1.1rem); }
+.caja-transfer-switch:disabled { cursor: not-allowed; opacity: .45; }
+.caja-transfer-info { display: flex; align-items: center; gap: .4rem; color: var(--color-info-text); font-size: .74rem; }
+.caja-transfer-account { display: grid; gap: .3rem; min-width: 0; }
+.caja-transfer-account .erp-label { margin-bottom: 0; }
+:host ::ng-deep .caja-transfer-account .p-dropdown { width: 100%; min-height: 2.7rem; }
+
+.caja-open-type-picker {
+  display: inline-flex; align-items: center; gap: .25rem; max-width: 100%;
+  margin-bottom: .15rem; padding: .25rem; border: 1px solid var(--color-info-border);
+  border-radius: .75rem; background: var(--color-info-light);
+}
+.caja-open-type-picker button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+  min-width: 10.5rem; min-height: 2.55rem; padding: .55rem .9rem; border: 1px solid transparent;
+  border-radius: .55rem; background: transparent; color: var(--color-text-secondary);
+  font-size: .84rem; font-weight: 600; cursor: pointer; transition: 160ms ease;
+}
+.caja-open-type-picker button:hover { color: var(--color-success-text); }
+.caja-open-type-picker button.is-selected {
+  border-color: var(--color-success-border); background: var(--color-success);
+  box-shadow: 0 2px 5px rgb(15 23 42 / 12%); color: var(--color-success-contrast, #fff);
+}
+.caja-open-type-picker button > .fa-solid { font-size: .85rem; }
+
+.caja-opening-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem; margin-bottom: 1rem; }
+.caja-open-account-card {
+  display: flex; flex-direction: column; gap: .9rem; min-width: 0; padding: 1rem;
+  border: 1px solid var(--color-border); border-radius: .85rem; background: var(--color-surface);
+  box-shadow: 0 2px 8px rgb(15 23 42 / 4%);
+}
+.caja-open-account-card--cash { border-top: 3px solid var(--color-success); }
+.caja-open-account-card--bank { border-top: 3px solid var(--color-info-text); }
+.caja-open-account-card__header { display: flex; align-items: center; gap: .7rem; min-width: 0; }
+.caja-open-account-card__header > div { display: grid; gap: .15rem; min-width: 0; }
+.caja-open-account-card__header > div strong { color: var(--color-text); font-size: .9rem; }
+.caja-open-account-card__header > div small { overflow: hidden; color: var(--color-text-muted); font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
+.caja-open-account-card__icon { display: grid; flex: 0 0 2.35rem; place-items: center; width: 2.35rem; height: 2.35rem; border-radius: .6rem; color: var(--color-success-text); background: var(--color-success-light); }
+.caja-open-account-card__icon.is-bank { color: var(--color-info-text); background: var(--color-info-light); }
+.caja-open-account-card__tag { flex: 0 0 auto; margin-left: auto; padding: .25rem .55rem; border-radius: 999px; font-size: .7rem; font-weight: 600; }
+.caja-open-account-card__tag.is-cash { color: var(--color-success-text); background: var(--color-success-light); }
+.caja-open-account-card__tag.is-bank { color: var(--color-info-text); background: var(--color-info-light); }
+.caja-open-account-card__body { display: grid; gap: .4rem; padding-top: .8rem; border-top: 1px solid var(--color-border); }
+.caja-open-account-card__body .erp-label { display: flex; justify-content: space-between; margin: 0; }
+.caja-open-account-card__body .erp-label span { color: var(--color-text-muted); font-weight: 500; }
+.caja-bank-toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .65rem .75rem; border: 1px solid var(--color-border); border-radius: .65rem; background: var(--color-surface-secondary); }
+.caja-bank-toggle-row > span { display: grid; gap: .15rem; }
+.caja-bank-toggle-row strong { color: var(--color-text); font-size: .8rem; }
+.caja-bank-toggle-row small { color: var(--color-text-muted); font-size: .72rem; }
+.caja-transfer-account { display: grid; gap: .3rem; min-width: 0; }
+.caja-transfer-account .erp-label { margin: 0; }
+:host ::ng-deep .caja-transfer-account .p-dropdown { width: 100%; min-height: 2.7rem; }
 
 .caja-account-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .8rem 1rem;
 }
+.caja-account-grid--cashbox-small-open { grid-template-columns: minmax(0, 1fr); }
 
 .caja-account-grid .erp-field { min-width: 0; }
 .caja-account-grid .erp-label small { color: var(--color-text-muted); font-weight: 400; }
-.caja-account-field { padding: .75rem; border: 1px solid var(--color-border); border-radius: .7rem; background: var(--color-surface); }
+.caja-account-field { display: grid; gap: .45rem; padding: .9rem; border: 1px solid var(--color-border); border-radius: .8rem; background: var(--color-surface); }
+.caja-account-field__header { display: flex; align-items: center; gap: .65rem; min-width: 0; margin-bottom: .35rem; }
+.caja-account-field__header > div { display: grid; gap: .1rem; min-width: 0; }
+.caja-account-field__header > div strong { color: var(--color-text); font-size: .86rem; }
+.caja-account-field__header > div small { overflow: hidden; color: var(--color-text-muted); font-size: .72rem; text-overflow: ellipsis; white-space: nowrap; }
 .caja-account-difference { display: block; margin-top: .4rem; color: var(--color-text-muted); font-size: .75rem; }
 .caja-account-difference--nonzero { color: var(--color-warning-text); font-weight: 700; }
 
@@ -98,7 +166,10 @@
 :host ::ng-deep .caja-open-close-dialog .p-dialog-content { max-height: calc(100dvh - 130px); overflow: auto; }
 
 @media (max-width: 640px) {
-  .caja-open-type-picker { grid-template-columns: 1fr; }
+  .caja-open-type-picker { display: flex; width: 100%; }
+  .caja-open-type-picker button { flex: 1 1 0; min-width: 0; padding-inline: .45rem; }
+  .caja-opening-cards { grid-template-columns: minmax(0, 1fr); }
+  .caja-transfer-row.has-bank-selector { grid-template-columns: minmax(0, 1fr); }
   .caja-account-grid { grid-template-columns: minmax(0, 1fr); }
 }
 

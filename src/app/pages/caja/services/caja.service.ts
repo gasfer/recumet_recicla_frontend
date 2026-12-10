@@ -58,7 +58,7 @@ export class CajaService {
   saveCajaAccount(payload: {id_sucursal:number; cashbox_type:'CHICA'|'MAYOR'; code:string; name:string; type:'CASH'|'BANK'|'QR'; currency:string; id_bank?:number|null; account_reference?:string}): Observable<any> {
     return this.http.post(`${base_url}/caja_small/accounts`, payload);
   }
-  createCajaExpense(payload: {id_sucursal:number; cashbox_type?:'CHICA'|'MAYOR'; id_cuenta:number; id_categoria:number; description:string; amount:number; register_type:'GASTO'|'ACTIVO'; expense_date:string; responsible:string; concept:string; provider_name?:string|null; provider_tax_id?:string|null; receipt_type:string; receipt_number?:string|null; receipt_date?:string|null; expense_details?:Record<string, unknown>}): Observable<any> {
+  createCajaExpense(payload: {id_sucursal:number; cashbox_type?:'CHICA'|'MAYOR'; id_cuenta:number; id_categoria:number; description:string; amount:number; register_type:'GASTO'|'ACTIVO'; expense_date:string; responsible:string; concept:string; payment_method?:'EFECTIVO'|'TRANSFERENCIA'|'QR'; payment_reference?:string|null; provider_name?:string|null; provider_tax_id?:string|null; receipt_type:string; receipt_number?:string|null; receipt_date?:string|null; expense_details?:Record<string, unknown>}): Observable<any> {
       return this.http.post(`${base_url}/caja_small/expenses`, { ...payload, cashbox_type: payload.cashbox_type || this.cashboxType }, { headers: { 'Idempotency-Key': globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}` } });
   }
   uploadExpenseAttachment(id_gasto:number, file:File): Observable<any> {
@@ -68,9 +68,9 @@ export class CajaService {
   getExpenseAttachment(id_gasto:number, id_adjunto:number): Observable<Blob> {
     return this.http.get(`${base_url}/caja_small/expenses/${id_gasto}/attachments/${id_adjunto}`, { responseType: 'blob' });
   }
-  postOpenCaja(id_sucursal:number, monto:number, balances?: {id_cuenta:number; opening_amount:number}[], cashboxType: 'CHICA'|'MAYOR' = this.cashboxType): Observable<{ok:boolean; msg:string; id_caja_small:number; balances:any[]; reopened?:boolean; previous_session_id?:number|null}>{
+  postOpenCaja(id_sucursal:number, monto:number, balances?: {id_cuenta:number; opening_amount:number}[], cashboxType: 'CHICA'|'MAYOR' = this.cashboxType, useTransfers = false): Observable<{ok:boolean; msg:string; id_caja_small:number; balances:any[]; reopened?:boolean; previous_session_id?:number|null}>{
     const url = `${base_url}/caja_small/open`;
-    return this.http.post<{ok:boolean; msg:string; id_caja_small:number; balances:any[]; reopened?:boolean; previous_session_id?:number|null}>(url,{id_sucursal,monto_apertura:monto,cashbox_type:cashboxType, ...(balances ? {balances} : {})});
+    return this.http.post<{ok:boolean; msg:string; id_caja_small:number; balances:any[]; reopened?:boolean; previous_session_id?:number|null}>(url,{id_sucursal,monto_apertura:monto,cashbox_type:cashboxType,use_transfers:useTransfers, ...(balances ? {balances} : {})});
   }
   putCierreCaja(id_sucursal:number, monto:number, balances?: {id_cuenta:number; counted_amount:number}[], observations?: string){
     const url = `${base_url}/caja_small/close`;
@@ -161,6 +161,7 @@ export interface CajaAccountSummary {
   type: 'CASH' | 'BANK' | 'QR';
   currency: string;
   id_bank?: number | null;
+  bank_name?: string | null;
   account_reference?: string | null;
   opening_amount: number;
   inflows: number;

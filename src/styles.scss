@@ -553,3 +553,60 @@ body :is(.purchase-workspace, .sales-workspace, .transfer-workspace) .p-button.p
   border-color: var(--color-danger-border) !important;
   color: var(--color-danger-text) !important;
 }
+
+/* El pie pertenece al flujo del contenido para que nunca cubra tablas largas. */
+body:not([data-layout="horizontal"]) .main-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+body:not([data-layout="horizontal"]) .main-content > .page-content {
+  flex: 1 0 auto;
+  min-height: 0;
+  padding-bottom: clamp(1rem, 2vh, 1.75rem);
+}
+
+body:not([data-layout="horizontal"]) .main-content > app-footer {
+  display: block;
+  flex: 0 0 auto;
+  width: 100%;
+}
+
+body:not([data-layout="horizontal"]) .main-content > app-footer .footer {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  min-height: 3.25rem;
+  margin: 0;
+  padding: .9rem clamp(.875rem, 1.5vw, 1.5rem);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+body:not([data-layout="horizontal"]) .main-content > app-footer .footer > .container-fluid {
+  padding-inline: 0;
+}
+
+/* El paginador queda dentro de la tabla y puede ajustarse en pantallas estrechas. */
+body .p-datatable .p-paginator {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  row-gap: .25rem;
+}
+
+@media (max-width: 575.98px) {
+  body:not([data-layout="horizontal"]) .main-content > app-footer .footer {
+    min-height: 2.75rem;
+    padding-block: .65rem;
+  }
+
+  body .p-datatable .p-paginator .p-paginator-current {
+    flex: 1 0 100%;
+    margin: 0 0 .25rem;
+    text-align: center;
+  }
+}

@@ -21,6 +21,18 @@ export interface GetAllTotalesMovements {
     ingresos:                 Detail[];
     gastos:                   Detail[];
     amounts_by_currency?: CurrencyMovementSummary[];
+    expense_summary?: ExpenseSummaryRow[];
+}
+
+export interface ExpenseSummaryRow {
+    register_type: string;
+    category: string;
+    subcategory: string;
+    currency: string;
+    cash_amount: number;
+    digital_amount: number;
+    total: number;
+    count: number;
 }
 
 export interface CurrencyMovementSummary {

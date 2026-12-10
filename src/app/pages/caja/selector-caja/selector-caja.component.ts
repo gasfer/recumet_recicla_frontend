@@ -13,7 +13,6 @@ export class SelectorCajaComponent {
 
   get canAccessChica(): boolean {
     return this.validators.user()?.role === 'ADMINISTRADOR'
-      || this.validators.user()?.role === 'LIQUIDACION_CAJA'
       || this.validators.withPermission('CAJA_CHICA', 'view')
       || this.validators.withPermission('CAJA CHICA', 'view')
       || this.validators.withPermission('CAJA', 'view')

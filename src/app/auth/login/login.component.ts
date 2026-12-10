@@ -67,11 +67,15 @@ export class LoginComponent implements OnInit, OnDestroy {
   login(): void {
     if (this.loading()) return;
     this.loginForm.markAllAsTouched();
-    if( this.loginForm.invalid ) return;
+    if (this.loginForm.invalid) return;
+    this.submitLogin();
+  }
+
+  private submitLogin(sessionAction?: 'resume' | 'replace'): void {
     this.loading.set(true);
-    this.authService.login(this.loginForm.value).subscribe({
-      next: (resp) =>{
-        if(this.loginForm.get('remember')?.value) {
+    this.authService.login({ ...this.loginForm.value, ...(sessionAction ? { session_action: sessionAction } : {}) }).subscribe({
+      next: () => {
+        if (this.loginForm.get('remember')?.value) {
           localStorage.setItem('email', this.loginForm.get('email')?.value);
           localStorage.setItem('saveEmail', this.loginForm.get('remember')?.value);
         } else {
@@ -80,15 +84,35 @@ export class LoginComponent implements OnInit, OnDestroy {
         }
         this.getAllSucursales();
       },
-      error:(err) =>{
+      error: (err) => {
         this.loading.set(false);
-        let error;
-        if(err?.error?.errors){
-          error = err?.error?.errors[0]?.msg;
+        if (err?.status === 409 && err?.error?.session_conflict) {
+          void this.resolveActiveSession(err.error.active_session);
+          return;
         }
-        Swal.fire('Oops...!!', error || 'Ocurrió un imprevisto | Revisa tu conexión a internet', error ? 'info' : 'warning');
+        const message = err?.error?.errors?.[0]?.msg;
+        Swal.fire('Oops...!!', message || 'Ocurri\u00f3 un imprevisto | Revisa tu conexi\u00f3n a internet', message ? 'info' : 'warning');
       },
-    })
+    });
+  }
+
+  private async resolveActiveSession(session?: { device_name?: string; id_sucursal?: number; started_at?: string }): Promise<void> {
+    const detail = [session?.device_name, session?.id_sucursal ? `Sucursal ${session.id_sucursal}` : null]
+      .filter(Boolean).join(' · ');
+    const choice = await Swal.fire({
+      icon: 'question',
+      title: 'Ya tienes una sesi\u00f3n abierta',
+      text: [detail, '¿Deseas continuar esta sesión o cerrar la anterior e ingresar?', 'Tu Caja abierta se conservará.'].filter(Boolean).join(' '),
+      showDenyButton: true,
+      showCancelButton: true,
+      confirmButtonText: 'Continuar sesi\u00f3n',
+      denyButtonText: 'Cerrar sesión anterior',
+      cancelButtonText: 'Cancelar',
+      allowOutsideClick: false,
+      customClass: { container: 'swal-alert' },
+    });
+    if (choice.isConfirmed) this.submitLogin('resume');
+    else if (choice.isDenied) this.submitLogin('replace');
   }
 
   updateTypeInputPassword() {
@@ -220,7 +244,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     const modules = (user.assign_permission || []).filter(permission => permission.view || permission.create)
       .map(permission => String(permission.module || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, ''));
     const types: Array<'CHICA' | 'MAYOR'> = [];
-    if (user.role === 'LIQUIDACION_CAJA' || modules.some(module => ['CAJA', 'CAJACHICA'].includes(module))) types.push('CHICA');
+    if (modules.some(module => ['CAJA', 'CAJACHICA'].includes(module))) types.push('CHICA');
     if (modules.includes('CAJAMAYOR')) types.push('MAYOR');
     return types;
   }
