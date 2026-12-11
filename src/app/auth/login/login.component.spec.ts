@@ -47,4 +47,62 @@ describe('Login work context transition', () => {
     expect(component.showWorkContext()).toBeTrue();
     expect(component.loading()).toBeFalse();
   });
+
+  it('clears the loading overlay when the branch response is malformed', async () => {
+    const component = createComponent();
+    component.loadingMessage = signal('');
+    component.slowLoading = signal(false);
+    component.sucursalService = { getAllAndSearch: () => of({} as any) } as any;
+    const logout = jasmine.createSpy();
+    component.authService = { logout } as any;
+    spyOn(Swal, 'fire').and.returnValue(Promise.resolve({
+      isConfirmed: false,
+      dismiss: Swal.DismissReason.cancel,
+    } as any));
+
+    component.getAllSucursales();
+    await Promise.resolve();
+
+    expect(component.loading()).toBeFalse();
+    expect(component.loadingMessage()).toBe('');
+    expect(Swal.fire).toHaveBeenCalled();
+    expect(logout).toHaveBeenCalled();
+  });
+
+  it('does not check open cashboxes for users without cashier role or active create permission', () => {
+    const component = createComponent();
+    const availableCashboxTypes = (role: string, assign_permission: any[] = []) => {
+      component.authService = { getUser: { role, assign_permission } } as any;
+      return (component as any).availableCashboxTypes();
+    };
+
+    expect(availableCashboxTypes('OPERADOR')).toEqual([]);
+    expect(availableCashboxTypes('ADMINISTRADOR')).toEqual([]);
+    expect(availableCashboxTypes('OPERADOR', [{ module: 'CAJA', view: true, create: false, status: true }])).toEqual([]);
+    expect(availableCashboxTypes('OPERADOR', [{ module: 'CAJA', view: true, create: true, status: false }])).toEqual([]);
+  });
+
+  it('checks only the cashboxes available to cashiers and enabled cash permissions', () => {
+    const component = createComponent();
+    const availableCashboxTypes = (role: string, assign_permission: any[] = []) => {
+      component.authService = { getUser: { role, assign_permission } } as any;
+      return (component as any).availableCashboxTypes();
+    };
+
+    expect(availableCashboxTypes('LIQUIDACION_CAJA')).toEqual(['CHICA']);
+    expect(availableCashboxTypes('OPERADOR', [{ module: 'CAJA', create: true, status: true }])).toEqual(['CHICA']);
+    expect(availableCashboxTypes('OPERADOR', [{ module: 'CAJA_MAYOR', create: true, status: true }])).toEqual(['MAYOR']);
+  });
+
+  it('does not call the cashbox API for a regular user', async () => {
+    const component = createComponent();
+    const getCajaAccounts = jasmine.createSpy().and.resolveTo({ session_state: 'OPEN' });
+    component.authService = { getUser: { role: 'OPERADOR', assign_permission: [] } } as any;
+    component.cajaService = { getCajaAccounts } as any;
+
+    const sessions = await (component as any).findOpenCashboxSessions(1);
+
+    expect(sessions).toEqual([]);
+    expect(getCajaAccounts).not.toHaveBeenCalled();
+  });
 });

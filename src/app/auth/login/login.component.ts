@@ -73,7 +73,9 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   private submitLogin(sessionAction?: 'resume' | 'replace'): void {
     this.loading.set(true);
-    this.authService.login({ ...this.loginForm.value, ...(sessionAction ? { session_action: sessionAction } : {}) }).subscribe({
+    this.authService.login({ ...this.loginForm.value, ...(sessionAction ? { session_action: sessionAction } : {}) })
+      .pipe(timeout({ first: 20000 }))
+      .subscribe({
       next: () => {
         if (this.loginForm.get('remember')?.value) {
           localStorage.setItem('email', this.loginForm.get('email')?.value);
@@ -90,7 +92,9 @@ export class LoginComponent implements OnInit, OnDestroy {
           void this.resolveActiveSession(err.error.active_session);
           return;
         }
-        const message = err?.error?.errors?.[0]?.msg;
+        const message = err?.name === 'TimeoutError'
+          ? 'El servidor tardó demasiado en responder. Revisa tu conexión e intenta nuevamente.'
+          : err?.error?.errors?.[0]?.msg;
         Swal.fire('Oops...!!', message || 'Ocurri\u00f3 un imprevisto | Revisa tu conexi\u00f3n a internet', message ? 'info' : 'warning');
       },
     });
@@ -127,31 +131,69 @@ export class LoginComponent implements OnInit, OnDestroy {
       this.startLoading('Cargando sucursales y almacenes…');
       this.sucursalService.getAllAndSearch(1,100,true).pipe(timeout({ first: 20000 })).subscribe({
         next: (resp) => {
-          this.sucursales.set(resp.sucursales.data);
-          if(this.authService.getUser.role != 'ADMINISTRADOR'){
-            const sucursalesTemp = this.sucursales();
-            this.sucursales.set(sucursalesTemp.filter((sucursal: Sucursal) =>
-              this.authService.getUser?.assign_sucursales!.some((resp) => sucursal.id === resp.id_sucursal)
+          try {
+          const availableBranches = resp?.sucursales?.data;
+          if (!Array.isArray(availableBranches)) throw new Error('Invalid branch response');
+          this.sucursales.set(availableBranches);
+          if (this.authService.getUser.role !== 'ADMINISTRADOR') {
+            const assignedBranches = this.authService.getUser?.assign_sucursales || [];
+            this.sucursales.set(this.sucursales().filter((sucursal: Sucursal) =>
+              assignedBranches.some(assignment => Number(sucursal.id) === Number(assignment.id_sucursal))
             ));
           }
+          this.sucursales.set(this.sucursales().filter((sucursal: Sucursal) =>
+            (sucursal.storage || []).some(storage => storage.status)
+          ));
           const sucursales = this.sucursales();
+          if (!sucursales.length) {
+            this.finishLoading();
+            void Swal.fire({
+              title: 'No hay una sucursal disponible',
+              text: 'Tu usuario necesita una sucursal asignada con un almacén activo. Solicita la habilitación a Administración.',
+              icon: 'warning',
+              confirmButtonText: 'Volver al login',
+              allowOutsideClick: false,
+            }).then(() => this.authService.logout());
+            return;
+          }
           const idSucursalOld = Number(localStorage.getItem('id_sucursal'));
           const idStorageOld = Number(localStorage.getItem('id_storage'));
           const initialSucursal = sucursales.find(s => s.id === idSucursalOld) || sucursales[0];
           const initialStorages = this.getStorages(initialSucursal?.id);
+          if (!initialStorages.length) throw new Error('No active storage for branch');
           const idStorage = initialStorages.some(storage => storage.id === idStorageOld)
             ? idStorageOld
             : initialStorages[0]?.id ?? null;
-          this.contextForm.patchValue({ id_sucursal: initialSucursal?.id ?? null, id_storage: idStorage });
+          this.contextForm.patchValue({ id_sucursal: initialSucursal.id, id_storage: idStorage });
           this.showWorkContext.set(true);
           this.finishLoading();
+          } catch {
+            this.handleBranchLoadFailure('No se pudo preparar una sucursal y un almacén para el ingreso.');
+          }
         },
-        error: () => {
-          this.finishLoading();
-          Swal.fire('No se pudo cargar el contexto', 'El usuario fue autenticado, pero no se pudieron cargar las sucursales. Intente nuevamente.', 'warning');
+        error: (error) => {
+          this.handleBranchLoadFailure(error?.name === 'TimeoutError'
+            ? 'La carga de sucursales y almacenes superó el tiempo de espera.'
+            : 'El usuario se autenticó, pero no se pudieron cargar sus sucursales y almacenes.');
         },
       });
     }
+
+  private handleBranchLoadFailure(message: string): void {
+    this.finishLoading();
+    void Swal.fire({
+      title: 'No se pudo completar el ingreso',
+      text: `${message} Puedes reintentar sin volver a ingresar tu contraseña.`,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Reintentar carga',
+      cancelButtonText: 'Cerrar sesión',
+      allowOutsideClick: false,
+    }).then(result => {
+      if (result.isConfirmed) this.getAllSucursales();
+      else if (result.dismiss === Swal.DismissReason.cancel) this.authService.logout();
+    });
+  }
 
   getStorages(idSucursal?: number) {
     return [...(this.sucursales().find(sucursal => sucursal.id === idSucursal)?.storage || [])]
@@ -173,7 +215,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.startLoading('Preparando tu espacio de trabajo…');
     this.showWorkContext.set(false);
     try {
-      await firstValueFrom(this.authService.updateSessionContext(Number(id_sucursal)));
+      await firstValueFrom(this.authService.updateSessionContext(Number(id_sucursal)).pipe(timeout({ first: 8000 })));
       this.validatorsService.reload_sucursal_storages$.next(true);
       this.transferReviewService.beginSession();
       const openedSessions = await this.findOpenCashboxSessions(Number(id_sucursal));
@@ -240,11 +282,11 @@ export class LoginComponent implements OnInit, OnDestroy {
   private availableCashboxTypes(): Array<'CHICA' | 'MAYOR'> {
     const user = this.authService?.getUser;
     if (!user) return [];
-    if (user.role === 'ADMINISTRADOR') return ['CHICA', 'MAYOR'];
-    const modules = (user.assign_permission || []).filter(permission => permission.view || permission.create)
+    const modules = (user.assign_permission || [])
+      .filter(permission => permission.status !== false && permission.create === true)
       .map(permission => String(permission.module || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z]/g, ''));
     const types: Array<'CHICA' | 'MAYOR'> = [];
-    if (modules.some(module => ['CAJA', 'CAJACHICA'].includes(module))) types.push('CHICA');
+    if (user.role === 'LIQUIDACION_CAJA' || modules.some(module => ['CAJA', 'CAJACHICA'].includes(module))) types.push('CHICA');
     if (modules.includes('CAJAMAYOR')) types.push('MAYOR');
     return types;
   }

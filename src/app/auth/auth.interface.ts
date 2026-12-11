@@ -33,6 +33,7 @@ export interface AssignPermission {
     update:  boolean;
     delete:  boolean;
     reports: boolean;
+    status?: boolean;
     allowed_category_types?: string[];
 }
 
