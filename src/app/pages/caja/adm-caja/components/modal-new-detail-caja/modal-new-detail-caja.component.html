@@ -143,30 +143,7 @@
                         <small *ngIf="validatorsService.inputValid('assetQuantity', form)" class="p-error">Ingresa una cantidad mayor a cero.</small>
                     </div>
 
-                    <!-- 6. TIPO USO  →  depende de Clasificación = LUBRICANTES -->
-                    <div class="erp-field field-col-4" *ngIf="esLubricante">
-                        <label>
-                            <i class="fa-solid fa-oil-can"></i> Tipo de uso
-                            <span class="req">*</span>
-                        </label>
-                        <p-dropdown
-                            formControlName="tipoUso"
-                            [options]="tipoUsoOptions"
-                            optionLabel="label"
-                            optionValue="value"
-                            placeholder="Seleccionar..."
-                            [filter]="true"
-                            filterBy="label"
-                            filterPlaceholder="Buscar opción..."
-                            styleClass="w-full"
-                            [class.ng-dirty]="validatorsService.inputValid('tipoUso', form)">
-                        </p-dropdown>
-                        <small *ngIf="validatorsService.inputValid('tipoUso', form)" class="p-error">
-                            {{ validatorsService.inputValidMessage('tipoUso', form) }}
-                        </small>
-                    </div>
-
-                    <!-- 6b. ÁREA SOLICITANTE  →  INSUMOS_CONSUMIBLES -->
+                    <!-- Área solicitante para insumos de reciclaje -->
                     <div class="erp-field field-col-4" *ngIf="esInsumosConsumibles">
                         <label>
                             <i class="fa-solid fa-industry"></i> Área solicitante
@@ -196,104 +173,25 @@
                         </small>
                     </div>
 
-                    <!-- 6c. SOLO VEHÍCULO  →  REPUESTOS_VEHICULOS -->
-                    <div class="erp-field field-col-4" *ngIf="soloVehiculo">
-                        <label>
-                            <i class="fa-solid fa-car"></i> Vehículo
-                            <span class="req">*</span>
-                        </label>
-                        <p-dropdown
-                            formControlName="vehiculo"
-                            [options]="vehiculosOptions"
-                            optionLabel="nombre"
-                            optionValue="id"
-                            placeholder="Seleccionar vehículo..."
-                            [filter]="true"
-                            filterPlaceholder="Buscar..."
-                            [showClear]="true"
-                            styleClass="w-full"
-                            [class.ng-dirty]="validatorsService.inputValid('vehiculo', form)">
-                            <ng-template pTemplate="item" let-item>
-                                <div class="flex items-center gap-2">
-                                    <i class="fa-solid {{item.icono}} app-u-color-136dec-5afdd06 app-u-width-16px-7375d50"></i>
-                                    <span>{{ item.nombre }}</span>
-                                </div>
-                            </ng-template>
-                        </p-dropdown>
-                        <small *ngIf="validatorsService.inputValid('vehiculo', form)" class="p-error">
-                            {{ validatorsService.inputValidMessage('vehiculo', form) }}
-                        </small>
-                    </div>
-
-                    <!-- 6d. SOLO MAQUINARIA  →  REPUESTOS_MAQUINARIA -->
-                    <div class="erp-field field-col-4" *ngIf="soloMaquinaria">
-                        <label>
-                            <i class="fa-solid fa-gears"></i> Maquinaria
-                            <span class="req">*</span>
-                        </label>
-                        <p-dropdown
-                            formControlName="maquinaria"
-                            [options]="maquinariasOptions"
-                            optionLabel="nombre"
-                            optionValue="id"
-                            placeholder="Seleccionar maquinaria..."
-                            [filter]="true"
-                            filterPlaceholder="Buscar..."
-                            [showClear]="true"
-                            styleClass="w-full"
-                            [class.ng-dirty]="validatorsService.inputValid('maquinaria', form)">
-                            <ng-template pTemplate="item" let-item>
-                                <div class="flex items-center gap-2">
-                                    <i class="fa-solid fa-gears app-u-color-136dec-5afdd06 app-u-width-16px-7375d50"></i>
-                                    <span>{{ item.nombre }}</span>
-                                </div>
-                            </ng-template>
-                        </p-dropdown>
-                        <small *ngIf="validatorsService.inputValid('maquinaria', form)" class="p-error">
-                            {{ validatorsService.inputValidMessage('maquinaria', form) }}
-                        </small>
-                    </div>
-
-                    <!-- 6e. EQUIPO UNIFICADO  →  MANT_PREVENTIVO | MANT_CORRECTIVO -->
-                    <div class="erp-field field-col-4" *ngIf="esMantenimiento">
-                        <label>
-                            <i class="fa-solid fa-screwdriver-wrench"></i> Equipo / Vehículo
-                            <span class="req">*</span>
-                        </label>
-                        <p-dropdown
-                            formControlName="equipoAsignado"
-                            [options]="equipoUnificadoOptions"
-                            optionLabel="nombre"
-                            optionValue="id"
-                            optionDisabled="disabled"
-                            placeholder="Seleccionar equipo..."
-                            [filter]="true"
-                            filterPlaceholder="Buscar..."
-                            [showClear]="true"
-                            styleClass="w-full"
-                            [class.ng-dirty]="validatorsService.inputValid('equipoAsignado', form)">
-                            <ng-template pTemplate="item" let-item>
-                                <!-- Separador de grupo -->
-                                <div *ngIf="item.tipo === 'SEPARADOR'" class="app-u-font-size-11px-11a5081 app-u-font-weight-600-eed0f8f app-u-color-text-color-secondary-7419a6a app-u-padding-4px-0-b7c21f2 app-u-letter-spacing-5px-e08616e app-u-pointer-events-none-8b13642">
-                                    {{ item.nombre }}
-                                </div>
-                                <!-- Vehículo -->
-                                <div *ngIf="item.tipo === 'VEHICULO'" class="flex items-center gap-2">
-                                    <i class="fa-solid {{item.icono}} app-u-color-136dec-5afdd06 app-u-width-16px-7375d50"></i>
-                                    <span>{{ item.nombre }}</span>
-                                    <span class="badge-tipo badge-vehiculo">Vehículo</span>
-                                </div>
-                                <!-- Maquinaria -->
-                                <div *ngIf="item.tipo === 'MAQUINARIA'" class="flex items-center gap-2">
-                                    <i class="fa-solid fa-gears app-u-color-e07d10-f44df86 app-u-width-16px-7375d50"></i>
-                                    <span>{{ item.nombre }}</span>
-                                    <span class="badge-tipo badge-maquinaria">Maquinaria</span>
-                                </div>
-                            </ng-template>
-                        </p-dropdown>
-                        <small *ngIf="validatorsService.inputValid('equipoAsignado', form)" class="p-error">
-                            {{ validatorsService.inputValidMessage('equipoAsignado', form) }}
-                        </small>
+                    <div class="erp-field field-col-4" *ngIf="showEquipmentSelector">
+                        <label><i class="fa-solid fa-screwdriver-wrench"></i> {{ equipmentSelectorLabel }} <span class="req">*</span></label>
+                        <div class="equipment-picker">
+                            <p-dropdown formControlName="equipoAsignado" [options]="equipmentOptions" optionLabel="name" optionValue="id"
+                                placeholder="Seleccionar equipo registrado..." [filter]="true" filterBy="name,code,asset_type" [showClear]="true"
+                                appendTo="body" styleClass="w-full" [class.ng-dirty]="validatorsService.inputValid('equipoAsignado', form)">
+                                <ng-template pTemplate="item" let-item>
+                                    <div class="equipment-option"><i class="fa-solid" [ngClass]="equipmentTypeIcon(item.asset_type)"></i>
+                                        <span>{{ item.name }}<small *ngIf="item.code">{{ item.code }}</small></span>
+                                        <span class="equipment-type-badge">{{ equipmentTypeLabel(item.asset_type) }}</span>
+                                    </div>
+                                </ng-template>
+                            </p-dropdown>
+                            <button type="button" class="equipment-add-btn" (click)="openEquipmentDialog()" title="Registrar equipo de empresa" aria-label="Registrar equipo de empresa">
+                                <i class="fa-solid fa-plus"></i>
+                            </button>
+                        </div>
+                        <small *ngIf="validatorsService.inputValid('equipoAsignado', form)" class="p-error">Selecciona el equipo relacionado.</small>
+                        <small *ngIf="!equipmentOptions.length" class="hint">No hay equipos de este tipo registrados. Usa + para agregar uno.</small>
                     </div>
 
                     <div class="expense-step-title field-col-12"><span>02. Información del movimiento</span></div>
@@ -649,6 +547,39 @@
     </ng-template>
 </p-dialog>
 
+<p-dialog [(visible)]="showEquipmentDialog" [modal]="true" [draggable]="false" [resizable]="false"
+    [dismissableMask]="true" [style]="{ width: 'min(94vw, 560px)' }"
+    [breakpoints]="{'640px': 'calc(100vw - 1rem)'}"
+    styleClass="app-dialog--xl company-equipment-quick-dialog" header="Registrar equipo de empresa"
+    appendTo="body" closeIcon="fa-solid fa-xmark" closeAriaLabel="Cerrar registro de equipo">
+    <form [formGroup]="equipmentForm" class="company-equipment-form" (ngSubmit)="saveCompanyEquipment()">
+        <div class="plant-personnel-intro"><i class="fa-solid fa-circle-info"></i><span>Se guardará en el catálogo compartido de la empresa para futuras compras y mantenimientos.</span></div>
+        <div class="erp-field">
+            <label>Tipo de equipo <span class="req">*</span></label>
+            <p-dropdown formControlName="asset_type" [options]="equipmentCreateTypeOptions" optionLabel="label" optionValue="value"
+                appendTo="body" styleClass="w-full" placeholder="Selecciona el tipo">
+                <ng-template pTemplate="item" let-item><span class="equipment-option"><i class="fa-solid" [ngClass]="item.icon"></i>{{ item.label }}</span></ng-template>
+            </p-dropdown>
+        </div>
+        <div class="erp-field">
+            <label>Nombre <span class="req">*</span></label>
+            <input pInputText formControlName="name" maxlength="140" placeholder="Ej.: Camión Volvo FH" class="w-full">
+            <small class="p-error" *ngIf="equipmentForm.get('name')?.touched && equipmentForm.get('name')?.invalid">Escribe un nombre de al menos 2 caracteres.</small>
+        </div>
+        <div class="erp-field">
+            <label>Placa o código identificador</label>
+            <input pInputText formControlName="code" maxlength="80" placeholder="Ej.: 4587-ABC" class="w-full">
+        </div>
+        <div class="erp-field">
+            <label>Detalle (opcional)</label>
+            <textarea pInputTextarea formControlName="description" maxlength="500" [rows]="2" class="w-full" placeholder="Marca, modelo u otra referencia"></textarea>
+        </div>
+    </form>
+    <ng-template pTemplate="footer">
+        <button type="button" class="personnel-modal-cancel" (click)="showEquipmentDialog = false"><i class="fa-solid fa-xmark"></i> Cancelar</button>
+        <button type="button" class="personnel-modal-save" (click)="saveCompanyEquipment()" [disabled]="equipmentSaving()"><i class="fa-solid fa-floppy-disk"></i> {{ equipmentSaving() ? 'Guardando…' : 'Guardar y seleccionar' }}</button>
+    </ng-template>
+</p-dialog>
 <p-dialog [(visible)]="showPersonnelDialog" [modal]="true" [draggable]="false" [resizable]="false"
     [dismissableMask]="true" [style]="{ width: 'min(94vw, 720px)' }"
     [breakpoints]="{'720px': '96vw', '640px': 'calc(100vw - 1rem)'}"

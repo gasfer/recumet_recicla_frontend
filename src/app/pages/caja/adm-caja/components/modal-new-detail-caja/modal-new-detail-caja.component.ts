@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CajaPlantPersonnel, CajaPlantPersonnelPayload, CajaService } from '../../../services/caja.service';
+import { CajaPlantPersonnel, CajaPlantPersonnelPayload, CajaService, CompanyEquipment, CompanyEquipmentType } from '../../../services/caja.service';
 import { ValidatorsService } from 'src/app/services/validators.service';
 import { SucursalesService } from 'src/app/pages/managements/services/sucursales.service';
 import { Sucursal } from 'src/app/pages/managements/interfaces/sucursales.interface';
@@ -40,7 +40,7 @@ export class ModalNewDetailCajaComponent {
 
   // ─── Catálogo de clasificaciones ───────────────────────────────────────────
   clasificacionOptions = [
-    { label: 'Operación de planta y producción', value: 'OPERACION_PLANTA', tipoRegistro: 'GASTO' },
+    { label: 'Insumos consumibles y producción', value: 'OPERACION_PLANTA', tipoRegistro: 'GASTO' },
     { label: 'Transporte y logística', value: 'TRANSPORTE_LOGISTICA', tipoRegistro: 'GASTO' },
     { label: 'Mantenimiento e infraestructura', value: 'MANTENIMIENTO_INFRAESTRUCTURA', tipoRegistro: 'GASTO' },
     { label: 'Repuestos de vehículos', value: 'REPUESTOS_VEHICULOS', tipoRegistro: 'GASTO' },
@@ -75,8 +75,8 @@ export class ModalNewDetailCajaComponent {
     MANTENIMIENTO_INFRAESTRUCTURA: [
       { label: 'Trituradora y molino', value: 'TRITURADORA' }, { label: 'Enfardadora y prensa', value: 'ENFARDADORA' },
       { label: 'Montacargas y equipo de carga', value: 'MONTACARGAS' }, { label: 'Vehículos de la empresa', value: 'VEHICULOS_EMPRESA' },
-      { label: 'Instalaciones de planta', value: 'INSTALACIONES_PLANTA' }, { label: 'Mantenimiento preventivo', value: 'PREVENTIVO_GENERAL' },
-      { label: 'Reparación correctiva', value: 'CORRECTIVO' },
+      { label: 'Mantenimiento preventivo', value: 'PREVENTIVO_GENERAL' }, { label: 'Mantenimiento correctivo', value: 'CORRECTIVO' },
+      { label: 'Instalaciones de planta', value: 'INSTALACIONES_PLANTA' },
     ],
     REPUESTOS_VEHICULOS: [
       { label: 'Motor y transmisión', value: 'VEH_MOTOR' }, { label: 'Llantas y neumáticos', value: 'VEH_LLANTAS' },
@@ -147,50 +147,28 @@ export class ModalNewDetailCajaComponent {
 
   // ─── Área solicitante (insumos consumibles) ────────────────────────────────
   areaSolicitanteOptions = [
-    { label: 'Producción Aluminio', value: 'PROD_ALUMINIO'   },
-    { label: 'Producción Cobre',    value: 'PROD_COBRE'      },
-    { label: 'Producción RAEES',    value: 'PROD_RAEES'      },
-    { label: 'Chatarra Fierro',     value: 'CHATARRA_FIERRO' },
-    { label: 'Uso Recumet',         value: 'USO_RECUMET'     },
+    { label: 'Producción · Aluminio', value: 'PROD_ALUMINIO'   },
+    { label: 'Producción · Cobre',    value: 'PROD_COBRE'      },
+    { label: 'Producción · RAEES',    value: 'PROD_RAEES'      },
+    { label: 'Producción · Fierro',   value: 'CHATARRA_FIERRO' },
+    { label: 'Uso general · RECUMET', value: 'USO_RECUMET'     },
   ];
 
-  // ─── Lista de vehículos ────────────────────────────────────────────────────
-  vehiculosOptions = [
-    { id: 'VH1', nombre: 'Vehículo 1',    tipo: 'VEHICULO', icono: 'fa-car'           },
-    { id: 'VH2', nombre: 'Vehículo 2',    tipo: 'VEHICULO', icono: 'fa-car'           },
-    { id: 'VH3', nombre: 'Vehículo 3',    tipo: 'VEHICULO', icono: 'fa-car'           },
-    { id: 'VH4', nombre: 'Vehículo 4',    tipo: 'VEHICULO', icono: 'fa-car'           },
-    { id: 'VH5', nombre: 'Vehículo 5',    tipo: 'VEHICULO', icono: 'fa-car'           },
-    { id: 'GR1', nombre: 'Grúa 1',        tipo: 'VEHICULO', icono: 'fa-truck-moving'  },
-    { id: 'GR2', nombre: 'Grúa 2',        tipo: 'VEHICULO', icono: 'fa-truck-moving'  },
-    { id: 'MC1', nombre: 'Montacargas 1', tipo: 'VEHICULO', icono: 'fa-truck-ramp-box'},
-    { id: 'MC2', nombre: 'Montacargas 2', tipo: 'VEHICULO', icono: 'fa-truck-ramp-box'},
+  companyEquipment: CompanyEquipment[] = [];
+  showEquipmentDialog = false;
+  equipmentSaving = signal(false);
+  equipmentForm = this.fb.group({
+    name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(140)]],
+    asset_type: ['MAQUINARIA' as CompanyEquipmentType, Validators.required],
+    code: ['', Validators.maxLength(80)],
+    description: ['', Validators.maxLength(500)],
+  });
+  equipmentTypeOptions: {label:string; value:CompanyEquipmentType; icon:string}[] = [
+    { label: 'Vehículo', value: 'VEHICULO', icon: 'fa-car' },
+    { label: 'Maquinaria', value: 'MAQUINARIA', icon: 'fa-gears' },
+    { label: 'Montacargas', value: 'MONTACARGAS', icon: 'fa-truck-ramp-box' },
+    { label: 'Herramienta industrial', value: 'HERRAMIENTA', icon: 'fa-screwdriver-wrench' },
   ];
-
-  // ─── Lista de maquinaria ───────────────────────────────────────────────────
-  maquinariasOptions = [
-    { id: 'MQ1', nombre: 'Enfardadora UBC',      tipo: 'MAQUINARIA', icono: 'fa-gears' },
-    { id: 'MQ2', nombre: 'Enfardadora Perfil',   tipo: 'MAQUINARIA', icono: 'fa-gears' },
-    { id: 'MQ3', nombre: 'Enfardadora Plásticos',tipo: 'MAQUINARIA', icono: 'fa-gears' },
-    { id: 'MQ4', nombre: 'Trituradora industrial', tipo: 'MAQUINARIA', icono: 'fa-gears' },
-    { id: 'MQ5', nombre: 'Montacargas', tipo: 'MAQUINARIA', icono: 'fa-gears' },
-    { id: 'MQ6', nombre: 'Equipo de limpieza y clasificación', tipo: 'MAQUINARIA', icono: 'fa-gears' },
-  ];
-
-
-  /**
-   * Lista unificada vehículos + maquinaria para mantenimiento.
-   * Se usa en MANT_PREVENTIVO y MANT_CORRECTIVO.
-   * Incluye un separador visual mediante la propiedad `separador`.
-   */
-  get equipoUnificadoOptions(): any[] {
-    return [
-      { id: '_SEP_VH', nombre: '── Vehículos ──',  tipo: 'SEPARADOR', disabled: true  },
-      ...this.vehiculosOptions,
-      { id: '_SEP_MQ', nombre: '── Maquinaria ──', tipo: 'SEPARADOR', disabled: true  },
-      ...this.maquinariasOptions,
-    ];
-  }
 
   // ─── Tipo comprobante ──────────────────────────────────────────────────────
   tipoComprobanteOptions = [
@@ -259,6 +237,7 @@ export class ModalNewDetailCajaComponent {
     }});
     if (!this.isIncome) {
       this.cajaService.getExpenseCategories().subscribe({ next: response => this.expenseCategories = response.categories || [] });
+      this.cajaService.getCompanyEquipment(branchId, this.cajaService.cashboxType).subscribe({ next: response => this.companyEquipment = response.equipment || [], error: () => this.companyEquipment = [] });
       this.loadPersonnel(branchId);
     }
   }
@@ -444,23 +423,83 @@ export class ModalNewDetailCajaComponent {
     return ['INSUMOS_CONSUMIBLES', 'OPERACION_PLANTA'].includes(this.form.get('clasificacionGasto')?.value);
   }
 
-  /** Solo lista de vehículos (repuestos exclusivos de vehículo) */
-  get soloVehiculo(): boolean {
+  get equipmentTypesForSelection(): CompanyEquipmentType[] {
     const category = this.form.get('clasificacionGasto')?.value;
     const subcategory = this.form.get('subcategoria')?.value;
-    return category === 'REPUESTOS_VEHICULOS'
-      || (category === 'TRANSPORTE_LOGISTICA' && ['COMBUSTIBLE_FLOTA', 'MANTENIMIENTO_FLOTA', 'PEAJES_PERMISOS'].includes(subcategory));
+    if (category === 'LUBRICANTES') {
+      if (subcategory === 'LUB_VEHICULO') return ['VEHICULO'];
+      if (subcategory === 'LUB_MAQUINARIA') return ['MAQUINARIA'];
+      if (subcategory === 'LUB_CARGA') return ['MONTACARGAS'];
+    }
+    if (category === 'REPUESTOS_VEHICULOS') return ['VEHICULO', 'MONTACARGAS'];
+    if (category === 'REPUESTOS_MAQUINARIA') return subcategory === 'MAQ_MONTACARGAS' ? ['MONTACARGAS'] : ['MAQUINARIA'];
+    if (category === 'TRANSPORTE_LOGISTICA' && ['COMBUSTIBLE_FLOTA', 'MANTENIMIENTO_FLOTA', 'PEAJES_PERMISOS'].includes(subcategory)) return ['VEHICULO'];
+    if (category === 'MANTENIMIENTO_INFRAESTRUCTURA') {
+      if (subcategory === 'TRITURADORA' || subcategory === 'ENFARDADORA') return ['MAQUINARIA'];
+      if (subcategory === 'MONTACARGAS') return ['MONTACARGAS'];
+      if (subcategory === 'VEHICULOS_EMPRESA') return ['VEHICULO'];
+      if (subcategory === 'PREVENTIVO_GENERAL' || subcategory === 'CORRECTIVO') return ['VEHICULO', 'MONTACARGAS', 'MAQUINARIA', 'HERRAMIENTA'];
+    }
+    return [];
   }
 
-  /** Solo lista de maquinaria (repuestos exclusivos de maquinaria) */
-  get soloMaquinaria(): boolean {
-    return this.form.get('clasificacionGasto')?.value === 'REPUESTOS_MAQUINARIA';
+  get equipmentOptions(): CompanyEquipment[] {
+    const allowedTypes = this.equipmentTypesForSelection;
+    return this.companyEquipment.filter(item => allowedTypes.includes(item.asset_type));
   }
 
-  /** Lista unificada: mantenimiento preventivo O correctivo */
-  get esMantenimiento(): boolean {
-    const v = this.form.get('clasificacionGasto')?.value;
-    return v === 'MANT_PREVENTIVO' || v === 'MANT_CORRECTIVO' || v === 'MANTENIMIENTO_INFRAESTRUCTURA';
+  get showEquipmentSelector(): boolean { return this.equipmentTypesForSelection.length > 0; }
+
+  get equipmentSelectorLabel(): string {
+    const types = this.equipmentTypesForSelection;
+    return types.length === 1 ? this.equipmentTypeLabel(types[0]) : 'Equipo de empresa';
+  }
+
+  get equipmentCreateTypeOptions() {
+    return this.equipmentTypeOptions.filter(item => this.equipmentTypesForSelection.includes(item.value));
+  }
+
+  equipmentTypeLabel(type: CompanyEquipmentType): string {
+    return this.equipmentTypeOptions.find(item => item.value === type)?.label || type;
+  }
+
+  equipmentTypeIcon(type: CompanyEquipmentType): string {
+    return this.equipmentTypeOptions.find(item => item.value === type)?.icon || 'fa-gears';
+  }
+
+  openEquipmentDialog(): void {
+    this.equipmentForm.reset({ name: '', asset_type: this.equipmentTypesForSelection[0] || 'MAQUINARIA', code: '', description: '' });
+    this.equipmentForm.markAsPristine();
+    this.equipmentForm.markAsUntouched();
+    this.showEquipmentDialog = true;
+  }
+
+  saveCompanyEquipment(): void {
+    this.equipmentForm.markAllAsTouched();
+    if (this.equipmentForm.invalid || !this.showEquipmentSelector) return;
+    const value = this.equipmentForm.getRawValue();
+    this.equipmentSaving.set(true);
+    this.cajaService.createCompanyEquipment({
+      id_sucursal: this.validatorsService.id_sucursal(),
+      cashbox_type: this.cajaService.cashboxType,
+      name: String(value.name || '').trim(),
+      asset_type: value.asset_type as CompanyEquipmentType,
+      code: String(value.code || '').trim() || null,
+      description: String(value.description || '').trim() || null,
+    }).subscribe({
+      next: response => {
+        this.companyEquipment = [...this.companyEquipment, response.equipment].sort((a, b) => a.name.localeCompare(b.name));
+        this.form.patchValue({ equipoAsignado: response.equipment.id });
+        this.form.get('equipoAsignado')?.markAsTouched();
+        this.showEquipmentDialog = false;
+        this.equipmentSaving.set(false);
+        Swal.fire({ title: 'Equipo registrado', text: 'Quedó disponible en el catálogo de la empresa.', icon: 'success', customClass: { container: 'swal-alert' } });
+      },
+      error: error => {
+        this.equipmentSaving.set(false);
+        Swal.fire({ title: 'No se pudo registrar', text: error?.error?.errors?.[0]?.msg || 'Revisa los datos e inténtalo de nuevo.', icon: 'error' });
+      },
+    });
   }
 
   // ─── Lógica tipo de pago ──────────────────────────────────────────────────
@@ -511,36 +550,18 @@ export class ModalNewDetailCajaComponent {
     subcategory.enable({ emitEvent: false }); subcategory.updateValueAndValidity();
 
     switch (event.value as string) {
-      case 'LUBRICANTES':
-        this._setRequired('tipoUso');
-        break;
       case 'INSUMOS_CONSUMIBLES':
       case 'OPERACION_PLANTA':
         this._setRequired('areaSolicitante');
-        break;
-      case 'REPUESTOS_VEHICULOS':
-        this._setRequired('vehiculo');
-        break;
-      case 'REPUESTOS_MAQUINARIA':
-        this._setRequired('maquinaria');
-        break;
-      case 'MANT_PREVENTIVO':
-      case 'MANT_CORRECTIVO':
-      case 'MANTENIMIENTO_INFRAESTRUCTURA':
-        this._setRequired('equipoAsignado');
         break;
     }
   }
 
   onSubcategoriaChange(): void {
-    const category = this.form.get('clasificacionGasto')?.value;
-    const subcategory = this.form.get('subcategoria')?.value;
-    if (category !== 'TRANSPORTE_LOGISTICA') return;
-    const vehicle = this.form.get('vehiculo')!;
-    const requiresVehicle = ['COMBUSTIBLE_FLOTA', 'MANTENIMIENTO_FLOTA', 'PEAJES_PERMISOS'].includes(subcategory);
-    vehicle.reset();
-    vehicle.setValidators(requiresVehicle ? [Validators.required] : []);
-    vehicle.updateValueAndValidity();
+    const equipment = this.form.get('equipoAsignado')!;
+    equipment.reset();
+    equipment.setValidators(this.showEquipmentSelector ? [Validators.required] : []);
+    equipment.updateValueAndValidity();
   }
 
   // ─── Helpers privados ──────────────────────────────────────────────────────
@@ -629,6 +650,7 @@ export class ModalNewDetailCajaComponent {
         return;
       }
       const values = this.form.getRawValue();
+      const selectedEquipment = this.companyEquipment.find(item => Number(item.id) === Number(values.equipoAsignado));
       const expenseDetails = Object.fromEntries(['tipoUso', 'areaSolicitante', 'vehiculo', 'maquinaria', 'equipoAsignado']
         .map(key => [key, values[key]]).filter(([, value]) => value != null && value !== ''));
       Object.assign(expenseDetails, {
@@ -636,6 +658,10 @@ export class ModalNewDetailCajaComponent {
         subcategory_code: values.subcategoria || null,
         asset_name: values.assetName || null,
         asset_quantity: values.assetQuantity == null || values.assetQuantity === '' ? null : Number(values.assetQuantity),
+        equipment_id: selectedEquipment?.id || null,
+        equipment_name: selectedEquipment?.name || null,
+        equipment_type: selectedEquipment?.asset_type || null,
+        equipment_code: selectedEquipment?.code || null,
       });
       this.cajaService.createCajaExpense({ id_sucursal: this.validatorsService.id_sucursal(), id_cuenta: accountId, id_categoria: category.id,
         description: values.description, amount: Number(values.monto), register_type: values.tipoRegistro,
@@ -717,6 +743,8 @@ export class ModalNewDetailCajaComponent {
   // ─── Reset ────────────────────────────────────────────────────────────────
   resetModal(): void {
     this.showPersonnelDialog = false;
+    this.showEquipmentDialog = false;
+    this.equipmentForm.reset({ name: '', asset_type: 'MAQUINARIA', code: '', description: '' });
     this.archivoAdjunto            = null;
     this.attachmentError           = null;
     this.isDraggingAttachment      = false;

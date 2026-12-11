@@ -214,6 +214,7 @@ ngOnInit(): void {
           group.permissions[targetIndex].update = userPermission.update;
           group.permissions[targetIndex].delete = userPermission.delete;
           group.permissions[targetIndex].reports = userPermission.reports;
+          group.permissions[targetIndex].status = userPermission.status ?? true;
           group.permissions[targetIndex].allowed_category_types = userPermission.allowed_category_types ?? [];
         }
       });
@@ -248,6 +249,7 @@ ngOnInit(): void {
           update: false,
           delete: false,
           reports: false,
+          status: true,
           allowed_category_types: []
         }))
       }))

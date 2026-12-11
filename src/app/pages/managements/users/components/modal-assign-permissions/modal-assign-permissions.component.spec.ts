@@ -4,6 +4,7 @@ import { of } from 'rxjs';
 import { PERMISSION_MODULE_LABELS, permissionModuleLabel, TRANSFER_REVIEW_ACTION_HELP } from 'src/app/core/constants/permission-presentation.constants';
 import { User } from '../../../interfaces/user.interface';
 import { UsersService } from '../../../services/users.service';
+import { NAVIGATION_DESTINATIONS } from 'src/app/core/constants/application-navigation.constants';
 import { ModalAssignPermissionsComponent, updateAllowedCategoryTypes } from './modal-assign-permissions.component';
 import {
   PRODUCT_ACCESS_CONTEXT_OPTIONS,
@@ -70,6 +71,17 @@ describe('ModalAssignPermissionsComponent Spanish permission labels', () => {
     const missingLabels = modules.filter((module) => !PERMISSION_MODULE_LABELS[module]);
 
     expect(missingLabels).toEqual([]);
+  });
+
+  it('includes every permission-protected route in the user assignment catalog', () => {
+    const component = TestBed.runInInjectionContext(() => new ModalAssignPermissionsComponent());
+    const assignableModules = new Set(
+      component.permissionGroups().flatMap((group) => group.permissions.map(({ module }) => module)),
+    );
+    const routeModules = [...new Set(Object.values(NAVIGATION_DESTINATIONS)
+      .flatMap(({ permission }) => permission ? [permission.name] : []))];
+
+    expect(routeModules.filter((module) => !assignableModules.has(module))).toEqual([]);
   });
 
   it('presents transfer review entirely in Spanish without changing its code', () => {
@@ -158,6 +170,45 @@ describe('ModalAssignPermissionsComponent Spanish permission labels', () => {
     expect(purchasePermission?.allowed_category_types).toEqual(['RAW_MATERIAL', 'FINISHED_PRODUCT']);
     expect(purchasePermission?.update).toBeFalse();
     expect(save.calls.mostRecent().args[0].some(({ module }) => module === 'Compras')).toBeFalse();
+    component.ngOnDestroy();
+  });
+
+  it('loads and preserves the active state of an assigned module', () => {
+    const usersService = TestBed.inject(UsersService);
+    const save = spyOn(usersService, 'postAssignPermissions').and.returnValue(of({}));
+    const component = TestBed.runInInjectionContext(() => new ModalAssignPermissionsComponent());
+    component.ngOnInit();
+    usersService.assignPermisosSubs.emit({
+      id: 9,
+      full_names: 'Usuario con módulo inactivo',
+      number_document: '9000001',
+      cellphone: 70000003,
+      sex: 'F',
+      photo: null,
+      position: 'OPERADOR',
+      email: 'inactivo@prueba.local',
+      role: 'OPERADOR',
+      status: true,
+      updatedAt: '2026-09-03T00:00:00.000Z',
+      assign_permission: [{
+        id: 3,
+        module: 'COMPRAS',
+        view: true,
+        create: false,
+        update: false,
+        delete: false,
+        reports: false,
+        status: false,
+      }],
+      assign_shift: [],
+      assign_sucursales: [],
+    } as User);
+
+    component.sendNewPermissions();
+
+    const purchasePermission = save.calls.mostRecent().args[0]
+      .find(({ module }) => module === 'COMPRAS');
+    expect(purchasePermission?.status).toBeFalse();
     component.ngOnDestroy();
   });
 });

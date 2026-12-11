@@ -33,6 +33,12 @@ export class CajaService {
   getExpenseCategories(): Observable<{ok: boolean; categories: {id:number; name:string}[]}> {
     return this.http.get<{ok: boolean; categories: {id:number; name:string}[]}>(`${base_url}/caja_small/expense-categories`, { params: new HttpParams().set('cashbox_type', this.cashboxType) });
   }
+  getCompanyEquipment(id_sucursal:number, cashboxType: 'CHICA'|'MAYOR' = this.cashboxType): Observable<{ok:boolean; equipment:CompanyEquipment[]}> {
+    return this.http.get<{ok:boolean; equipment:CompanyEquipment[]}>(`${base_url}/caja_small/equipment`, { params: new HttpParams().set('id_sucursal', id_sucursal).set('cashbox_type', cashboxType) });
+  }
+  createCompanyEquipment(payload: {id_sucursal:number; cashbox_type?:'CHICA'|'MAYOR'; name:string; asset_type:CompanyEquipmentType; code?:string|null; description?:string|null}): Observable<{ok:boolean; equipment:CompanyEquipment}> {
+    return this.http.post<{ok:boolean; equipment:CompanyEquipment}>(`${base_url}/caja_small/equipment`, { ...payload, cashbox_type: payload.cashbox_type || this.cashboxType });
+  }
   getCajaPersonnel(id_sucursal:number, cashboxType: 'CHICA'|'MAYOR' = this.cashboxType): Observable<{ok:boolean; personnel:CajaPlantPersonnel[]}> {
     return this.http.get<{ok:boolean; personnel:CajaPlantPersonnel[]}>(`${base_url}/caja_small/personnel`, { params: new HttpParams().set('id_sucursal', id_sucursal).set('cashbox_type', cashboxType).set('all', '1') });
   }
@@ -238,6 +244,15 @@ export interface CajaPlantPersonnel {
   notes?:string|null;
   is_active?:boolean;
   branches?:{id:number;name:string;city?:string}[];
+}
+
+export type CompanyEquipmentType = 'VEHICULO'|'MAQUINARIA'|'MONTACARGAS'|'HERRAMIENTA';
+export interface CompanyEquipment {
+  id:number;
+  name:string;
+  asset_type:CompanyEquipmentType;
+  code?:string|null;
+  description?:string|null;
 }
 
 export interface CajaPlantPersonnelPayload {

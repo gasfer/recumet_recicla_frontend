@@ -114,6 +114,7 @@
                   <th class="text-center">Modificar</th>
                   <th class="text-center">Eliminar</th>
                   <th class="text-center">Reporte</th>
+                  <th class="text-center">Módulo activo</th>
                 </tr>
               </ng-template>
 
@@ -174,6 +175,10 @@
 
                          [ngClass]="permission.reports ? 'fa-file-pdf' : 'fa-xmark'"></i>
                     </div>
+                  </td>
+
+                  <td class="text-center">
+                    <p-checkbox formControlName="status" [binary]="true" ariaLabel="Activar o desactivar módulo"></p-checkbox>
                   </td>
 
                 </tr>

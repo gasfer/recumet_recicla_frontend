@@ -245,6 +245,24 @@
 .income-cash-account { display: flex; min-height: 38px; align-items: center; gap: 9px; padding: 8px 11px; border: 1px solid var(--color-info-border); border-radius: 8px; background: var(--color-info-light); color: var(--color-info-text); font-size: 11px; font-weight: 650; }
 .income-cash-account i { color: var(--color-info); }
 
+.equipment-picker { display: grid; grid-template-columns: minmax(0, 1fr) 38px; gap: 7px; align-items: center; }
+.equipment-picker ::ng-deep .p-dropdown { width: 100%; }
+.equipment-add-btn { display: inline-flex; width: 38px; height: 38px; align-items: center; justify-content: center; border: 1px solid var(--color-success-border); border-radius: 8px; background: var(--color-success-light); color: var(--color-success-text); cursor: pointer; transition: background .16s ease, transform .16s ease; }
+.equipment-add-btn:hover { background: var(--color-success); color: #fff; transform: translateY(-1px); }
+.equipment-option { display: flex; align-items: center; gap: 9px; min-width: 0; }
+.equipment-option > i { width: 18px; color: var(--color-info); text-align: center; }
+.equipment-option > span { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.equipment-option small { color: var(--color-text-muted); font-size: 10px; }
+.equipment-type-badge { margin-left: auto; padding: 3px 7px; border-radius: 999px; background: var(--color-success-light); color: var(--color-success-text); font-size: 9px; font-weight: 700; white-space: nowrap; }
+.company-equipment-form { display: grid; gap: 13px; }
+.company-equipment-form .plant-personnel-intro { margin-bottom: 2px; }
+:host ::ng-deep .company-equipment-quick-dialog .p-dialog-footer { display: flex; justify-content: flex-end; gap: 9px; }
+
+@media (max-width: 600px) {
+  .equipment-picker { grid-template-columns: minmax(0, 1fr) 36px; gap: 5px; }
+  .equipment-add-btn { width: 36px; height: 36px; }
+}
+
 .personnel-picker { display: grid; grid-template-columns: minmax(0, 1fr) 38px; gap: 7px; align-items: center; }
 .personnel-add-btn {
   display: inline-grid; width: 38px; height: 36px; place-items: center; border: 1px solid var(--color-success-border);
