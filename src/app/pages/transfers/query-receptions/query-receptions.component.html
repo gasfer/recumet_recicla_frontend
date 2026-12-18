@@ -1,7 +1,11 @@
 <div [formGroup]="formReport" class="reception-query-page erp-operational-list min-w-0 transfer-query-page">
   <section class="erp-section reception-query-panel rounded-xl border mb-4 overflow-hidden">
     <div class="p-4">
-      <h3 class="text-erp-text text-lg font-bold mb-3">Consulta de recepciones</h3>
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <h3 class="text-erp-text text-lg font-bold mr-auto">Consulta de recepciones</h3>
+        <p-button *ngIf="validatorsService.user()?.role === 'ADMINISTRADOR'" styleClass="erp-btn-secondary"
+          label="Tolerancias" icon="fa-solid fa-sliders" (click)="manageRules('open')"></p-button>
+      </div>
       <p-accordion [activeIndex]="-1">
         <p-accordionTab>
           <ng-template pTemplate="header"><span class="flex items-center gap-2"><i class="fa-solid fa-filter" aria-hidden="true"></i> Filtros de recepciones</span></ng-template>
@@ -48,7 +52,46 @@
     <div><strong>No quedan recepciones inconclusas en esta sucursal y almacén.</strong><span>La conciliación se guardó correctamente. Puede revisar el detalle actualizado en el modal o cambiar de pestaña para consultar otras recepciones.</span></div>
   </div>
   <app-modal-view-details-transfer></app-modal-view-details-transfer>
-  <app-modal-approved-transfer [id_transfer]="id_transfer()" (save$)="this.getAllAndSearchTransfers(1,this.rows())"></app-modal-approved-transfer>
+  <app-modal-approved-transfer [id_transfer]="id_transfer()" (save$)="$event ? openWeighing() : getAllAndSearchTransfers(1,rows())"></app-modal-approved-transfer>
   <app-transfer-review-trace (reviewChanged)="refreshInconclusiveReviews()"></app-transfer-review-trace>
 
 </div>
+
+<p-dialog header="Tolerancias de recepción" [(visible)]="rulesOpen" [modal]="true"
+    styleClass="app-dialog--xl erp-operational-dialog" [draggable]="false">
+  <section *ngIf="settings as catalog" [formGroup]="ruleForm" class="erp-section">
+    <p class="mb-3">El producto tiene prioridad sobre la categoría y la regla general. Las piezas requieren cantidades exactas.</p>
+    <div class="erp-form-grid cols-3">
+      <label class="erp-field">Categorías
+        <p-multiSelect class="erp-input w-full" styleClass="w-full" [options]="catalog.categories" optionLabel="name" optionValue="id"
+          [showClear]="true" [filter]="true" placeholder="Todas" formControlName="category_ids" appendTo="body"
+          [maxSelectedLabels]="2" selectedItemsLabel="{0} categorías seleccionadas"
+          (onChange)="onToleranceCategoryChange()" (onClear)="onToleranceCategoryChange()"></p-multiSelect>
+      </label>
+      <label class="erp-field">Productos
+        <p-multiSelect class="erp-input w-full" styleClass="w-full" [options]="toleranceProducts" optionLabel="name" optionValue="id" [showClear]="true" [filter]="true"
+          placeholder="Todos" formControlName="product_ids" appendTo="body" [disabled]="toleranceProductsLoading"
+          [maxSelectedLabels]="2" selectedItemsLabel="{0} productos seleccionados"
+          emptyMessage="No hay productos en las categorías seleccionadas" emptyFilterMessage="No se encontraron productos"
+          (onChange)="selectRule()" (onClear)="selectRule()"></p-multiSelect>
+        <small *ngIf="toleranceProductsLoading" role="status">Cargando productos…</small>
+        <small *ngIf="toleranceProductsError" class="text-erp-danger" role="alert">{{ toleranceProductsError }}</small>
+      </label>
+      <label class="erp-field">Unidad para límites absolutos
+        <select class="erp-input" formControlName="id_unit" (change)="selectRule()">
+          <option [ngValue]="null">Todas · solo porcentaje</option><option *ngFor="let unit of catalog.units" [ngValue]="unit.id">{{unit.name}}</option>
+        </select>
+      </label>
+      <label class="erp-field">Faltante (%)<input class="erp-input" type="number" min="0" max="100" step="0.0001" formControlName="shortage"></label>
+      <label class="erp-field">Excedente (%)<input class="erp-input" type="number" min="0" max="100" step="0.0001" formControlName="surplus"></label>
+      <label class="erp-field">Mínimo<input class="erp-input" type="number" min="0" step="0.0001" formControlName="minimum"></label>
+      <label class="erp-field">Máximo<input class="erp-input" type="number" min="0" step="0.0001" placeholder="Sin límite" formControlName="maximum"></label>
+    </div>
+    <p *ngIf="mixedToleranceRules" role="status" class="text-erp-text-muted">La selección tiene reglas diferentes. Los valores muestran 1% como punto de partida; guardar aplicará los valores ingresados a toda la selección.</p>
+    <p class="text-erp-text-muted">Con productos seleccionados se editan sus reglas. Sin productos, se editan las categorías seleccionadas. Sin selección se edita la regla general.</p>
+    <div class="flex flex-wrap gap-2 mt-3">
+      <p-button label="Guardar regla" styleClass="erp-btn-primary" [disabled]="ruleForm.invalid || toleranceProductsLoading || !!toleranceProductsError" (click)="manageRules('save')"></p-button>
+      <p-button label="Quitar regla específica" styleClass="erp-btn-secondary" (click)="manageRules('remove')"></p-button>
+    </div>
+  </section>
+</p-dialog>

@@ -11,8 +11,12 @@ const base_url = environment.base_url;
 export class KardexService {
   private http = inject(HttpClient);
 
-  createManualMovement(payload: { idempotency_key: string; id_product: number; id_sucursal: number; id_storage: number; direction: 'INPUT' | 'OUTPUT'; quantity: number; reason: string }): Observable<any> {
+  createManualMovement(payload: { idempotency_key: string; id_product: number; id_sucursal: number; id_storage: number; direction: 'INPUT' | 'OUTPUT'; quantity: number; reason: string; physical_quantity?: number; expected_balance?: number; observations?: string }): Observable<any> {
     return this.http.post<any>(`${base_url}/kardex/manual-movement`, payload);
+  }
+
+  getManualMovementBalance(params: {id_product: number; id_sucursal: number; id_storage: number}): Observable<any> {
+    return this.http.get<any>(base_url + '/kardex/manual-movement/balance', { params });
   }
 
   getStockDiagnostic(params: { id_sucursal?: number | string, id_storage?: number | string, limit?: number } = {}): Observable<any> {

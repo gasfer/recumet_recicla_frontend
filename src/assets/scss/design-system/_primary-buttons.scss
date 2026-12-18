@@ -2,9 +2,10 @@ $primary-actions: '.btn-primary, .btn-success, .erp-btn-primary, .erp-btn-succes
 $secondary-actions: '.btn-secondary, .btn-light, .erp-btn-secondary, .erp-btn-ghost, .p-button-secondary';
 
 $table-action-selectors: '.erp-table-cell-action, .rc__actions, .gc-card__actions, .app-table-action-column';
+$table-action-descendants: '.erp-table-cell-action *, .rc__actions *, .gc-card__actions *, .app-table-action-column *';
 
 /* Botones estándar de la aplicación: siguen la altura del control RECUMET. */
-body :is(.erp-btn, .btn, .p-button):not(.btn-link):not(.header-item):not(#vertical-menu-btn):not(.noti-icon):not(#page-header-user-dropdown):not(#{$table-action-selectors} *):not(.p-inputnumber-button) {
+body :is(.erp-btn, .btn, .p-button):not(.btn-link):not(.header-item):not(#vertical-menu-btn):not(.noti-icon):not(#page-header-user-dropdown):not(#{$table-action-descendants}):not(.p-inputnumber-button):not(.p-datepicker-trigger) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -25,20 +26,20 @@ body :is(.erp-btn, .btn, .p-button):not(.btn-link):not(.header-item):not(#vertic
   transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease;
 }
 
-body :is(.erp-btn, .btn):not(.btn-link):not(.header-item):not(#vertical-menu-btn):not(.noti-icon):not(#page-header-user-dropdown):not(#{$table-action-selectors} *):not(.p-inputnumber-button) {
+body :is(.erp-btn, .btn):not(.btn-link):not(.header-item):not(#vertical-menu-btn):not(.noti-icon):not(#page-header-user-dropdown):not(#{$table-action-descendants}):not(.p-inputnumber-button):not(.p-datepicker-trigger) {
   background-color: var(--color-action-secondary);
   border-color: var(--color-border);
   color: var(--color-action-secondary-text);
 }
 
-body :is(.erp-btn-sm, .btn-sm, .btn-xs, .p-button-sm):not(.header-item):not(#vertical-menu-btn):not(#{$table-action-selectors} *) {
+body :is(.erp-btn-sm, .btn-sm, .btn-xs, .p-button-sm):not(.header-item):not(#vertical-menu-btn):not(#{$table-action-descendants}) {
   min-height: var(--button-height-sm) !important;
   height: var(--button-height-sm) !important;
   padding: 0 .6rem !important;
   font-size: var(--erp-font-metadata, 11px);
 }
 
-body .p-button-rounded:not(#{$table-action-selectors} *) {
+body .p-button-rounded:not(#{$table-action-descendants}) {
   border-radius: 999px !important;
 }
 
@@ -53,50 +54,51 @@ body .p-splitbutton .p-splitbutton-menubutton {
 }
 
 /* Acciones principales (con texto / formulario) */
-body :is(#{$primary-actions}):not(.header-item):not(#vertical-menu-btn):not(#{$table-action-selectors} *),
-body .p-button.p-button-success:not(.p-button-outlined):not(.p-button-text):not(#{$table-action-selectors} *),
-body .p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-secondary):not(.p-button-danger):not(.p-button-warning):not(.p-button-info):not(#{$table-action-selectors} *):not(.header-item):not(#vertical-menu-btn) {
+body :is(#{$primary-actions}):not(.header-item):not(#vertical-menu-btn):not(#{$table-action-descendants}),
+body .p-button.p-button-success:not(.p-button-outlined):not(.p-button-text):not(#{$table-action-descendants}),
+body .p-button:not(.p-datepicker-trigger):not(.p-button-outlined):not(.p-button-text):not(.p-button-secondary):not(.p-button-danger):not(.p-button-warning):not(.p-button-info):not(#{$table-action-descendants}):not(.header-item):not(#vertical-menu-btn) {
   background-color: var(--color-action-primary) !important;
   border-color: var(--color-action-primary) !important;
   color: var(--color-action-primary-text) !important;
 }
-body :is(#{$primary-actions}):not(#{$table-action-selectors} *) :is(i, span),
-body .p-button.p-button-success:not(.p-button-outlined):not(.p-button-text):not(#{$table-action-selectors} *) :is(.p-button-label, .p-button-icon, i),
-body .p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-secondary):not(.p-button-danger):not(.p-button-warning):not(.p-button-info):not(#{$table-action-selectors} *):not(.header-item) :is(.p-button-label, .p-button-icon, i) {
+body :is(#{$primary-actions}):not(#{$table-action-descendants}) :is(i, span),
+body .p-button.p-button-success:not(.p-button-outlined):not(.p-button-text):not(#{$table-action-descendants}) :is(.p-button-label, .p-button-icon, i),
+body .p-button:not(.p-datepicker-trigger):not(.p-button-outlined):not(.p-button-text):not(.p-button-secondary):not(.p-button-danger):not(.p-button-warning):not(.p-button-info):not(#{$table-action-descendants}):not(.header-item) :is(.p-button-label, .p-button-icon, i) {
   color: var(--color-action-primary-text) !important;
 }
-body :is(#{$primary-actions}):not(:disabled):not(.disabled):not(#{$table-action-selectors} *):hover,
-body .p-button.p-button-success:not(.p-button-outlined):not(.p-button-text):not(#{$table-action-selectors} *):enabled:hover,
-body .p-button:not(.p-button-outlined):not(.p-button-text):not(.p-button-secondary):not(.p-button-danger):not(.p-button-warning):not(.p-button-success):not(.p-button-info):not(#{$table-action-selectors} *):not(.header-item):enabled:hover {
+body :is(#{$primary-actions}):not(:disabled):not(.disabled):not(#{$table-action-descendants}):hover,
+body .p-button.p-button-success:not(.p-button-outlined):not(.p-button-text):not(#{$table-action-descendants}):enabled:hover,
+body .p-button:not(.p-datepicker-trigger):not(.p-button-outlined):not(.p-button-text):not(.p-button-secondary):not(.p-button-danger):not(.p-button-warning):not(.p-button-success):not(.p-button-info):not(#{$table-action-descendants}):not(.header-item):enabled:hover {
   background-color: var(--color-action-primary-hover) !important;
   border-color: var(--color-action-primary-hover) !important;
   color: var(--color-action-primary-text) !important;
 }
-body :is(#{$primary-actions}):not(#{$table-action-selectors} *):active,
-body :is(#{$primary-actions}):not(#{$table-action-selectors} *).active,
-body :is(#{$primary-actions}):not(#{$table-action-selectors} *)[aria-pressed='true'],
-body .p-button.p-button-success:not(#{$table-action-selectors} *):enabled:active,
-body .p-button.p-button-success:not(#{$table-action-selectors} *).p-highlight {
+body :is(#{$primary-actions}):not(#{$table-action-descendants}):active,
+body :is(#{$primary-actions}):not(#{$table-action-descendants}).active,
+body :is(#{$primary-actions}):not(#{$table-action-descendants})[aria-pressed='true'],
+body .p-button.p-button-success:not(#{$table-action-descendants}):enabled:active,
+body .p-button.p-button-success:not(#{$table-action-descendants}).p-highlight {
   background-color: var(--color-action-primary-active) !important;
   border-color: var(--color-action-primary-active) !important;
   color: var(--color-action-primary-text) !important;
 }
 
-body :is(#{$secondary-actions}):not(#{$table-action-selectors} *):not(.header-item) {
+body :is(#{$secondary-actions}):not(#{$table-action-descendants}):not(.header-item) {
   background-color: var(--color-action-secondary) !important;
   border-color: var(--color-border) !important;
   color: var(--color-action-secondary-text) !important;
 }
-body :is(#{$secondary-actions}):not(#{$table-action-selectors} *):not(.header-item) :is(i, span, .p-button-label, .p-button-icon) { color: var(--color-action-secondary-text) !important; }
-body :is(#{$secondary-actions}):not(:disabled):not(.disabled):not(#{$table-action-selectors} *):not(.header-item):hover,
-body .p-button.p-button-secondary:not(#{$table-action-selectors} *):enabled:hover {
+body :is(#{$secondary-actions}):not(#{$table-action-descendants}):not(.header-item) :is(i, span, .p-button-label, .p-button-icon) { color: var(--color-action-secondary-text) !important; }
+body :is(#{$secondary-actions}):not(#{$table-action-descendants}):not(.header-item) :is(i, .p-button-icon) { color: var(--erp-action-icon, var(--color-info-text)) !important; }
+body :is(#{$secondary-actions}):not(:disabled):not(.disabled):not(#{$table-action-descendants}):not(.header-item):hover,
+body .p-button.p-button-secondary:not(#{$table-action-descendants}):enabled:hover {
   background-color: var(--color-action-secondary-hover) !important;
   border-color: var(--color-border) !important;
   color: var(--color-action-secondary-text) !important;
 }
-body :is(#{$secondary-actions}):not(#{$table-action-selectors} *):active,
-body :is(#{$secondary-actions}):not(#{$table-action-selectors} *).active,
-body :is(#{$secondary-actions}):not(#{$table-action-selectors} *)[aria-pressed='true'] {
+body :is(#{$secondary-actions}):not(#{$table-action-descendants}):active,
+body :is(#{$secondary-actions}):not(#{$table-action-descendants}).active,
+body :is(#{$secondary-actions}):not(#{$table-action-descendants})[aria-pressed='true'] {
   background-color: var(--color-action-secondary-active) !important;
   border-color: var(--color-action-secondary-active) !important;
   color: var(--color-action-secondary-text) !important;
@@ -109,58 +111,58 @@ body :is(#{$secondary-actions}):not(#{$table-action-selectors} *)[aria-pressed='
   $text: var(--color-action-#{$role}-text);
 
   /* Botones sólidos con fondo lleno */
-  body :is(.btn-#{$role}, .erp-btn-#{$role}, .p-button.p-button-#{$role}):not(.btn-outline-#{$role}):not(.erp-btn-outline-#{$role}):not(.p-button-outlined):not(.p-button-text):not(#{$table-action-selectors} *) {
+  body :is(.btn-#{$role}, .erp-btn-#{$role}, .p-button.p-button-#{$role}):not(.btn-outline-#{$role}):not(.erp-btn-outline-#{$role}):not(.p-button-outlined):not(.p-button-text):not(#{$table-action-descendants}) {
     background-color: $fill !important;
     border-color: $fill !important;
     color: $text !important;
   }
-  body :is(.btn-#{$role}, .erp-btn-#{$role}, .p-button.p-button-#{$role}):not(.btn-outline-#{$role}):not(.erp-btn-outline-#{$role}):not(.p-button-outlined):not(.p-button-text):not(#{$table-action-selectors} *) :is(i, span, .p-button-label, .p-button-icon) { color: $text !important; }
-  body :is(.btn-#{$role}, .erp-btn-#{$role}, .p-button.p-button-#{$role}):not(.btn-outline-#{$role}):not(.erp-btn-outline-#{$role}):not(.p-button-outlined):not(.p-button-text):not(#{$table-action-selectors} *):not(:disabled):hover {
+  body :is(.btn-#{$role}, .erp-btn-#{$role}, .p-button.p-button-#{$role}):not(.btn-outline-#{$role}):not(.erp-btn-outline-#{$role}):not(.p-button-outlined):not(.p-button-text):not(#{$table-action-descendants}) :is(i, span, .p-button-label, .p-button-icon) { color: $text !important; }
+  body :is(.btn-#{$role}, .erp-btn-#{$role}, .p-button.p-button-#{$role}):not(.btn-outline-#{$role}):not(.erp-btn-outline-#{$role}):not(.p-button-outlined):not(.p-button-text):not(#{$table-action-descendants}):not(:disabled):hover {
     background-color: $fill-hover !important;
     border-color: $fill-hover !important;
     color: $text !important;
   }
-  body :is(.btn-#{$role}, .erp-btn-#{$role}, .p-button.p-button-#{$role}):not(.btn-outline-#{$role}):not(.erp-btn-outline-#{$role}):not(.p-button-outlined):not(.p-button-text):not(#{$table-action-selectors} *):active,
-  body :is(.btn-#{$role}, .erp-btn-#{$role}, .p-button.p-button-#{$role}):not(.btn-outline-#{$role}):not(.erp-btn-outline-#{$role}):not(.p-button-outlined):not(.p-button-text):not(#{$table-action-selectors} *).active {
+  body :is(.btn-#{$role}, .erp-btn-#{$role}, .p-button.p-button-#{$role}):not(.btn-outline-#{$role}):not(.erp-btn-outline-#{$role}):not(.p-button-outlined):not(.p-button-text):not(#{$table-action-descendants}):active,
+  body :is(.btn-#{$role}, .erp-btn-#{$role}, .p-button.p-button-#{$role}):not(.btn-outline-#{$role}):not(.erp-btn-outline-#{$role}):not(.p-button-outlined):not(.p-button-text):not(#{$table-action-descendants}).active {
     background-color: $fill-active !important;
     border-color: $fill-active !important;
     color: $text !important;
   }
 
   /* Botones outlined/ghost: fondo transparente, borde y texto coloreados */
-  body :is(.btn-outline-#{$role}, .erp-btn-outline-#{$role}, .p-button.p-button-#{$role}.p-button-outlined, .p-button.p-button-#{$role}.p-button-text):not(#{$table-action-selectors} *) {
+  body :is(.btn-outline-#{$role}, .erp-btn-outline-#{$role}, .p-button.p-button-#{$role}.p-button-outlined, .p-button.p-button-#{$role}.p-button-text):not(#{$table-action-descendants}) {
     background: transparent !important;
     background-color: transparent !important;
     border-color: $fill !important;
     color: var(--color-#{$role}-text) !important;
   }
-  body :is(.btn-outline-#{$role}, .erp-btn-outline-#{$role}, .p-button.p-button-#{$role}.p-button-outlined, .p-button.p-button-#{$role}.p-button-text):not(#{$table-action-selectors} *) :is(i, span, .p-button-label, .p-button-icon) { color: var(--color-#{$role}-text) !important; }
-  body :is(.btn-outline-#{$role}, .erp-btn-outline-#{$role}, .p-button.p-button-#{$role}.p-button-outlined, .p-button.p-button-#{$role}.p-button-text):not(#{$table-action-selectors} *):not(:disabled):hover {
+  body :is(.btn-outline-#{$role}, .erp-btn-outline-#{$role}, .p-button.p-button-#{$role}.p-button-outlined, .p-button.p-button-#{$role}.p-button-text):not(#{$table-action-descendants}) :is(i, span, .p-button-label, .p-button-icon) { color: var(--color-#{$role}-text) !important; }
+  body :is(.btn-outline-#{$role}, .erp-btn-outline-#{$role}, .p-button.p-button-#{$role}.p-button-outlined, .p-button.p-button-#{$role}.p-button-text):not(#{$table-action-descendants}):not(:disabled):hover {
     background-color: color-mix(in srgb, #{$fill} 10%, transparent) !important;
     border-color: $fill-hover !important;
     color: var(--color-#{$role}-text) !important;
   }
-  body :is(.btn-outline-#{$role}, .erp-btn-outline-#{$role}, .p-button.p-button-#{$role}.p-button-outlined, .p-button.p-button-#{$role}.p-button-text):not(#{$table-action-selectors} *):not(:disabled):hover :is(i, span, .p-button-label, .p-button-icon) {
+  body :is(.btn-outline-#{$role}, .erp-btn-outline-#{$role}, .p-button.p-button-#{$role}.p-button-outlined, .p-button.p-button-#{$role}.p-button-text):not(#{$table-action-descendants}):not(:disabled):hover :is(i, span, .p-button-label, .p-button-icon) {
     color: var(--color-#{$role}-text) !important;
   }
 }
 
 /* Outlined para botones success/primary */
-body :is(.erp-btn-outline-primary, .erp-btn-outline-success, .btn-outline-primary, .btn-outline-success, .p-button.p-button-success.p-button-outlined, .p-button.p-button-success.p-button-text):not(#{$table-action-selectors} *) {
+body :is(.erp-btn-outline-primary, .erp-btn-outline-success, .btn-outline-primary, .btn-outline-success, .p-button.p-button-success.p-button-outlined, .p-button.p-button-success.p-button-text):not(#{$table-action-descendants}) {
   background: transparent !important;
   background-color: transparent !important;
   border-color: var(--color-action-primary) !important;
   color: var(--color-action-primary) !important;
 }
-body :is(.erp-btn-outline-primary, .erp-btn-outline-success, .btn-outline-primary, .btn-outline-success, .p-button.p-button-success.p-button-outlined, .p-button.p-button-success.p-button-text):not(#{$table-action-selectors} *) :is(i, span, .p-button-label, .p-button-icon) {
+body :is(.erp-btn-outline-primary, .erp-btn-outline-success, .btn-outline-primary, .btn-outline-success, .p-button.p-button-success.p-button-outlined, .p-button.p-button-success.p-button-text):not(#{$table-action-descendants}) :is(i, span, .p-button-label, .p-button-icon) {
   color: var(--color-action-primary) !important;
 }
-body :is(.erp-btn-outline-primary, .erp-btn-outline-success, .btn-outline-primary, .btn-outline-success, .p-button.p-button-success.p-button-outlined, .p-button.p-button-success.p-button-text):not(#{$table-action-selectors} *):not(:disabled):hover {
+body :is(.erp-btn-outline-primary, .erp-btn-outline-success, .btn-outline-primary, .btn-outline-success, .p-button.p-button-success.p-button-outlined, .p-button.p-button-success.p-button-text):not(#{$table-action-descendants}):not(:disabled):hover {
   background-color: color-mix(in srgb, var(--color-action-primary) 10%, transparent) !important;
   border-color: var(--color-action-primary-hover) !important;
   color: var(--color-action-primary-hover) !important;
 }
-body :is(.erp-btn-outline-primary, .erp-btn-outline-success, .btn-outline-primary, .btn-outline-success, .p-button.p-button-success.p-button-outlined, .p-button.p-button-success.p-button-text):not(#{$table-action-selectors} *):not(:disabled):hover :is(i, span, .p-button-label, .p-button-icon) {
+body :is(.erp-btn-outline-primary, .erp-btn-outline-success, .btn-outline-primary, .btn-outline-success, .p-button.p-button-success.p-button-outlined, .p-button.p-button-success.p-button-text):not(#{$table-action-descendants}):not(:disabled):hover :is(i, span, .p-button-label, .p-button-icon) {
   color: var(--color-action-primary-hover) !important;
 }
 
@@ -260,13 +262,13 @@ body :is(#{$table-action-selectors}) :is(.p-button.p-button-success, .btn-succes
   background: transparent !important;
   border-color: transparent !important;
   :is(i, span, .p-button-icon) {
-    color: var(--color-primary) !important;
+    color: var(--erp-action-icon, var(--color-success-text)) !important;
   }
   &:hover:not(:disabled) {
       background: color-mix(in srgb, var(--color-primary) 12%, transparent) !important;
       border-color: color-mix(in srgb, var(--color-primary) 28%, transparent) !important;
     :is(i, span, .p-button-icon) {
-      color: var(--color-primary) !important;
+      color: var(--erp-action-icon, var(--color-success-text)) !important;
     }
   }
 }
@@ -276,13 +278,13 @@ body :is(#{$table-action-selectors}) :is(.p-button.p-button-info, .btn-info, .er
   background: transparent !important;
   border-color: transparent !important;
   :is(i, span, .p-button-icon) {
-    color: var(--color-info-text) !important;
+    color: var(--erp-action-icon, var(--color-info-text)) !important;
   }
   &:hover:not(:disabled) {
     background: color-mix(in srgb, var(--color-info) 12%, transparent) !important;
     border-color: color-mix(in srgb, var(--color-info) 28%, transparent) !important;
     :is(i, span, .p-button-icon) {
-      color: var(--color-info-text) !important;
+      color: var(--erp-action-icon, var(--color-info-text)) !important;
     }
   }
 }
@@ -292,13 +294,13 @@ body :is(#{$table-action-selectors}) :is(.p-button.p-button-warning, .btn-warnin
   background: transparent !important;
   border-color: transparent !important;
   :is(i, span, .p-button-icon) {
-    color: var(--color-warning-text) !important;
+    color: var(--erp-action-icon, var(--color-warning-text)) !important;
   }
   &:hover:not(:disabled) {
     background: color-mix(in srgb, var(--color-warning) 12%, transparent) !important;
     border-color: color-mix(in srgb, var(--color-warning) 28%, transparent) !important;
     :is(i, span, .p-button-icon) {
-      color: var(--color-warning-text) !important;
+      color: var(--erp-action-icon, var(--color-warning-text)) !important;
     }
   }
 }
@@ -312,13 +314,13 @@ body :is(#{$table-action-selectors}) :is(
   background: transparent !important;
   border-color: transparent !important;
   :is(i, span, .p-button-icon) {
-    color: var(--color-action-secondary-text) !important;
+    color: var(--erp-action-icon, var(--color-info-text)) !important;
   }
   &:hover:not(:disabled) {
     background: color-mix(in srgb, var(--color-action-secondary) 12%, transparent) !important;
     border-color: color-mix(in srgb, var(--color-action-secondary) 28%, transparent) !important;
     :is(i, span, .p-button-icon) {
-      color: var(--color-action-secondary-text) !important;
+      color: var(--erp-action-icon, var(--color-info-text)) !important;
     }
   }
 }
@@ -328,13 +330,13 @@ body :is(#{$table-action-selectors}) :is(.p-button.p-button-danger, .btn-danger,
   background: transparent !important;
   border-color: transparent !important;
   :is(i, span, .p-button-icon) {
-    color: var(--color-danger-text) !important;
+    color: var(--erp-action-icon, var(--color-danger-text)) !important;
   }
   &:hover:not(:disabled) {
     background: color-mix(in srgb, var(--color-danger) 12%, transparent) !important;
     border-color: color-mix(in srgb, var(--color-danger) 28%, transparent) !important;
     :is(i, span, .p-button-icon) {
-      color: var(--color-danger-text) !important;
+      color: var(--erp-action-icon, var(--color-danger-text)) !important;
     }
   }
 }
@@ -342,27 +344,27 @@ body :is(#{$table-action-selectors}) :is(.p-button.p-button-danger, .btn-danger,
 /* ── MODO OSCURO PARA ACCIONES EN TABLAS ── */
 body[data-bs-theme='dark'] :is(#{$table-action-selectors}) {
   :is(.p-button.p-button-success, .btn-success, .erp-btn-success) {
-    :is(i, span, .p-button-icon) { color: var(--color-primary) !important; }
+    :is(i, span, .p-button-icon) { color: var(--erp-action-icon, var(--color-success-text)) !important; }
     &:hover:not(:disabled) {
       background: color-mix(in srgb, var(--color-primary) 16%, transparent) !important;
       border-color: color-mix(in srgb, var(--color-primary) 32%, transparent) !important;
-      :is(i, span, .p-button-icon) { color: var(--color-primary) !important; }
+      :is(i, span, .p-button-icon) { color: var(--erp-action-icon, var(--color-success-text)) !important; }
     }
   }
   :is(.p-button.p-button-info, .btn-info, .erp-btn-info) {
-    :is(i, span, .p-button-icon) { color: var(--color-info-text) !important; }
+    :is(i, span, .p-button-icon) { color: var(--erp-action-icon, var(--color-info-text)) !important; }
     &:hover:not(:disabled) {
       background: color-mix(in srgb, var(--color-info) 16%, transparent) !important;
       border-color: color-mix(in srgb, var(--color-info) 32%, transparent) !important;
-      :is(i, span, .p-button-icon) { color: var(--color-info-text) !important; }
+      :is(i, span, .p-button-icon) { color: var(--erp-action-icon, var(--color-info-text)) !important; }
     }
   }
   :is(.p-button.p-button-warning, .btn-warning, .erp-btn-warning) {
-    :is(i, span, .p-button-icon) { color: var(--color-warning-text) !important; }
+    :is(i, span, .p-button-icon) { color: var(--erp-action-icon, var(--color-warning-text)) !important; }
     &:hover:not(:disabled) {
       background: color-mix(in srgb, var(--color-warning) 16%, transparent) !important;
       border-color: color-mix(in srgb, var(--color-warning) 32%, transparent) !important;
-      :is(i, span, .p-button-icon) { color: var(--color-warning-text) !important; }
+      :is(i, span, .p-button-icon) { color: var(--erp-action-icon, var(--color-warning-text)) !important; }
     }
   }
   :is(
@@ -370,19 +372,19 @@ body[data-bs-theme='dark'] :is(#{$table-action-selectors}) {
     .p-button-secondary,
     .btn-secondary
   ) {
-    :is(i, span, .p-button-icon) { color: var(--color-action-secondary-text) !important; }
+    :is(i, span, .p-button-icon) { color: var(--erp-action-icon, var(--color-info-text)) !important; }
     &:hover:not(:disabled) {
       background: color-mix(in srgb, var(--color-action-secondary) 16%, transparent) !important;
       border-color: color-mix(in srgb, var(--color-action-secondary) 32%, transparent) !important;
-      :is(i, span, .p-button-icon) { color: var(--color-action-secondary-text) !important; }
+      :is(i, span, .p-button-icon) { color: var(--erp-action-icon, var(--color-info-text)) !important; }
     }
   }
   :is(.p-button.p-button-danger, .btn-danger, .erp-btn-danger) {
-    :is(i, span, .p-button-icon) { color: var(--color-danger-text) !important; }
+    :is(i, span, .p-button-icon) { color: var(--erp-action-icon, var(--color-danger-text)) !important; }
     &:hover:not(:disabled) {
       background: color-mix(in srgb, var(--color-danger) 16%, transparent) !important;
       border-color: color-mix(in srgb, var(--color-danger) 32%, transparent) !important;
-      :is(i, span, .p-button-icon) { color: var(--color-danger-text) !important; }
+      :is(i, span, .p-button-icon) { color: var(--erp-action-icon, var(--color-danger-text)) !important; }
     }
   }
 }
@@ -404,11 +406,11 @@ body :is(#{$table-action-selectors}) :is(
 }
 
 body :is(.erp-btn, .btn, .p-button):focus-visible { outline: 2px solid var(--color-focus) !important; outline-offset: 2px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-focus) 20%, transparent) !important; }
-body :is(.erp-btn, .btn, .p-button):disabled:not(#{$table-action-selectors} *),
-body :is(.erp-btn, .btn, .p-button).disabled:not(#{$table-action-selectors} *) { cursor: not-allowed; filter: saturate(.55); opacity: .62; box-shadow: none !important; }
+body :is(.erp-btn, .btn, .p-button):disabled:not(#{$table-action-descendants}),
+body :is(.erp-btn, .btn, .p-button).disabled:not(#{$table-action-descendants}) { cursor: not-allowed; filter: saturate(.55); opacity: .62; box-shadow: none !important; }
 
 /* Keep primary labels readable, including disabled/loading actions in both themes. */
-body :is(#{$primary-actions}):not(#{$table-action-selectors} *) {
+body :is(#{$primary-actions}):not(#{$table-action-descendants}) {
   background-image: none !important;
   -webkit-text-fill-color: var(--color-action-primary-text);
   &:is(:disabled, .disabled, .p-disabled) {

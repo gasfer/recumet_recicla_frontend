@@ -1223,42 +1223,42 @@ body .product-catalog-paginator .p-paginator-page.p-highlight * { color: var(--c
 
 /* Barras de filtro y acordeón: verde corporativo en ambos modos. */
 body :is(.p-accordion .p-accordion-header, .p-accordion .p-accordion-header .p-accordion-header-link, .p-accordion .p-accordion-header > a) {
-  background: var(--color-primary) !important;
-  border-color: var(--color-primary-hover) !important;
-  color: var(--color-header-modal-text) !important;
+  background: var(--color-action-primary) !important;
+  border-color: var(--color-action-primary-hover) !important;
+  color: var(--color-action-primary-text) !important;
 }
 body .p-accordion .p-accordion-header {
   overflow: hidden;
   border-top-left-radius: var(--radius-md) !important;
   border-top-right-radius: var(--radius-md) !important;
 }
-body :is(.p-accordion .p-accordion-header .p-accordion-header-link, .p-accordion .p-accordion-header > a) * { color: var(--color-header-modal-text) !important; }
+body :is(.p-accordion .p-accordion-header .p-accordion-header-link, .p-accordion .p-accordion-header > a) * { color: var(--color-action-primary-text) !important; }
 body .p-accordion .p-accordion-header .p-accordion-header-link:hover,
 body .p-accordion .p-accordion-header .p-accordion-header-link:focus-visible,
 body .p-accordion .p-accordion-header .p-accordion-header-link.p-highlight,
 body .p-accordion .p-accordion-header > a:hover,
 body .p-accordion .p-accordion-header > a:focus-visible,
 body .p-accordion .p-accordion-header > a.p-highlight {
-  background: var(--color-primary-hover) !important;
-  color: var(--color-header-modal-text) !important;
+  background: var(--color-action-primary-hover) !important;
+  color: var(--color-action-primary-text) !important;
 }
 body .table-caption-container {
   box-sizing: border-box;
   width: 100%;
-  background: var(--color-primary) !important;
+  background: var(--color-action-primary) !important;
   border: 0 !important;
   border-radius: 0 !important;
   box-shadow: none !important;
-  color: var(--color-header-modal-text) !important;
+  color: var(--color-action-primary-text) !important;
   padding: .45rem .55rem;
 }
 body .p-datatable .p-datatable-header {
   box-sizing: border-box;
-  background: var(--color-primary) !important;
+  background: var(--color-action-primary) !important;
   border: 0 !important;
   border-radius: var(--radius-md) var(--radius-md) 0 0 !important;
   box-shadow: none !important;
-  color: var(--color-header-modal-text) !important;
+  color: var(--color-action-primary-text) !important;
   padding: 0 !important;
 }
 /* Un marco único y sin rebordes claros entre filtro y encabezado. */
@@ -1755,4 +1755,15 @@ body .erp-counter-chip {
     width: 100%;
     white-space: normal;
   }
+}
+
+/* Jerarquía operacional común; se preservan los indicadores de estado. */
+body :is(.erp-section-title, .erp-panel-title, .erp-table-header, .erp-operational-table th) {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+body :is(.erp-operational-table, .erp-table) thead th {
+  background: var(--color-table-header);
+  color: var(--color-table-header-text);
+  border-bottom: 1px solid var(--color-border);
 }

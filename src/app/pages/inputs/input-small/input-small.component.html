@@ -1,5 +1,5 @@
 <!--Pos config modal-->
-<app-modal-config-input></app-modal-config-input>
+
 <!--Pos Data modal save-->
 <app-modal-save-input [id_storage]="formReport.get('id_storage')?.value"></app-modal-save-input>
 <!--provider new modal-->
@@ -25,7 +25,7 @@
     </div>
     <button type="button" class="erp-btn erp-btn-secondary border rounded-full purchase-icon-button"
         aria-label="Configurar compras" pTooltip="Configurar compras" tooltipPosition="left"
-        (click)="inputsService.showModalConfigInput = true">
+        routerLink="/managements/company" fragment="compras">
         <i class="fa-solid fa-gear text-erp-text-muted"></i>
     </button>
     </div>

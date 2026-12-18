@@ -18,7 +18,7 @@ export class CajaExpensesComponent implements OnInit {
   expenses = signal<any[]>([]);
   categories = signal<any[]>([]);
   page = signal({ current: 1, limit: 25, total: 0, pages: 0 });
-  filters = { search: '', date_from: '', date_to: '', status: '' as '' | 'ACTIVE' | 'REVERSED', id_categoria: '' };
+  filters = { search: '', date_from: '', date_to: '', status: '' as '' | 'ACTIVE' | 'REVERSED', id_categoria: '', session_state: '' };
 
   ngOnInit(): void {
     this.cashboxType = this.route.snapshot.data['cashboxType'] === 'MAYOR' ? 'MAYOR' : 'CHICA';
@@ -33,7 +33,7 @@ export class CajaExpensesComponent implements OnInit {
       page, limit: this.page().limit, id_sucursal: this.validatorsService.id_sucursal(),
       cashbox_type: this.cashboxType, search: this.filters.search.trim() || undefined,
       date_from: this.filters.date_from || undefined, date_to: this.filters.date_to || undefined,
-      status: this.filters.status || undefined, id_categoria: this.filters.id_categoria ? Number(this.filters.id_categoria) : undefined,
+      session_state: this.filters.session_state || undefined, status: this.filters.status || undefined, id_categoria: this.filters.id_categoria ? Number(this.filters.id_categoria) : undefined,
     }).subscribe({
       next: result => { this.expenses.set(result.data || []); this.page.set(result.page); },
       error: error => { this.loading.set(false); Swal.fire({ title: 'No se pudieron consultar los gastos', text: error?.error?.errors?.[0]?.msg || 'Verifica tu permiso y la sucursal seleccionada.', icon: 'error', customClass: { container: 'swal-alert' } }); },

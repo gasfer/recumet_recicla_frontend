@@ -46,8 +46,8 @@
         </thead>
         <tbody>
           <tr *ngFor="let row of rows()">
-            <td><strong>{{ row.cod }}</strong><span class="stock-diagnostic-product-name">{{ row.name }}</span></td>
-            <td>Sucursal {{ row.id_sucursal }}<span class="stock-diagnostic-product-name">Almacén {{ row.id_storage }}</span></td>
+            <td>{{ row.cod }} · {{ row.name }}</td>
+            <td>Sucursal {{ row.id_sucursal }} · Almacén {{ row.id_storage }}</td>
             <td class="text-right">{{ row.physical_stock | number:'1.0-3' }}</td>
             <td class="text-right">{{ row.kardex_balance | number:'1.0-3' }}</td>
             <td class="text-right" [class.stock-diagnostic-difference]="hasDifference(row)">{{ row.physical_kardex_difference | number:'1.0-3' }}</td>

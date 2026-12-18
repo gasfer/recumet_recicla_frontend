@@ -1,4 +1,4 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import Swal from 'sweetalert2';
 import { Company } from '../interfaces/companies.interfaces';
@@ -6,26 +6,27 @@ import { CompaniesService } from '../services/companies.service';
 import { ValidatorsService } from 'src/app/services/validators.service';
 import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { InputsService } from '../../inputs/services/inputs.service';
-import { environment } from 'src/environments/environment';
+import { OutputService } from '../../outputs/services/output.service';
+import { ClassifiedService } from '../../classifieds/services/classified.service';
+import { TransfersService } from '../../transfers/services/transfers.service';
+import { CompanyBrandingService } from 'src/app/services/company-branding.service';
 
 type PrintFormat = 'HALF_PAGE' | 'ROLL';
 
 @Component({
   selector: 'app-company',
   templateUrl: './company.component.html',
-  styles: [`
-    .company-preview { background: var(--color-surface-secondary); min-height: 100%; }
-    .company-logo { height: 112px; max-width: 180px; object-fit: contain; }
-    .print-format-option { min-height: 116px; text-align: left; }
-    .print-format-option.selected { border: 2px solid var(--primary-color); background: color-mix(in srgb, var(--primary-color) 8%, white); }
-  `],
+  styleUrls: ['./company.component.scss'],
 })
 export class CompanyComponent implements OnInit {
   loading = signal(false);
   uploadingLogo = signal(false);
   company = signal<Company | undefined>(undefined);
   printFormat = signal<PrintFormat>(localStorage.getItem('companyPrintFormat') === 'ROLL' ? 'ROLL' : 'HALF_PAGE');
-  logoUrl = computed(() => `${environment.base_url.replace('/api/v1', '')}/uploads/logo.png?v=${this.company()?.updatedAt || ''}`);
+  readonly branding = inject(CompanyBrandingService);
+  readonly logoUrl = this.branding.logoUrl;
+  readonly draggingLogo = signal(false);
+  readonly logoError = signal('');
 
   private companiesService = inject(CompaniesService);
   private inputsService = inject(InputsService);
@@ -33,6 +34,36 @@ export class CompanyComponent implements OnInit {
   validatorsService = inject(ValidatorsService);
   decimalFormat = inject(DecimalFormatService);
   private savedDecimals = 2;
+  private outputService = inject(OutputService);
+  private classifiedService = inject(ClassifiedService);
+  private transfersService = inject(TransfersService);
+  readonly moduleOptions = [
+    { key: 'searchForCode', label: 'Buscar con lector de código de barras' },
+    { key: 'clearInputAfterProductSearch', label: 'Limpiar buscador al agregar productos' },
+    { key: 'viewCardProducts', label: 'Mostrar tarjetas de productos' },
+    { key: 'printAfter', label: 'Imprimir al finalizar la operación' },
+  ] as const;
+  readonly moduleSettings = [
+    { id: 'compras', label: 'Compras', suffix: '', config: { ...this.inputsService._inputConfig } },
+    { id: 'clasificados', label: 'Clasificados', suffix: 'C', config: { ...this.classifiedService._classifiedConfig } },
+    { id: 'traslados', label: 'Traslados', suffix: 'Tr', config: { ...this.transfersService._transferConfig } },
+    { id: 'ventas', label: 'Ventas', suffix: 'O', config: { ...this.outputService._outputConfig } },
+  ];
+  private modulePreferences(index: number) {
+    const config = this.moduleSettings[index].config;
+    return { searchForCode: config.searchForCode, clearInputAfterProductSearch: config.clearInputAfterProductSearch, viewCardProducts: config.viewCardProducts, printAfter: config.printAfter };
+  }
+  saveModuleSettings(): void {
+    if (!this.validatorsService.withPermission('EMPRESA', 'update')) return;
+    for (const module of this.moduleSettings) {
+      for (const option of this.moduleOptions) localStorage.setItem(option.key + module.suffix, String(module.config[option.key]));
+    }
+    this.inputsService._inputConfig = { ...this.inputsService._inputConfig, ...this.modulePreferences(0) };
+    this.classifiedService._classifiedConfig = { ...this.classifiedService._classifiedConfig, ...this.modulePreferences(1) };
+    this.transfersService._transferConfig = { ...this.transfersService._transferConfig, ...this.modulePreferences(2) };
+    this.outputService._outputConfig = { ...this.outputService._outputConfig, ...this.modulePreferences(3) };
+    void Swal.fire('Preferencias guardadas', 'Se aplicaron a cada módulo en este navegador.', 'success');
+  }
 
   companyForm: FormGroup = this.fb.group({
     id: [''], name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120), this.validatorsService.isSpacesInDynamicTxt]],
@@ -83,13 +114,30 @@ export class CompanyComponent implements OnInit {
   }
 
   changeLogo(event: Event): void {
-    const file = (event.target as HTMLInputElement).files?.[0];
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (file) this.uploadLogo(file);
+    input.value = '';
+  }
+  dragLogo(event: DragEvent): void { event.preventDefault(); this.draggingLogo.set(true); }
+  dropLogo(event: DragEvent): void {
+    event.preventDefault(); this.draggingLogo.set(false);
+    const files = event.dataTransfer?.files;
+    if (files?.length === 1) this.uploadLogo(files[0]);
+    else this.logoError.set('Seleccione un solo archivo PNG.');
+  }
+  private uploadLogo(file: File): void {
     const id = this.companyForm.value.id;
-    if (!file || !id || !this.validatorsService.withPermission('EMPRESA', 'update')) return;
+    if (!id || this.uploadingLogo() || !this.validatorsService.withPermission('EMPRESA', 'update')) return;
+    this.logoError.set('');
+    if (file.type !== 'image/png' || file.size > 8033987) { this.logoError.set('Seleccione una imagen PNG de hasta 8 MB.'); return; }
     this.uploadingLogo.set(true);
     this.companiesService.uploadLogo(id, file).subscribe({
-      next: () => { this.companiesService.save$.next(true); this.loadCompany(); void Swal.fire('Logo actualizado', 'Se usará en los reportes y comprobantes impresos.', 'success'); },
-      complete: () => this.uploadingLogo.set(false), error: () => this.uploadingLogo.set(false),
+      next: () => {
+        this.branding.refresh(); this.uploadingLogo.set(false); this.companiesService.save$.next(true);
+        this.company.update(current => current ? { ...current, logo: 'logo.png' } : current);
+      },
+      error: () => { this.uploadingLogo.set(false); this.logoError.set('No se pudo subir el logo. Intente nuevamente.'); },
     });
   }
 }

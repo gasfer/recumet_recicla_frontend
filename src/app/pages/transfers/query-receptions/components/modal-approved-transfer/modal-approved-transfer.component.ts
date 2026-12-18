@@ -34,7 +34,7 @@ export class ModalApprovedTransferComponent {
  onDialogShow() {
   this.approvedForm.patchValue({ date_received: new Date(), id_merma_product: '' });
   this.productsService.getMermaProducts('', 100).subscribe({
-    next: ({ products }) => this.mermaProducts.set(products || []),
+    next: ({ products }) => { this.mermaProducts.set(products || []); this.checkObservationsRequirement(); },
     error: () => this.mermaProducts.set([]),
   });
   if (this._id_transfer) {
@@ -70,18 +70,26 @@ export class ModalApprovedTransferComponent {
     this.transfersService.getTransferById(id.toString()).subscribe({
       next: (resp) => {
         this.transfer.set(resp.transfer);
+        const draft = resp.transfer.weighing;
+        if (draft) this.approvedForm.patchValue({
+          id_storage_received: draft.id_storage_received, received_responsible: draft.received_responsible,
+          observations_received: draft.observations_received, id_merma_product: draft.id_merma_product ?? ''
+        });
         const detailsArray = this.detailsFormArray;
         detailsArray.clear();
         if (resp.transfer?.detailsTransfers) {
           resp.transfer.detailsTransfers.forEach(detail => {
+            const saved = draft?.details.find(row => row.id_detail === detail.id);
             detailsArray.push(this.fb.group({
+              rule: [detail.receipt_rule],
+              confirmed: [saved?.confirmed ?? false],
               id_detail: [detail.id, [Validators.required]],
               id_product: [detail.id_product],
               product_name: [detail.product.name],
               product_cod: [detail.product.cod],
               quantity_sent: [Number(detail.quantity)],
-              quantity_received: [Number(detail.quantity), [Validators.required, Validators.min(0)]],
-              observation: ['', [Validators.maxLength(500)]]
+              quantity_received: [Number(saved?.quantity_received ?? detail.quantity), [Validators.required, Validators.min(0)]],
+              observation: [saved?.observation ?? '', [Validators.maxLength(500)]]
             }));
           });
         }
@@ -100,19 +108,8 @@ export class ModalApprovedTransferComponent {
     const detailsArray = this.detailsFormArray;
     for (let i = 0; i < detailsArray.length; i++) {
       const group = detailsArray.at(i) as FormGroup;
-      const sent = Number(group.get('quantity_sent')?.value) || 0;
-      const received = Number(group.get('quantity_received')?.value) || 0;
       const obsControl = group.get('observation');
-
-      let requiresObservation = false;
-      if (sent > 0) {
-        const diffPct = ((received - sent) / sent) * 100;
-        if (Math.abs(diffPct) >= 1.0) {
-          requiresObservation = true;
-        }
-      }
-
-      if (requiresObservation) {
+      if (this.isProductObservationRequired(group)) {
         obsControl?.setValidators([Validators.required, Validators.maxLength(500)]);
       } else {
         obsControl?.setValidators([Validators.maxLength(500)]);
@@ -120,7 +117,10 @@ export class ModalApprovedTransferComponent {
       obsControl?.updateValueAndValidity({ emitEvent: false });
     }
     const mermaControl = this.approvedForm.get('id_merma_product');
-    if (this.hasShortage()) mermaControl?.setValidators([Validators.required]);
+    if (this.hasShortage()) {
+      mermaControl?.setValidators([Validators.required]);
+      if (!mermaControl?.value && this.mermaProducts().length === 1) mermaControl?.setValue(this.mermaProducts()[0].id, { emitEvent: false });
+    }
     else mermaControl?.clearValidators();
     mermaControl?.updateValueAndValidity({ emitEvent: false });
   }
@@ -129,12 +129,33 @@ export class ModalApprovedTransferComponent {
     return this.getTotalFaltante() > 0;
   }
 
+  toleranceDescription(group: any): string {
+    const sent = Number(group.get('quantity_sent')?.value || 0);
+    const received = Number(group.get('quantity_received')?.value || 0);
+    const rule = group.get('rule')?.value;
+    const percent = Number((received < sent ? rule?.shortage : rule?.surplus) ?? 1);
+    const allowed = Math.min(rule?.maximum ?? Infinity, Math.max(rule?.minimum ?? 0, sent * percent / 100));
+    return percent + '% · Permitido: ' + allowed.toFixed(4) + ' · Diferencia: ' + (received-sent).toFixed(4) + ' · ' + (this.isProductObservationRequired(group) ? 'Requiere revisión' : 'Dentro de tolerancia');
+  }
+
   isProductObservationRequired(group: any): boolean {
-    const sent = group.get('quantity_sent')?.value || 0;
-    const received = group.get('quantity_received')?.value || 0;
-    if (sent === 0) return false;
-    const diffPct = ((received - sent) / sent) * 100;
-    return Math.abs(diffPct) >= 1.0;
+    const sent = Number(group.get('quantity_sent')?.value);
+    const received = Number(group.get('quantity_received')?.value);
+    const rule = group.get('rule')?.value;
+    const percent = received < sent ? rule?.shortage : rule?.surplus;
+    const exceeds = (a: number, b: number) => {
+      const limit = Math.min(rule?.maximum ?? Infinity, Math.max(rule?.minimum ?? 0, a * (percent ?? 1) / 100));
+      return Math.abs(b - a) > limit + Number.EPSILON * Math.max(a, b) * 2;
+    };
+    if (!sent || !received || exceeds(sent, received)) return true;
+    if (sent === received) return false;
+    const rows = this.detailsFormArray.controls.filter(row =>
+      row.get('id_product')?.value === group.get('id_product')?.value &&
+      Math.sign(row.get('quantity_received')?.value - row.get('quantity_sent')?.value) === Math.sign(received - sent));
+    return rows.length > 1 && exceeds(
+      rows.reduce((sum, row) => sum + Number(row.get('quantity_sent')?.value), 0),
+      rows.reduce((sum, row) => sum + Number(row.get('quantity_received')?.value), 0)
+    );
   }
 
   getDiffPercentage(group: any): number {
@@ -145,8 +166,7 @@ export class ModalApprovedTransferComponent {
   }
 
   getDiffClass(group: any): string {
-    const pct = this.getDiffPercentage(group);
-    if (Math.abs(pct) >= 1.0) {
+    if (this.isProductObservationRequired(group)) {
       return 'text-danger fw-bold';
     }
     return 'text-success';
@@ -203,7 +223,13 @@ getTotalDiffClass(): string {
   return 'text-success fw-bold';
 }
 /******** */
-  postApprovedTransfer() {
+  async postApprovedTransfer(action: 'ARRIVE' | 'DRAFT' | 'CONFIRM' | 'DISCARD') {
+    if (!this.transfer() || this.loading()) return;
+    const final = action === 'CONFIRM';
+    if (action === 'DISCARD' && !(await Swal.fire({
+      title: '¿Descartar la llegada y el borrador?', text: 'El traslado volverá a estar en tránsito.',
+      showCancelButton: true, confirmButtonText: 'Descartar', cancelButtonText: 'Volver', icon: 'warning'
+    })).isConfirmed) return;
   const registeredAt = new Date();
   this.approvedForm.patchValue({ date_received: registeredAt });
     this.roundReceivedQuantitiesUp();
@@ -211,7 +237,18 @@ getTotalDiffClass(): string {
     this.approvedForm.patchValue({id_transfer:this.id_transfer})
     this.checkObservationsRequirement();
 
-    if(!this.approvedForm.valid) return;
+    if (!final) {
+      this.approvedForm.get('id_merma_product')?.setErrors(null);
+      this.detailsFormArray.controls.forEach(group => {
+        const obs = group.get('observation');
+        if (obs?.hasError('required')) obs.setErrors(null);
+      });
+    }
+    if (!this.approvedForm.valid) return;
+    if (final && this.detailsFormArray.controls.some(group => !group.get('confirmed')?.value)) {
+      await Swal.fire('Pesaje pendiente', 'Marque cada producto como pesado antes de confirmar.', 'warning');
+      return;
+    }
 
     const invalidDetail = this.detailsFormArray.controls.find((group) => {
       const quantity = Number(group.get('quantity_received')?.value);
@@ -231,6 +268,7 @@ getTotalDiffClass(): string {
 
     const formValue = this.approvedForm.value;
     const payload = {
+      action, version: this.transfer()?.weighing?.version,
       id_transfer: formValue.id_transfer,
       id_storage_received: formValue.id_storage_received,
     date_received: registeredAt.toISOString(),
@@ -238,7 +276,7 @@ getTotalDiffClass(): string {
       observations_received: formValue.observations_received,
       id_merma_product: this.hasShortage() ? Number(formValue.id_merma_product) : null,
       details: formValue.details.map((d: any) => ({
-        id_detail: d.id_detail,
+        confirmed: d.confirmed, id_detail: d.id_detail,
         quantity_received: d.quantity_received,
         observation: d.observation
       }))
@@ -251,14 +289,14 @@ getTotalDiffClass(): string {
       next: (resp) => {
         Swal.fire({
           title: 'Éxito!',
-          text: `Traslado recepcionado exitosamente`,
+          text: action === 'ARRIVE' ? 'Llegada registrada. Abra el traslado para registrar el pesaje.' : resp.msg,
           icon: 'success',
           showClass: { popup: 'animated animate fadeInDown' },
           customClass: { container: 'swal-alert'},
-        }).then(() => this.transfersService.printReceptionPdfReport(resp.id_transfer));
+        }).then(() => { if (final) this.transfersService.printReceptionPdfReport(resp.id_transfer); });
         this.transfersService.showModalConfirmationReception = false;
         this.resetModal();
-        this.save$.next(true);
+        this.save$.next(action === 'ARRIVE' || action === 'DRAFT');
       },
       error: (error) => Swal.fire({
         title: 'No se pudo confirmar la recepción',

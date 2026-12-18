@@ -1,0 +1,218 @@
+/* Roles compartidos: se aplican a módulos actuales y a overlays sin cambiar eventos. */
+$icon-roles: (
+  info: '.mdi-magnify, .mdi-clock-outline, .bx-filter-alt, .bx-show, .bx-search, .fa-eye, .fa-eye-slash, .fa-circle-info, .fa-info-circle, .fa-info, .fa-magnifying-glass, .fa-search, .fa-filter, .fa-sliders, .fa-sliders-h, .fa-gear, .fa-cog, .fa-print, .fa-file-export, .fa-download, .fa-clock, .fa-clock-rotate-left, .fa-history, .fa-calendar, .fa-calendar-days, .fa-scale-balanced, .fa-balance-scale, .pi-eye, .pi-info-circle, .pi-search, .pi-filter, .pi-cog, .pi-print, .pi-download, .pi-calendar',
+  success: '.bx-check, .bx-check-double, .mdi-check, .fa-check, .fa-check-circle, .fa-circle-check, .fa-clipboard-check, .fa-save, .fa-floppy-disk, .fa-plus, .fa-plus-circle, .fa-circle-plus, .fa-file-excel, .fa-arrow-right-to-bracket, .pi-check, .pi-check-circle, .pi-save, .pi-plus, .pi-file-excel',
+  warning: '.bx-refresh, .bx-edit, .mdi-pencil, .fa-pencil, .fa-pen, .fa-pen-to-square, .fa-edit, .fa-triangle-exclamation, .fa-exclamation-triangle, .fa-broom, .fa-eraser, .fa-rotate-left, .fa-undo, .fa-box-open, .pi-pencil, .pi-exclamation-triangle, .pi-undo',
+  danger: '.bx-trash, .mdi-delete, .fa-trash, .fa-trash-can, .fa-trash-alt, .fa-ban, .fa-circle-xmark, .fa-times-circle, .fa-file-pdf, .pi-trash, .pi-ban, .pi-times-circle, .pi-file-pdf'
+);
+
+body :is(.main-content, .p-dialog, .p-menu, .p-tabmenu, .p-tabview) :is(i.fa-solid, i.fas, i.far, span.fa-solid, span.fas, span.pi) {
+  color: inherit;
+}
+@each $role, $icons in $icon-roles {
+  body :is(.main-content, .p-dialog, .p-menu, .p-tabmenu, .p-tabview) :is(#{$icons}) {
+    color: var(--color-#{$role}-text) !important;
+  }
+  body :is(button, a.erp-btn, a.btn):has(:is(#{$icons})) {
+    --erp-action-icon: var(--color-#{$role}-text);
+  }
+}
+/* En botones neutros el texto conserva su color y el icono comunica la acción. */
+body :is(.erp-btn-secondary, .erp-btn-ghost, .btn-secondary, .btn-light, .p-button.p-button-secondary) :is(i, .p-button-icon) {
+  color: var(--erp-action-icon, var(--color-info-text)) !important;
+}
+/* Sobre verde sólido se usa blanco con contraste; las acciones de tabla son transparentes. */
+body :is(.erp-btn-primary, .erp-btn-success, .btn-primary, .btn-success, .p-button):not(.p-button-outlined):not(.p-button-text):not(.p-button-link):not(.p-button-secondary):not(.p-button-info):not(.p-button-warning):not(.p-button-danger):not(.erp-btn-secondary):not(.erp-btn-ghost):not(.erp-table-cell-action *):not(.rc__actions *):not(.gc-card__actions *):not(.app-table-action-column *):not(.p-inputnumber-button):not(.p-datepicker-trigger) :is(i, .p-button-icon, .p-button-label) {
+  color: var(--color-action-primary-text) !important;
+}
+body .p-accordion .p-accordion-header .p-accordion-header-link {
+  padding: 10px 12px !important;
+  font-weight: var(--font-weight-medium);
+}
+body .p-accordion .p-accordion-header .p-accordion-header-link :is(i, span, svg) {
+  color: var(--color-action-primary-text) !important;
+}
+body :is(.p-menu, .p-tieredmenu, .p-contextmenu) .p-menuitem-icon {
+  color: var(--erp-action-icon, var(--color-info-text));
+}
+body .p-sortable-column .p-sortable-column-icon { color: var(--color-info-text) !important; }
+
+/* Pestañas delimitadas con borde tenue; el estado activo no depende solo del color. */
+body .p-tabmenu .p-tabmenu-nav { gap: 6px !important; padding: 4px 8px 0 !important; overflow-x: auto; }
+body .p-tabmenu .p-tabmenuitem .p-menuitem-link,
+body .p-tabview .p-tabview-nav li .p-tabview-nav-link,
+body .nav-tabs .nav-link {
+  border: 1px solid var(--color-border) !important;
+  border-bottom-width: 2px !important;
+  border-radius: var(--radius-md) var(--radius-md) 0 0 !important;
+  background: var(--color-surface) !important;
+  color: var(--color-text-muted) !important;
+  font-weight: var(--font-weight-medium) !important;
+  box-shadow: none !important;
+}
+body:is([data-bs-theme='light'], [data-bs-theme='dark']) .p-tabmenu .p-tabmenuitem.p-highlight .p-menuitem-link,
+body .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link,
+body .nav-tabs .nav-link.active {
+  border-color: var(--color-success-border) !important;
+  border-bottom-color: var(--color-success-text) !important;
+  background: var(--color-success-light) !important;
+  color: var(--color-success-text) !important;
+}
+body :is(.p-tabmenu .p-menuitem-link, .p-tabview-nav-link, .nav-tabs .nav-link):focus-visible {
+  outline: 2px solid var(--color-focus); outline-offset: -2px;
+}
+
+/* Campos fluidos y calendario unido: el botón ya no queda fuera del control. */
+body :is(.erp-field, .purchase-filter-field, .filter-card label) { min-width: 0; }
+body :is(.erp-field, .purchase-filter-field) :is(p-dropdown, p-multiSelect, p-calendar, p-inputNumber) {
+  display: block; min-width: 0; width: 100%; max-width: 100%;
+}
+body :is(.erp-field, .purchase-filter-field) :is(.p-dropdown, .p-multiselect, .p-calendar, .p-inputnumber) {
+  width: 100%; min-width: 0; max-width: 100%;
+}
+body :is(.erp-field, .purchase-filter-field) > :is(p-dropdown, p-multiSelect, p-calendar, p-inputNumber).erp-input {
+  border: 0; padding: 0; background: transparent; box-shadow: none;
+}
+body .p-calendar-w-btn { display: flex; align-items: stretch; }
+body .p-calendar-w-btn .p-inputtext {
+  flex: 1 1 0%; width: 1% !important; min-width: 0;
+  border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important;
+}
+body .p-calendar .p-datepicker-trigger.p-button {
+  flex: 0 0 var(--field-height); width: var(--field-height) !important;
+  min-width: var(--field-height); height: var(--field-height) !important;
+  padding: 0 !important; border-radius: 0 var(--radius-md) var(--radius-md) 0 !important;
+  background: var(--color-info-light) !important; border-color: var(--color-info-border) !important;
+  color: var(--color-info-text) !important; box-shadow: none !important;
+}
+body .p-calendar .p-datepicker-trigger.p-button :is(.p-button-icon, i, svg) { color: var(--color-info-text) !important; }
+body .p-calendar .p-datepicker-trigger.p-button:hover { background: var(--color-info-border) !important; }
+body :is(.erp-form-grid, .purchase-filter-grid, .reception-filter-grid) { gap: 8px 12px; align-items: end; }
+body :is(.erp-filter-grid, .purchase-filter-grid, .reception-filter-grid) .erp-label { margin-bottom: 3px; font-weight: var(--font-weight-medium); }
+@media (min-width: 1024px) {
+  body .reception-query-page .reception-filter-grid { grid-template-columns: minmax(0, .55fr) minmax(0, .85fr) minmax(0, 1.2fr); }
+}
+@media (max-width: 767px) {
+  body :is(.erp-filter-grid, .purchase-filter-grid, .reception-filter-grid) { grid-template-columns: minmax(0, 1fr) !important; }
+}
+/* Vacío de consulta: superficie informativa sin grandes masas de verde ni ilustración negra. */
+body .erp-empty-state {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
+  gap: var(--spacing-lg); margin: var(--spacing-md); padding: var(--spacing-xl);
+  border: 1px solid var(--color-info-border); border-radius: var(--radius-lg);
+  background: var(--color-info-light); color: var(--color-info-text);
+}
+body .erp-empty-state .erp-empty-state__icon { font-size: 28px; color: var(--color-info-text) !important; }
+body .erp-empty-state h4 { margin: 0 0 4px; font-size: var(--erp-font-section); font-weight: var(--font-weight-medium); color: var(--color-info-text); }
+body .erp-empty-state p { margin: 0; color: var(--color-text-muted); }
+
+/* Ordenación y selección mantienen contraste también en hover. */
+body .p-datatable .p-sortable-column .p-sortable-column-icon,
+body .p-datatable .p-sortable-column:hover .p-sortable-column-icon,
+body .p-datatable .p-sortable-column.p-highlight .p-sortable-column-icon,
+body .p-datatable .p-sortable-column .p-sortIcon i,
+body .p-datatable .p-sortable-column:hover .p-sortIcon i,
+body .p-datatable .p-sortable-column.p-highlight .p-sortIcon i { color: var(--color-info-text) !important; }
+body .p-datepicker table td > span.p-highlight,
+body .p-paginator .p-paginator-page.p-highlight {
+  background: var(--color-action-primary) !important;
+  color: var(--color-action-primary-text) !important;
+}
+
+/* Evitar que el ancho intrínseco de las pestañas ensanche los filtros vecinos. */
+body :is(.p-accordion, .p-accordion-content, .p-tabmenu, .p-tabview, .p-tabmenu-nav-container, .p-tabmenu-nav-content) { min-width: 0; max-width: 100%; }
+body .p-tabmenu .p-tabmenu-nav { width: 100%; box-sizing: border-box; }
+body .p-tabmenu .p-tabmenuitem { flex: 0 0 auto; }
+
+@media (max-width: 767px) {
+  body .p-tabmenu .p-tabmenu-nav { flex-wrap: wrap; overflow-x: visible; row-gap: 6px !important; }
+  body .p-tabmenu .p-tabmenuitem { height: auto !important; max-width: 100%; }
+  body .p-tabmenu .p-tabmenuitem .p-menuitem-link {
+    height: auto !important; max-height: none !important; min-height: 36px !important; max-width: 100%;
+  }
+  body .p-tabmenu .p-menuitem-text { white-space: normal; }
+}
+
+/* Tabla con búsqueda propia: barra y cabecera forman una banda del mismo color. */
+$filtered-tables: '.p-datatable:has(> .p-datatable-header .table-caption-container), .p-datatable:has(> .p-datatable-header .p-inputtext), .p-datatable:has(> .p-datatable-header .p-dropdown), .p-datatable:has(> .p-datatable-header .p-multiselect)';
+body :is(#{$filtered-tables}) > .p-datatable-header,
+body :is(#{$filtered-tables}) > .p-datatable-header .table-caption-container,
+body :is(#{$filtered-tables}) > .p-datatable-wrapper > table > .p-datatable-thead > tr > th {
+  background: var(--erp-table-band-bg, var(--color-action-primary)) !important;
+  color: var(--color-action-primary-text) !important;
+  border-color: var(--erp-table-band-bg, var(--color-action-primary)) !important;
+}
+body :is(#{$filtered-tables}) > .p-datatable-wrapper > table > .p-datatable-thead > tr > th * {
+  color: var(--color-action-primary-text) !important;
+}
+body :is(#{$filtered-tables}) > .p-datatable-wrapper > table > .p-datatable-thead > tr > th:focus-visible {
+  outline-color: var(--color-action-primary-text) !important;
+  outline-offset: -3px;
+}
+
+/* Kardex y Caja comparten cabecera verde aun sin búsqueda dentro de la tabla. */
+$green-table-modules: 'app-reconciliations, app-kardex, app-kardex-fisico, app-kardex-existencia, app-total-stock-recumet, app-stock-diagnostic, app-manual-kardex-movement, app-adm-caja, app-query-caja, app-caja-expenses, app-caja-personnel, app-selector-caja, .caja-open-close-dialog, .caja-expense-dialog, .caja-account-dialog, .personnel-editor-dialog, .personnel-detail-dialog';
+body :is(#{$green-table-modules}) {
+  --erp-table-band-bg: var(--color-primary);
+  --color-table-header: var(--color-primary);
+  --color-table-header-text: var(--color-action-primary-text);
+  --color-table-sort: var(--color-action-primary-text);
+}
+body :is(#{$green-table-modules}) :is(.p-datatable .p-datatable-thead > tr > th, table > thead > tr > th) {
+  background: var(--color-primary) !important;
+  color: var(--color-action-primary-text) !important;
+  border-color: var(--color-primary) !important;
+}
+body :is(#{$green-table-modules}) :is(.p-datatable .p-datatable-thead > tr > th, table > thead > tr > th) *,
+body :is(#{$green-table-modules}) :is(.p-datatable .p-datatable-thead > tr > th, table > thead > tr > th) :is(.p-sortable-column-icon, .p-sortIcon, .p-sorticon, i, svg) {
+  color: var(--color-action-primary-text) !important;
+}
+body :is(#{$green-table-modules}) :is(.p-datatable .p-datatable-thead > tr > th, table > thead > tr > th):focus-visible {
+  outline-color: var(--color-action-primary-text) !important;
+  outline-offset: -3px;
+}
+
+
+/* Dashboards: iconos neutros en reposo y acentos de la paleta al interactuar. */
+$dashboard-surfaces: 'app-home, app-adm-caja, app-selector-caja';
+$dashboard-icons: 'i, .p-button-icon, .pi, .p-sortable-column-icon';
+body :is(#{$dashboard-surfaces}) {
+  --dashboard-icon-accent: var(--color-accent-teal-text);
+}
+body :is(#{$dashboard-surfaces}) :is(#{$dashboard-icons}) {
+  color: var(--color-text-muted) !important;
+  transition: color var(--transition-fast);
+}
+body :is(#{$dashboard-surfaces}) :is(.module-products, .caja-action--danger) { --dashboard-icon-accent: var(--color-danger-text); }
+body :is(#{$dashboard-surfaces}) :is(.module-purchases, .kpi-card:has(.kpi-icon--violet)) { --dashboard-icon-accent: var(--color-accent-violet-text); }
+body :is(#{$dashboard-surfaces}) :is(.module-clients, .module-cash, .kpi-card:has(.kpi-icon--amber), .caja-action--warning) { --dashboard-icon-accent: var(--color-warning-text); }
+body :is(#{$dashboard-surfaces}) .module-inventory { --dashboard-icon-accent: var(--color-accent-orange-text); }
+body :is(#{$dashboard-surfaces}) .quick-card:has(.module-products) { --dashboard-icon-accent: var(--color-danger-text); }
+body :is(#{$dashboard-surfaces}) .quick-card:has(.module-purchases) { --dashboard-icon-accent: var(--color-accent-violet-text); }
+body :is(#{$dashboard-surfaces}) .quick-card:has(:is(.module-clients, .module-cash)) { --dashboard-icon-accent: var(--color-warning-text); }
+body :is(#{$dashboard-surfaces}) .quick-card:has(.module-inventory) { --dashboard-icon-accent: var(--color-accent-orange-text); }
+body :is(#{$dashboard-surfaces}) :is(.quick-card, .kpi-card, .cashbox-choice, .caja-account-card, .caja-title-group, .caja-account-config, button, a, label):is(:hover, :focus-visible, :focus-within) :is(#{$dashboard-icons}) {
+  color: var(--dashboard-icon-accent) !important;
+}
+/* Sobre botones sólidos y esquinas de marca se conserva el contraste inverso. */
+body :is(#{$dashboard-surfaces}) :is(.quick-card:hover, .quick-card:focus-visible) .quick-arrow,
+body :is(#{$dashboard-surfaces}) :is(.caja-action, .cashbox-choice__button, .p-button:not(.p-button-outlined):not(.p-button-text)):is(:hover, :focus-visible) :is(#{$dashboard-icons}) {
+  color: var(--color-text-inverse) !important;
+}
+body :is(#{$dashboard-surfaces}) :is(.quick-icon, .kpi-icon, .cashbox-choice__icon) {
+  background: var(--color-surface-secondary) !important;
+}
+body :is(#{$dashboard-surfaces}) :is(button:disabled, .p-disabled) :is(#{$dashboard-icons}) {
+  color: var(--color-text-muted) !important;
+}
+
+/* Banda corporativa compartida con Filtros de compras, en claro y oscuro. */
+$corporate-card-headings: '.card-header, .erp-card-header, .erp-items-header, .section-heading, .profile-section-heading, .profile-group-heading, .p-card .p-card-header, .p-panel .p-panel-header, app-company .module-panel h6';
+body :is(#{$corporate-card-headings}) {
+  background: var(--color-primary) !important;
+  color: var(--color-text-inverse) !important;
+  border-color: var(--color-primary) !important;
+}
+body :is(#{$corporate-card-headings}) :is(h2, h3, h4, h5, h6, i, svg, span, strong) {
+  color: inherit !important;
+}

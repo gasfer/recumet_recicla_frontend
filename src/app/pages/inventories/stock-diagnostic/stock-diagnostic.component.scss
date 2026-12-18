@@ -1,6 +1,6 @@
 .stock-diagnostic-page { display: grid; gap: 12px; min-width: 0; color: var(--color-text); }
 .stock-diagnostic-page__heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 16px; border: 1px solid var(--color-border); border-radius: .65rem; background: var(--color-surface); }
-.stock-diagnostic-page__heading h1 { margin: 0 0 4px; color: var(--color-text); font-size: 1.25rem; font-weight: 800; }
+.stock-diagnostic-page__heading h1 { margin: 0 0 4px; color: var(--color-text); font-size: 1.25rem; font-weight: 500; }
 .stock-diagnostic-page__heading p { margin: 0; color: var(--color-text-muted); }
 .stock-diagnostic-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 10px; padding: 12px; border: 1px solid var(--color-border); border-radius: .65rem; background: var(--color-surface); }
 .stock-diagnostic-filters__actions { display: flex; justify-content: flex-end; }
@@ -9,11 +9,11 @@
 .stock-diagnostic-table-scroll { max-width: 100%; overflow-x: auto; }
 .stock-diagnostic-table { width: 100%; border-collapse: collapse; }
 .stock-diagnostic-table th, .stock-diagnostic-table td { padding: 8px 10px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: middle; }
-.stock-diagnostic-table th { background: var(--color-table-header); color: var(--color-table-header-text); font-size: .78rem; font-weight: 800; }
+.stock-diagnostic-table th { background: var(--color-table-header); color: var(--color-table-header-text); font-size: .78rem; font-weight: 500; }
 .stock-diagnostic-table tbody tr:hover { background: var(--color-table-row-hover); }
 .stock-diagnostic-table .text-right { text-align: right; font-variant-numeric: tabular-nums; }
 .stock-diagnostic-product-name { display: block; color: var(--color-text-muted); font-size: .88em; }
-.stock-diagnostic-difference { color: var(--color-danger-text); font-weight: 700; }
+.stock-diagnostic-difference { color: var(--color-danger-text); font-weight: 500; }
 .stock-diagnostic-state { padding: 24px 12px; color: var(--color-text-muted); text-align: center; }
 .stock-diagnostic-page .erp-btn { min-height: var(--button-height); }
 
@@ -23,3 +23,5 @@
   .stock-diagnostic-page__heading { align-items: stretch; }
   .stock-diagnostic-page__heading .erp-btn { width: 100%; }
 }
+
+.stock-diagnostic-table td { white-space: nowrap; }

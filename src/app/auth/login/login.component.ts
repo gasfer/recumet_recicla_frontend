@@ -1,3 +1,5 @@
+import { inject as injectBranding } from '@angular/core';
+import { CompanyBrandingService } from 'src/app/services/company-branding.service';
 import { Component, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ValidatorsService } from 'src/app/services/validators.service';
@@ -16,6 +18,7 @@ import { CajaService } from 'src/app/pages/caja/services/caja.service';
   styleUrls: ['./login.component.scss']
 })
 export class LoginComponent implements OnInit, OnDestroy {
+  readonly branding = injectBranding(CompanyBrandingService);
   loadingMessage = signal('');
   slowLoading = signal(false);
   private slowLoadingTimer?: ReturnType<typeof setTimeout>;

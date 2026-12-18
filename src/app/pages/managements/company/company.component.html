@@ -1,58 +1,54 @@
-<section *ngIf="company() as current; else loadingState" class="card shadow p-4">
-  <header class="mb-4">
-    <h4 class="mb-1">Configuración de la empresa</h4>
-    <p class="text-muted mb-0">Administre la información que se muestra en el sistema, reportes y comprobantes.</p>
-  </header>
-
-  <form [formGroup]="companyForm" class="erp-form-grid cols-3">
-    <aside class="erp-field erp-col-full">
-      <article class="company-preview border rounded p-4 text-center">
-        <h5 class="text-start mb-4"><i class="fa-regular fa-eye me-2"></i>Previsualización</h5>
-        <div class="bg-white border rounded p-4">
-          <img [src]="logoUrl()" class="company-logo mb-3" alt="Logo de la empresa" onerror="this.style.display='none'">
-          <div *ngIf="!current.logo || current.logo === 'NONE'" class="display-5 text-success mb-3"><i class="fa-solid fa-building"></i></div>
-          <h4 class="mb-1">{{ companyForm.get('name')?.value }}</h4>
-          <p class="text-muted mb-4">{{ companyForm.get('razon_social')?.value }}</p>
-          <div class="erp-layout-row flex flex-wrap gap-y-3  text-start border-top pt-3 small">
-            <div class="erp-field"><span class="text-muted d-block">NIT</span><b>{{ companyForm.get('nit')?.value }}</b></div>
-            <div class="erp-field"><span class="text-muted d-block">TELÉFONO</span><b>{{ companyForm.get('cellphone')?.value }}</b></div>
-          </div>
-          <div class="border-top mt-3 pt-3 text-start small">Impresión predeterminada: <b>{{ printFormat() === 'ROLL' ? 'Ticket 80 mm' : 'Media página / Carta' }}</b></div>
+<section *ngIf="company() as current; else loadingState" class="company-settings">
+  <header class="company-heading"><i class="fa-solid fa-building" aria-hidden="true"></i><div><h4>Configuración de la empresa</h4><p>Identidad corporativa, datos y preferencias de operación.</p></div></header>
+  <form [formGroup]="companyForm" class="company-columns">
+    <div class="company-column">
+      <article class="company-panel company-profile">
+        <h5 class="section-heading"><i class="fa-regular fa-id-card" aria-hidden="true"></i> Perfil de empresa</h5>
+        <div class="company-identity">
+          <img [src]="logoUrl()" class="company-logo" alt="Logo corporativo actual">
+          <h4>{{ companyForm.get('name')?.value }}</h4><p>{{ companyForm.get('razon_social')?.value }}</p>
+          <dl class="profile-details"><div><dt>NIT</dt><dd>{{ companyForm.get('nit')?.value || 'Sin registrar' }}</dd></div><div><dt>Teléfono</dt><dd>{{ companyForm.get('cellphone')?.value || 'Sin registrar' }}</dd></div></dl>
         </div>
-        <div class="mt-3 text-start">
-          <label class="form-label">Logo de empresa</label>
-          <input type="file" accept="image/png" class="form-control" (change)="changeLogo($event)" [disabled]="uploadingLogo() || !validatorsService.withPermission('EMPRESA', 'update')">
-          <small class="text-muted">PNG. Este mismo logo se imprime en reportes y comprobantes.</small>
+        <div class="logo-dropzone" [class.dragging]="draggingLogo()" [attr.aria-busy]="uploadingLogo()" (dragover)="dragLogo($event)" (dragleave)="draggingLogo.set(false)" (drop)="dropLogo($event)">
+          <i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>
+          <strong>{{ uploadingLogo() ? 'Subiendo logo…' : 'Arrastre su logo aquí' }}</strong>
+          <span>PNG · Hasta 8 MB</span>
+          <label class="erp-btn erp-btn-secondary" for="company-logo-file">Seleccionar archivo</label>
+          <input id="company-logo-file" class="logo-file" type="file" accept="image/png" (change)="changeLogo($event)" [disabled]="uploadingLogo() || !validatorsService.withPermission('EMPRESA', 'update')">
         </div>
+        <p class="module-help" aria-live="polite">El logo guardado se comparte con el menú, el acceso, los reportes y los comprobantes.</p>
+        <p class="field-error" role="alert" *ngIf="logoError()">{{ logoError() }}</p>
       </article>
-    </aside>
-
-    <main class="erp-field erp-col-full">
-      <article class="border rounded p-4">
-        <div class="erp-form-grid cols-2">
-          <div class="erp-field"><label class="form-label">Nombre comercial *</label><input pInputText class="w-100" formControlName="name"></div>
-          <div class="erp-field"><label class="form-label">Razón social *</label><input pInputText class="w-100" formControlName="razon_social"></div>
-          <div class="erp-field"><label class="form-label">NIT *</label><input pInputText class="w-100" formControlName="nit"></div>
-          <div class="erp-field"><label class="form-label">Teléfono</label><input pInputText class="w-100" formControlName="cellphone"></div>
-          <div class="erp-field erp-col-full"><label class="form-label">Correo electrónico</label><input pInputText class="w-100" formControlName="email"></div>
-          <div class="erp-field erp-col-full"><label class="form-label">Actividad</label><input pInputText class="w-100" formControlName="activity"></div>
-          <div class="erp-field erp-col-full"><label class="form-label">Dirección</label><textarea pInputTextarea class="w-100" rows="2" formControlName="address"></textarea></div>
-        </div>
-
-        <hr class="my-4">
-        <h5><i class="fa-solid fa-calculator me-2 text-primary"></i>Configuración numérica</h5>
-        <div class="erp-form-grid cols-2 items-end"><div class="erp-field"><label class="form-label">Decimales para operar</label><p-inputNumber formControlName="decimals" [min]="0" [max]="4" [useGrouping]="false" [showButtons]="true"></p-inputNumber></div><div class="erp-field"><span class="text-muted d-block">Vista previa del sistema</span><b class="fs-5">{{ decimalFormat.format(1234.5678) }}</b><small class="d-block text-muted">Coma decimal y punto de miles para kg, moneda, Stock y Kardex.</small></div></div>
-
-        <hr class="my-4">
-        <h5><i class="fa-solid fa-print me-2 text-primary"></i>Formato predeterminado de impresión</h5>
-        <p class="text-muted small">Define el formato inicial para comprobantes de compra.</p>
-        <div class="erp-form-grid cols-2">
-          <div class="erp-field"><button type="button" class="btn btn-outline-secondary w-100 print-format-option" [class.selected]="printFormat() === 'HALF_PAGE'" (click)="selectPrintFormat('HALF_PAGE')"><b><i class="fa-regular fa-file-lines me-2"></i>Media página / Carta (PDF)</b><span class="d-block small mt-2">Para documentos PDF y hojas membretadas.</span></button></div>
-          <div class="erp-field"><button type="button" class="btn btn-outline-secondary w-100 print-format-option" [class.selected]="printFormat() === 'ROLL'" (click)="selectPrintFormat('ROLL')"><b><i class="fa-solid fa-receipt me-2"></i>Rollo / Ticket térmico (80 mm)</b><span class="d-block small mt-2">Para impresoras térmicas de punto de venta.</span></button></div>
-        </div>
-        <div class="text-end mt-4"><p-button label="Guardar configuración" icon="fa-solid fa-floppy-disk" [loading]="loading()" [disabled]="!validatorsService.withPermission('EMPRESA', 'update')" (onClick)="save()"></p-button></div>
-      </article>
-    </main>
+      <article class="company-panel"><h5 class="section-heading"><i class="fa-solid fa-print" aria-hidden="true"></i> Impresión de compras</h5><div class="erp-form-grid cols-2">
+        <button *ngFor="let format of ['HALF_PAGE', 'ROLL']" type="button" class="print-format-option" [class.selected]="printFormat() === format" [attr.aria-pressed]="printFormat() === format" (click)="selectPrintFormat(format === 'ROLL' ? 'ROLL' : 'HALF_PAGE')"><i class="fa-solid fa-file-invoice" aria-hidden="true"></i><b>{{ format === 'ROLL' ? 'Ticket térmico · 80 mm' : 'Media página / Carta' }}</b></button>
+      </div></article>
+    </div>
+    <div class="company-column">
+      <article class="company-panel"><h5 class="section-heading"><i class="fa-solid fa-building-circle-check" aria-hidden="true"></i> Información de la empresa</h5><div class="erp-form-grid cols-2"><div class="erp-field"><label class="erp-label" for="company-name">Nombre comercial *</label><input pInputText class="erp-input w-full" id="company-name" type="text" formControlName="name"><small class="field-error" *ngIf="companyForm.get('name')?.invalid && companyForm.get('name')?.touched">Revise este campo.</small></div>
+<div class="erp-field"><label class="erp-label" for="company-razon_social">Razón social</label><input pInputText class="erp-input w-full" id="company-razon_social" type="text" formControlName="razon_social"><small class="field-error" *ngIf="companyForm.get('razon_social')?.invalid && companyForm.get('razon_social')?.touched">Revise este campo.</small></div>
+<div class="erp-field"><label class="erp-label" for="company-nit">NIT</label><input pInputText class="erp-input w-full" id="company-nit" type="text" formControlName="nit"><small class="field-error" *ngIf="companyForm.get('nit')?.invalid && companyForm.get('nit')?.touched">Revise este campo.</small></div>
+<div class="erp-field"><label class="erp-label" for="company-cellphone">Teléfono</label><input pInputText class="erp-input w-full" id="company-cellphone" type="tel" formControlName="cellphone"><small class="field-error" *ngIf="companyForm.get('cellphone')?.invalid && companyForm.get('cellphone')?.touched">Revise este campo.</small></div>
+<div class="erp-field"><label class="erp-label" for="company-email">Correo electrónico</label><input pInputText class="erp-input w-full" id="company-email" type="email" formControlName="email"><small class="field-error" *ngIf="companyForm.get('email')?.invalid && companyForm.get('email')?.touched">Revise este campo.</small></div>
+<div class="erp-field"><label class="erp-label" for="company-activity">Actividad</label><input pInputText class="erp-input w-full" id="company-activity" type="text" formControlName="activity"><small class="field-error" *ngIf="companyForm.get('activity')?.invalid && companyForm.get('activity')?.touched">Revise este campo.</small></div>
+        <div class="erp-field erp-col-full"><label class="erp-label" for="company-address">Dirección</label><textarea pInputTextarea class="erp-input w-full" id="company-address" rows="2" formControlName="address"></textarea></div>
+      </div></article>
+      <article class="company-panel"><h5 class="section-heading"><i class="fa-solid fa-calculator" aria-hidden="true"></i> Precisión numérica</h5><div class="erp-form-grid cols-2"><div class="erp-field"><label class="erp-label" for="company-decimals">Decimales para operar</label><p-inputNumber inputId="company-decimals" formControlName="decimals" [min]="0" [max]="4" [useGrouping]="false" [showButtons]="true"></p-inputNumber></div><div class="erp-field"><span class="erp-label">Vista previa del sistema</span><strong>{{ decimalFormat.format(1234.5678) }}</strong><small class="module-help">Aplica a kg, moneda, stock y Kardex.</small></div></div></article>
+      <div class="company-actions"><p-button label="Guardar configuración" icon="fa-solid fa-floppy-disk" [loading]="loading()" [disabled]="!validatorsService.withPermission('EMPRESA', 'update')" (onClick)="save()"></p-button></div>
+    </div>
   </form>
+  <section class="module-settings" aria-labelledby="modules-title">
+    <header class="company-heading"><h5 id="modules-title"><i class="fa-solid fa-sliders" aria-hidden="true"></i> Configuración por módulo</h5><p>Preferencias independientes para cada operación, guardadas en este navegador.</p></header>
+    <div class="module-settings-grid">
+      <article *ngFor="let module of moduleSettings" class="company-panel module-panel" [id]="module.id">
+        <h6>{{ module.label }}</h6>
+        <label *ngFor="let option of moduleOptions" class="module-option" [for]="module.id + '-' + option.key">
+          <input type="checkbox" [id]="module.id + '-' + option.key" [(ngModel)]="module.config[option.key]" [disabled]="!validatorsService.withPermission('EMPRESA', 'update')">
+          <span>{{ option.label }}</span>
+        </label>
+        <p *ngIf="module.id === 'compras'" class="module-help">Use el formato predeterminado de impresión definido arriba.</p>
+      </article>
+    </div>
+    <div class="company-actions"><p-button label="Guardar preferencias de módulos" icon="fa-solid fa-floppy-disk" [disabled]="!validatorsService.withPermission('EMPRESA', 'update')" (onClick)="saveModuleSettings()"></p-button></div>
+  </section>
 </section>
-<ng-template #loadingState><div class="card p-4 text-center">Cargando configuración general…</div></ng-template>
+<ng-template #loadingState><div class="company-panel" role="status">Cargando configuración general…</div></ng-template>

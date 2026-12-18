@@ -26,7 +26,7 @@ import { ValidatorsService } from 'src/app/services/validators.service';
 export class ReportsComponent {
   private validators = inject(ValidatorsService);
   get visibleReports() {
-    return [NAV.purchaseReport].filter(report =>
+    return [NAV.purchaseReport, NAV.receptionDifferences].filter(report =>
       this.validators.user()?.role === 'ADMINISTRADOR' ||
       this.validators.withPermission(report.permission!.name, report.permission!.action));
   }

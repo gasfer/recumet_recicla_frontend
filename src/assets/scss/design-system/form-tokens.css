@@ -7,8 +7,8 @@
   /* Colores base de marca y acciones. */
   --color-primary-rgb: 0 184 117;
   --color-primary: rgb(var(--color-primary-rgb));
-  --color-primary-deep: #006b49;
-  --color-info-rgb: 59 130 246;
+  --color-primary-deep: #00b875;
+  --color-info-rgb: 100 116 139;
   --color-info: rgb(var(--color-info-rgb));
   --color-warning-rgb: 245 158 11;
   --color-warning: rgb(var(--color-warning-rgb));
@@ -36,18 +36,18 @@
   --color-sidebar-hover: #162238;
   --color-sidebar-muted: #64748b;
   --color-sidebar-link: #94a3b8;
-  --color-table-header: var(--color-primary);
-  --color-table-header-text: var(--color-action-primary-text);
+  --color-table-header: var(--color-surface);
+  --color-table-header-text: var(--color-text);
   --color-table-sort: #94a3b8;
   --color-white: #ffffff;
   --color-primary-hover: color-mix(in srgb, var(--color-primary) 86%, black);
   --color-primary-hover-rgb: var(--color-primary-rgb);
   --color-primary-active: color-mix(in srgb, var(--color-primary) 74%, black);
   --color-success: var(--color-primary);
-  --color-action-primary: var(--color-primary);
-  --color-action-primary-hover: var(--color-primary-hover);
-  --color-action-primary-active: var(--color-primary-active);
-  --color-action-primary-text: #003d2b;
+  --color-action-primary: var(--color-primary-deep);
+  --color-action-primary-hover: color-mix(in srgb, var(--color-primary-deep) 86%, black);
+  --color-action-primary-active: color-mix(in srgb, var(--color-primary-deep) 74%, black);
+  --color-action-primary-text: var(--color-white);
   --color-action-secondary: #ffffff;
   --color-action-secondary-hover: #f8fafc;
   --color-action-secondary-active: #f1f5f9;
@@ -71,7 +71,7 @@
 
   /* Tipografía, densidad y forma. */
   --font-family-base: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-family-mono: 'JetBrains Mono', Consolas, monospace;
+  --font-family-mono: var(--font-family-base);
   --font-size-base: 15px;
   --font-size-body: 13.333px;
   --font-size-sm: 12px;
@@ -133,7 +133,7 @@ body[data-bs-theme='light'] {
   --color-code-border: var(--color-info-border);
   --color-row-highlight: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
   --color-success-soft-rgb: 222 246 237;
-  --color-info-soft-rgb: 239 246 255;
+  --color-info-soft-rgb: 241 245 249;
   --color-warning-soft-rgb: 254 243 199;
   --color-danger-soft-rgb: 254 226 226;
   --color-control-disabled: #e6e8ef;
@@ -155,7 +155,7 @@ body[data-bs-theme='light'] {
   --color-warning-soft: rgb(var(--color-warning-soft-rgb));
   --color-danger-soft: rgb(var(--color-danger-soft-rgb));
   --color-success-light: rgb(var(--color-success-soft-rgb));
-  --color-info-light: #eff6ff;
+  --color-info-light: var(--color-surface-secondary);
   --color-warning-light: #fef3c7;
   --color-danger-light: #fee2e2;
   --color-accent-violet-light: #f3e8ff;
@@ -167,7 +167,7 @@ body[data-bs-theme='light'] {
   --color-accent-cyan-light: #e0f2fe;
   --color-accent-cyan-text: #0284c7;
   --color-success-text: var(--color-primary-deep);
-  --color-info-text: #1d4ed8;
+  --color-info-text: #475569;
   --color-warning-text: #b45309;
   --color-danger-text: #b91c1c;
   --color-success-border: color-mix(in srgb, var(--color-primary) 32%, var(--color-border));
@@ -182,8 +182,8 @@ body[data-bs-theme='light'] {
 
 body[data-bs-theme='dark'] {
   color-scheme: dark;
-  --color-table-header: var(--color-table-header-dark);
-  --color-table-header-text: var(--color-white);
+  --color-table-header: var(--color-surface);
+  --color-table-header-text: var(--color-text);
   --shadow-control: 0 1px 2px rgb(0 0 0 / 18%);
   --color-surface-rgb: 22 34 56;
   --color-surface-secondary-rgb: 30 41 59;
@@ -215,7 +215,7 @@ body[data-bs-theme='dark'] {
   --color-info-card-light: color-mix(in srgb, var(--color-info-card) 28%, var(--color-surface));
   --color-border-hover: #a4adbe;
   --color-success-soft-rgb: 18 52 43;
-  --color-info-soft-rgb: 30 58 138;
+  --color-info-soft-rgb: 51 65 85;
   --color-warning-soft-rgb: 120 53 15;
   --color-danger-soft-rgb: 127 29 29;
   --color-surface-hover: color-mix(in srgb, var(--color-surface) 76%, var(--color-table-header));
@@ -353,7 +353,7 @@ body {
   --primary-50: var(--color-success-light);
   --erp-shell-sidebar: var(--color-sidebar);
   --erp-shell-sidebar-hover: var(--color-sidebar-hover);
-  --erp-shell-sidebar-active: var(--color-primary);
+  --erp-shell-sidebar-active: var(--color-action-primary);
   --erp-shell-sidebar-border: var(--color-sidebar-border);
   --erp-shell-sidebar-text: var(--color-text-inverse);
   --erp-shell-sidebar-muted: var(--color-sidebar-muted);

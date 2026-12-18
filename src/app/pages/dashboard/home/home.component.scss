@@ -10,7 +10,7 @@
 .recumet-dashboard { max-width: 1600px; margin: 0 auto; padding: 0 4px 18px; color: var(--ink); }
 .dashboard-intro, .activity-head, .section-heading, .intro-actions, .activity-tools, .user-cell { display: flex; align-items: center; }
 .dashboard-intro { justify-content: space-between; gap: 18px; padding: 4px 0 14px; }
-.eyebrow { color: var(--color-info-text); font-size: 10px; font-weight: 800; letter-spacing: .09em; display: flex; align-items: center; gap: 6px; }
+.eyebrow { color: var(--color-text-muted); font-size: 10px; font-weight: 800; letter-spacing: .09em; display: flex; align-items: center; gap: 6px; }
 .eyebrow span { width: 7px; height: 7px; background: var(--emerald); border-radius: 50%; display: inline-block; box-shadow: 0 0 0 4px color-mix(in srgb, var(--emerald) 15%, transparent); }
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 19px; letter-spacing: -.35px; font-weight: 800; margin-top: 4px; }
@@ -79,7 +79,7 @@ h2 { font-size: 15px; font-weight: 800; margin-top: 5px; }
 .activity-table td { padding: 9px 13px; border-bottom: 1px solid var(--color-border-subtle); font-size: 12px; vertical-align: middle; }
 .activity-table tr:last-child td { border-bottom: 0; }
 .activity-table tbody tr:hover td { background: var(--color-table-row-hover); }
-.event-date { display: block; font-weight: 700; color: var(--color-info-text); }
+.event-date { display: block; font-weight: 700; color: var(--color-text); }
 .event-time { font-size: 10px; color: var(--color-text-muted); }
 .event-detail { font-weight: 700; max-width: 370px; }
 .operation-badge { display: inline-block; padding: 5px 8px; border-radius: 99px; font-size: 10px; font-weight: 800; letter-spacing: .02em; background: var(--color-info-light); color: var(--color-info-text); }

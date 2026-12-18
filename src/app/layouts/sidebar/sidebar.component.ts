@@ -1,3 +1,5 @@
+import { inject as injectBranding } from '@angular/core';
+import { CompanyBrandingService } from 'src/app/services/company-branding.service';
 import {
   AfterViewInit,
   Component,
@@ -36,6 +38,7 @@ export interface MenuGroup {
   styleUrls: ['./sidebar.component.scss'],
 })
 export class SidebarComponent implements OnInit, AfterViewInit, OnChanges, OnDestroy {
+  readonly branding = injectBranding(CompanyBrandingService);
   private readonly navigationSubscription: Subscription;
   private scrollTimer?: ReturnType<typeof setTimeout>;
   @ViewChild('componentRef') scrollRef?: ElementRef<HTMLElement>;

@@ -17,7 +17,7 @@
         <div class="operations-icon" title="Centro de operaciones" aria-label="Centro de operaciones"><i class="mdi mdi-desktop-classic"></i><span></span></div>
       </header>
       <div class="login-card__brand-row">
-        <div class="brand-badge"><img src="assets/img/logo.png" alt="RECUMET Bolivia S.R.L." /></div>
+        <div class="brand-badge"><img [src]="branding.logoUrl()" alt="RECUMET Bolivia S.R.L." /></div>
         <span class="secure-badge"><i class="mdi mdi-shield-check-outline"></i> Acceso seguro</span>
       </div>
       <form class="login-form" [formGroup]="loginForm" (ngSubmit)="login()">

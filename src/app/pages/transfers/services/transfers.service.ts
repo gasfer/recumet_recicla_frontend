@@ -7,6 +7,15 @@ import Swal from 'sweetalert2';
 import { Product } from '../../inventories/interfaces/products.interface';
 import { Sucursal } from '../../managements/interfaces/sucursales.interface';
 import { PdfDocumentActionsService } from 'src/app/core/services/pdf-document-actions.service';
+export interface ToleranceSettings {
+  supports_scope_batch?: boolean;
+  products: {id: number; name: string; id_unit: number; id_category: number}[];
+  categories: {id: number; name: string}[];
+  units: {id: number; name: string}[];
+  rules: {id_product: number|null; id_category: number|null; id_unit: number|null;
+    shortage: string; surplus: string; minimum: string; maximum: string|null}[];
+}
+
 const base_url = environment.base_url;
 
 const availableStockOf = (product: Product): number => {
@@ -37,6 +46,19 @@ export class TransfersService {
   }
 
   constructor() { }
+
+  receptionDifferences(params: Record<string,string>) {
+    return this.http.get<{ headers: string[]; body: (string | number)[][] }>(base_url + '/transfers/differences', { params });
+  }
+
+  exportDifferences(params: Record<string,string>) {
+    return this.http.get(base_url + '/transfers/differences', { params, responseType: 'blob' });
+  }
+
+  toleranceSettings(rule?: object) {
+    const url = base_url + '/transfers/tolerances';
+    return rule ? this.http.put<ToleranceSettings>(url, rule) : this.http.get<ToleranceSettings>(url);
+  }
 
   getTransferById(id_transfer:string): Observable<GetOneTransfer>{
     let  url = `${base_url}/transfers/find/${id_transfer}`;

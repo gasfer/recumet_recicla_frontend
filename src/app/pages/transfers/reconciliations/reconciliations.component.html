@@ -1,15 +1,20 @@
 <section class="card shadow mb-4 reconciliation-page">
   <div class="card-body">
-    <div class="reconciliation-heading"><div><h3><b>HISTORIAL Y AUDITORÍA DE RECEPCIONES</b></h3><p>Consulte expedientes de revisión y el estado documentado de las diferencias por traslado.</p></div><p-tag value="Consulta de auditoría" severity="info"></p-tag></div>
+    <div class="reconciliation-heading"><div><h3 class="font-medium">HISTORIAL Y AUDITORÍA DE RECEPCIONES</h3><p>Consulte expedientes de revisión y el estado documentado de las diferencias por traslado.</p></div><p-tag value="Consulta de auditoría" severity="info"></p-tag></div>
     <div class="warning-panel" role="alert"><i class="fa-solid fa-triangle-exclamation"></i><span>Previsualice el expediente antes de revertir. Los documentos automáticos serán anulados y el Kardex se compensará sin borrar la auditoría.</span></div>
-    <div class="filter-grid">
-      <label>Boleta o producto<input pInputText [(ngModel)]="query" placeholder="Ej. TRAS00326 o MP-AL" (keyup.enter)="load(1)" /></label>
-      <label>Estado del diagnóstico<p-dropdown [options]="differenceStatuses" [(ngModel)]="differenceStatus" optionLabel="label" optionValue="value"></p-dropdown></label>
-      <label>Tipo de diferencia<p-dropdown [options]="differenceTypes" [(ngModel)]="differenceType" optionLabel="label" optionValue="value"></p-dropdown></label>
-      <label>Estado<p-dropdown [options]="statuses" [(ngModel)]="status" optionLabel="label" optionValue="value"></p-dropdown></label>
-      <label>Desde<input pInputText type="date" [(ngModel)]="dateFrom" /></label><label>Hasta<input pInputText type="date" [(ngModel)]="dateTo" /></label>
-      <div class="filter-actions"><button pButton type="button" label="Buscar" icon="fa-solid fa-magnifying-glass" (click)="load(1)"></button><button pButton type="button" label="Limpiar" icon="fa-solid fa-broom" class="p-button-outlined" (click)="clearFilters()"></button></div>
+    <p-accordion [activeIndex]="-1">
+      <p-accordionTab>
+        <ng-template pTemplate="header"><span class="purchase-filter-heading"><i class="fa-solid fa-filter" aria-hidden="true"></i> Filtros de historial y auditoría</span></ng-template>
+    <div class="filter-grid erp-form-grid">
+      <label class="erp-field">Boleta o producto<input pInputText [(ngModel)]="query" placeholder="Ej. TRAS00326 o MP-AL" (keyup.enter)="load(1)" /></label>
+      <label class="erp-field">Estado del diagnóstico<p-dropdown [options]="differenceStatuses" [(ngModel)]="differenceStatus" optionLabel="label" optionValue="value" appendTo="body"></p-dropdown></label>
+      <label class="erp-field">Tipo de diferencia<p-dropdown [options]="differenceTypes" [(ngModel)]="differenceType" optionLabel="label" optionValue="value" appendTo="body"></p-dropdown></label>
+      <label class="erp-field">Estado<p-dropdown [options]="statuses" [(ngModel)]="status" optionLabel="label" optionValue="value" appendTo="body"></p-dropdown></label>
+      <label class="erp-field">Desde<input pInputText type="date" [(ngModel)]="dateFrom" /></label><label class="erp-field">Hasta<input pInputText type="date" [(ngModel)]="dateTo" /></label>
+      <div class="filter-actions erp-col-full"><button pButton type="button" label="Buscar" icon="fa-solid fa-magnifying-glass" (click)="load(1)"></button><button pButton type="button" label="Limpiar" icon="fa-solid fa-broom" class="p-button-outlined" (click)="clearFilters()"></button></div>
     </div>
+      </p-accordionTab>
+    </p-accordion>
   </div>
   <p-table [value]="rows()" [loading]="loading()" [lazy]="true" [paginator]="true" [rows]="pageSize()" [totalRecords]="total()" [rowsPerPageOptions]="[10,25,50]" (onLazyLoad)="paginate($event)" responsiveLayout="scroll">
     <ng-template pTemplate="header"><tr><th>Traslado</th><th>Fecha recepción</th><th>Expedientes de revisión</th></tr></ng-template>

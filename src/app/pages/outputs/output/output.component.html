@@ -1,5 +1,5 @@
 <!--Pos config modal-->
-<app-modal-config-output></app-modal-config-output>
+
 <!--Pos Data modal save-->
 <app-modal-save-output [id_sucursal]="formReport.get('id_sucursal')?.value" [id_storage]="formReport.get('id_storage')?.value"></app-modal-save-output>
 <!--client new modal-->
@@ -68,7 +68,7 @@
         <div class="sales-config-action">
                 <button type="button" class="erp-btn erp-btn-sm erp-btn-secondary border rounded-full p-2 text-secondary"
                     pTooltip="Configurar modo de venta" tooltipPosition="left"
-                    aria-label="Configurar modo de venta" (click)="outputService.showModalConfigInput = true">
+                    aria-label="Configurar modo de venta" routerLink="/managements/company" fragment="ventas">
                     <i class="fa-solid fa-gear"></i>
                 </button>
         </div>

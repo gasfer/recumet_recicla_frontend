@@ -30,6 +30,7 @@ const destination = (
 export const NAVIGATION_DESTINATIONS = {
   dashboard: destination('/dashboard/home', 'Dashboard'),
   reports: destination('/reports', 'Reportes'),
+  receptionDifferences: destination('/reports/reception-differences', 'Mermas y Excedentes de Recepción', 'REPORTE MERMAS RECEPCION', 'reports'),
 
   providers: destination('/inputs/providers', 'Proveedores', 'PROVEEDORES'),
   providerList: destination('/inputs/provider-list', 'Lista de proveedores', 'LISTA PROVEEDORES'),
@@ -93,7 +94,7 @@ export const NAVIGATION_DESTINATIONS = {
   allProductKardex: destination('/inventories/kardex-fisico/all', 'Kardex de todos los productos', 'KARDEX-ALL'),
   totalStock: destination('/inventories/total-stock-recumet', 'Total Stock Recumet', 'KARDEX-ALL-FILTRO'),
   stockDiagnostic: destination('/inventories/stock-diagnostic', 'Diagnóstico Stock–Kardex', 'STOCK_RECONCILIATION'),
-  manualKardexMovement: destination('/inventories/kardex-movement-manual', 'Movimiento manual de Kardex'),
+  manualKardexMovement: destination('/inventories/kardex-movement-manual', 'Movimiento manual de Kardex', 'MANUAL_KARDEX', 'create'),
   kardexReport: destination('/inventories/kardex-report', 'Reporte de Kardex', 'REPORTE KARDEX', 'reports'),
 
   units: destination('/inventories/units', 'Unidades de medida', 'UND MEDIDA'),

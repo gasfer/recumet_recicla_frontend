@@ -2,7 +2,7 @@ import { downloadBlobFile } from 'src/app/core/helpers/download-blob-file';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ValidatorsService } from 'src/app/services/validators.service';
-import { TransfersService } from '../services/transfers.service';
+import { TransfersService, ToleranceSettings } from '../services/transfers.service';
 import { SucursalesService } from '../../managements/services/sucursales.service';
 import { FormSearchTransfers, InfoStackItem, Transfer, Transfers, UpdateTransferToReceived } from '../interfaces/transfers.interface';
 import { Sucursal } from '../../managements/interfaces/sucursales.interface';
@@ -17,6 +17,7 @@ import { getSucursalBadgeStyle } from 'src/app/core/utils/sucursal-badge.util';
 import { canCancelReception, isTransferCancellationAdministrator, receptionCancellationMessage } from '../utils/transfer-cancellation-actions.util';
 import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { finalize } from 'rxjs';
+import { ProductsService } from '../../inventories/services/products.service';
 
 @Component({
   selector: 'app-query-receptions',
@@ -32,6 +33,107 @@ export class QueryReceptionsComponent implements OnInit {
   route                  = inject(ActivatedRoute);
   decimalFormat          = inject(DecimalFormatService);
   pdfActions             = inject(PdfDocumentActionsService);
+
+  private toleranceProductService = inject(ProductsService);
+  toleranceProductsLoading = false;
+  toleranceProductsError = '';
+  private remoteToleranceProducts: ToleranceSettings['products'] | null = null;
+  private toleranceCatalogRequest = 0;
+  mixedToleranceRules = false;
+  rulesOpen = false;
+  settings?: ToleranceSettings;
+  ruleForm = this.fb.group({
+    product_ids: [[] as number[]], category_ids: [[] as number[]], id_unit: [null as number|null],
+    shortage: [1, Validators.required], surplus: [1, Validators.required], minimum: [0, Validators.required],
+    maximum: [null as number|null],
+  });
+
+  get toleranceProducts() {
+    const categories = (this.ruleForm.controls.category_ids.value || []).map(Number);
+    const products = this.settings?.products || [];
+    if (!categories.length) return products;
+    if (products.every(product => product.id_category != null)) {
+      return products.filter(product => categories.includes(Number(product.id_category)));
+    }
+    return this.remoteToleranceProducts || [];
+  }
+
+  onToleranceCategoryChange() {
+    const token = ++this.toleranceCatalogRequest;
+    const categories = this.ruleForm.controls.category_ids.value || [];
+    this.remoteToleranceProducts = null;
+    this.toleranceProductsError = '';
+    this.toleranceProductsLoading = false;
+    // Compatibilidad con APIs que aún no incluyen id_category en el catálogo de reglas.
+    if (categories.length && this.settings?.products.some(product => product.id_category == null)) {
+      this.toleranceProductsLoading = true;
+      this.toleranceProductService.getInventorySelectProducts('', 100000, '', categories.join(','), true).subscribe({
+        next: result => {
+          if (token !== this.toleranceCatalogRequest) return;
+          this.remoteToleranceProducts = (result.products || []).map((product: any) => ({ ...product,
+            id: Number(product.id), name: [product.cod, product.name].filter(Boolean).join(' · ') }));
+          this.toleranceProductsLoading = false;
+          this.reconcileToleranceProducts();
+        },
+        error: () => {
+          if (token !== this.toleranceCatalogRequest) return;
+          this.toleranceProductsLoading = false;
+          this.toleranceProductsError = 'No se pudieron cargar los productos. Vuelva a seleccionar las categorías.';
+        },
+      });
+      return;
+    }
+    this.reconcileToleranceProducts();
+  }
+
+  private reconcileToleranceProducts() {
+    const validIds = new Set(this.toleranceProducts.map(product => Number(product.id)));
+    const selected = this.ruleForm.controls.product_ids.value || [];
+    this.ruleForm.patchValue({ product_ids: selected.filter(id => validIds.has(Number(id))) });
+    this.selectRule();
+  }
+
+  private toleranceScopes() {
+    const { product_ids, category_ids, id_unit } = this.ruleForm.getRawValue();
+    if (product_ids?.length) return product_ids.map(id => ({ id_product: Number(id), id_category: null, id_unit }));
+    if (category_ids?.length) return category_ids.map(id => ({ id_product: null, id_category: Number(id), id_unit }));
+    return [{ id_product: null, id_category: null, id_unit }];
+  }
+
+  selectRule() {
+    const values = this.toleranceScopes().map(scope => {
+      const rule = this.settings?.rules.find(row => row.id_product === scope.id_product &&
+        row.id_category === scope.id_category && row.id_unit === scope.id_unit);
+      return { shortage: Number(rule?.shortage ?? 1), surplus: Number(rule?.surplus ?? 1),
+        minimum: Number(rule?.minimum ?? 0), maximum: rule?.maximum == null ? null : Number(rule.maximum) };
+    });
+    this.mixedToleranceRules = values.some(value => JSON.stringify(value) !== JSON.stringify(values[0]));
+    this.ruleForm.patchValue(this.mixedToleranceRules ? { shortage: 1, surplus: 1, minimum: 0, maximum: null } : values[0]);
+  }
+
+  manageRules(action: 'open'|'save'|'remove') {
+    if (action !== 'open' && (this.ruleForm.invalid || this.toleranceProductsLoading || this.toleranceProductsError)) return;
+    const { product_ids, category_ids, ...values } = this.ruleForm.getRawValue();
+    const scopes = this.toleranceScopes();
+    if (action !== 'open' && scopes.length > 1 && !this.settings?.supports_scope_batch) {
+      Swal.fire('Actualice el backend', 'La API conectada todavía no admite guardar varias reglas a la vez. Puede consultar la selección o editar una regla individual.', 'warning');
+      return;
+    }
+    const body = action === 'open' ? undefined : { ...values,
+      ...(this.settings?.supports_scope_batch ? { scopes } : scopes[0]), remove: action === 'remove' };
+    this.transfersService.toleranceSettings(body).subscribe({
+      next: data => {
+        this.settings = { ...data, products: data.products.map(product => ({ ...product, id: Number(product.id),
+          id_category: product.id_category == null ? product.id_category : Number(product.id_category) })),
+          categories: data.categories.map(category => ({ ...category, id: Number(category.id) })) };
+        this.rulesOpen = true;
+        if (action === 'open') this.onToleranceCategoryChange();
+        else this.selectRule();
+        if (body) Swal.fire('Tolerancias actualizadas', scopes.length + ' regla(s) procesada(s). Se aplicarán a las próximas confirmaciones.', 'success');
+      },
+      error: () => Swal.fire('No se pudo procesar la regla', 'Revise los porcentajes y límites. Los límites absolutos requieren unidad.', 'error')
+    });
+  }
 
   loading         = signal(false);
   loadError       = signal('');
@@ -59,7 +161,7 @@ export class QueryReceptionsComponent implements OnInit {
 
   searchItems = signal<MenuItem[]>([
     {
-      label: 'Recepciones pendientes', icon: 'fa-solid fa-clock-rotate-left',
+      label: 'En tránsito', icon: 'fa-solid fa-clock-rotate-left',
       iconStyle: { 'color': 'var(--color-success)'},
       command: () => {
         this.activeSearchItem.set(this.searchItems()[0]);
@@ -68,10 +170,14 @@ export class QueryReceptionsComponent implements OnInit {
       }
     },
     {
+      label: 'Pendientes de pesaje', icon: 'fa-solid fa-scale-balanced',
+      command: () => this.openWeighing()
+    },
+    {
       label: 'Recepciones aprobadas', icon: 'fa-solid fa-circle-check',
       iconStyle: { 'color': 'var(--color-info)'},
       command: () => {
-        this.activeSearchItem.set(this.searchItems()[1]);
+        this.activeSearchItem.set(this.searchItems()[2]);
         this.paramsSearch.update(params => ({ ...params, status: 'RECEIVED', inconclusive: undefined }));
         this.getAllAndSearchTransfers(1,this.rows());
       }
@@ -80,7 +186,7 @@ export class QueryReceptionsComponent implements OnInit {
       label: 'Recepciones inconclusas', icon: 'fa-solid fa-triangle-exclamation',
       iconStyle: { 'color': 'var(--color-warning)'},
       command: () => {
-        this.activeSearchItem.set(this.searchItems()[2]);
+        this.activeSearchItem.set(this.searchItems()[3]);
         this.paramsSearch.update(params => ({ ...params, status: 'RECEIVED', inconclusive: true }));
         this.getAllAndSearchTransfers(1,this.rows());
       }
@@ -116,7 +222,7 @@ export class QueryReceptionsComponent implements OnInit {
     const openInconclusive = this.route.snapshot.queryParamMap.get('view') === 'inconclusive';
     if (openInconclusive) {
       this.paramsSearch.update(params => ({ ...params, status: 'RECEIVED', inconclusive: true }));
-      this.activeSearchItem.set(this.searchItems()[2]);
+      this.activeSearchItem.set(this.searchItems()[3]);
     } else {
       this.activeSearchItem.set(this.searchItems()[0]);
     }
@@ -148,11 +254,12 @@ export class QueryReceptionsComponent implements OnInit {
           transfer.reception_observations = this.receptionObservations(transfer);
           transfer.transferred_weight = this.transferredWeight(transfer);
           transfer.review_note_cards = this.reviewNoteCards(transfer);
+          transfer.weighing_label = transfer.weighing?.action === 'DRAFT' ? 'Pesaje en edición' : transfer.weighing ? 'Pendiente de pesaje' : 'En tránsito';
           transfer.options = transfer.status == 'PENDING'  ? [
             {
-              label:'',icon:'fa-solid fa-thumbs-up',
-              tooltip: 'Aprobar',
-              ariaLabel: `Aprobar recepción del traslado ${transfer.cod}`,
+              label:'',icon:transfer.weighing ? 'fa-solid fa-scale-balanced' : 'fa-solid fa-truck-ramp-box',
+              tooltip: transfer.weighing ? 'Editar pesaje' : 'Registrar llegada',
+              ariaLabel: `Registrar llegada o pesaje del traslado ${transfer.cod}`,
               // app-table interpreta `disabled` como estado habilitado por compatibilidad histórica.
               disabled: this.validatorsService.withPermission('RECEPCIONES','create'),
               class:'p-button-rounded p-button-success p-button-sm ms-1',
@@ -249,6 +356,12 @@ export class QueryReceptionsComponent implements OnInit {
     });
   }
 
+  openWeighing() {
+    this.activeSearchItem.set(this.searchItems()[1]);
+    this.paramsSearch.update(params => ({ ...params, status: 'PENDING', inconclusive: undefined }));
+    this.getAllAndSearchTransfers(1, this.rows());
+  }
+
   formParamsByForm() {
     this.paramsSearch.update((params)=> {
       const { filterBy, id_sucursal_send,id_sucursal_received, dates} = this.formReport.value;
@@ -258,9 +371,10 @@ export class QueryReceptionsComponent implements OnInit {
         id_sucursal_received: id_sucursal_received,
         id_sucursal_send: id_sucursal_send ? id_sucursal_send : '' ,
         status: params.status,
+        ...(params.status === 'PENDING' ? { weighingOnly: this.activeSearchItem() === this.searchItems()[1] } : {}),
         ...(params.inconclusive ? { inconclusive: true } : {}),
       };
-      if (params.inconclusive && filterBy !== 'RANGE') return common as FormSearchTransfers;
+      if ((params.inconclusive || common.weighingOnly) && filterBy !== 'RANGE') return common as FormSearchTransfers;
       return {
         ...common,
         filterBy: filterBy,
@@ -316,7 +430,7 @@ export class QueryReceptionsComponent implements OnInit {
   }
 
   refreshInconclusiveReviews(): void {
-    this.activeSearchItem.set(this.searchItems()[2]);
+    this.activeSearchItem.set(this.searchItems()[3]);
     this.paramsSearch.update(params => ({ ...params, status: 'RECEIVED', inconclusive: true }));
     this.getAllAndSearchTransfers(1, this.rows());
   }
@@ -425,6 +539,7 @@ export class QueryReceptionsComponent implements OnInit {
 
   setColsStatusPending() {
     this.cols.set([{ field: 'cod', header: 'Código' , style:'min-width:100px;max-width:100px;', tooltip: true},
+        { field: 'weighing_label', header: 'Estado', isText: true, activeSortable: false, style:'min-width:140px;' },
       { field: 'date_send', header: 'Fecha de envío' , style:'min-width:110px;max-width:150px;', tooltip: true, isDate: true},
       { field: 'user_send.full_names', header: 'Usuario de envío' , style:'min-width:110px;max-width:110px;', tooltip: true, isText:true},
       { field: 'total', header: 'Monto Bs' , style:'min-width:100px;max-width:100px;text-align: center;', tooltip: true, isTag: true,

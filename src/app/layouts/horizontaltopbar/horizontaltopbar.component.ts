@@ -1,3 +1,5 @@
+import { inject as injectBranding } from '@angular/core';
+import { CompanyBrandingService } from 'src/app/services/company-branding.service';
 import { DOCUMENT } from '@angular/common';
 import { AfterViewInit, Component, Inject, OnInit, signal } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
@@ -12,6 +14,7 @@ import { MenuItem } from './menu.model';
   ]
 })
 export class HorizontaltopbarComponent implements OnInit {
+  readonly branding = injectBranding(CompanyBrandingService);
   element     = signal<any|undefined>(undefined);
   cookieValue = signal('');
   flagvalue:any;

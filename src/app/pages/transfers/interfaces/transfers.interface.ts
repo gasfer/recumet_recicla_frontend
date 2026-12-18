@@ -30,7 +30,20 @@ export interface Transfers {
     totals:       Totals;
 }
 
+export interface Weighing {
+    version: string;
+    action: 'ARRIVE' | 'DRAFT' | 'CONFIRM';
+    arrived: string;
+    id_storage_received: number;
+    received_responsible: string;
+    observations_received: string;
+    id_merma_product?: number;
+    details: { id_detail: number; quantity_received: string; observation: string; confirmed: boolean }[];
+}
+
 export interface Transfer {
+    weighing?: Weighing;
+    weighing_label?: string;
     id:                    number;
     cod:                   string;
     date_send:             string;
@@ -143,6 +156,7 @@ interface Totals {
     totalQuantity: number,
 }
 export interface DetailsTransfer {
+    receipt_rule?: { shortage: number; surplus: number; minimum: number; maximum: number | null; unit: string; discrete: boolean };
     id:          number;
     quantity:    string;
     quantity_received: string | null;
@@ -173,6 +187,7 @@ export interface User {
 
 //** Form Search */
 export interface FormSearchTransfers {
+    weighingOnly?           :boolean;
     filterBy                :string;
     date1?                  :string;
     date2?                  :string;

@@ -1,5 +1,5 @@
 <!--Pos config modal-->
-<app-modal-config-classified></app-modal-config-classified>
+
 <!--Pos Data modal save-->
 <app-modal-save-classified
     [id_sucursal]="formReport.get('id_sucursal')?.value"
@@ -14,7 +14,7 @@
     </div>
     <button type="button" class="erp-btn erp-btn-secondary border rounded-full classified-settings"
         aria-label="Configurar clasificado" pTooltip="Configurar clasificado" tooltipPosition="left"
-        (click)="classifiedService.showModalConfigClassified = true">
+        routerLink="/managements/company" fragment="clasificados">
         <i class="fa-solid fa-gear text-erp-text-muted"></i>
     </button>
     </div>

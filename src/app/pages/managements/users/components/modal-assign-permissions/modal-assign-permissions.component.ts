@@ -82,6 +82,8 @@ permissionGroups = signal<PermissionGroup[]>([
       { id_user: null, module: "LISTA PROVEEDORES", view: false, create: false, update: false, delete: false, reports: false, status: true },
       { id_user: null, module: "COMPRAS", view: false, create: false, update: false, delete: false, reports: false, status: true },
       { id_user: null, module: "CONSULTAR COMPRAS", view: false, create: false, update: false, delete: false, reports: false, status: true },
+      { id_user: null, module: "REPORTE MERMAS RECEPCION", view: false, create: false, update: false, delete: false, reports: false, status: true },
+      { id_user: null, module: "MANUAL_KARDEX", view: false, create: false, update: false, delete: false, reports: false, status: true },
       { id_user: null, module: "REPORTE COMPRAS", view: false, create: false, update: false, delete: false, reports: false, status: true },
       { id_user: null, module: "CLASIFICADOS", view: false, create: false, update: false, delete: false, reports: false, status: true },
       { id_user: null, module: "CONSULTAR CLASIFICADOS", view: false, create: false, update: false, delete: false, reports: false, status: true },

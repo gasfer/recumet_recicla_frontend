@@ -1,5 +1,5 @@
 <!--Pos config modal-->
-<app-modal-config-transfer></app-modal-config-transfer>
+
 <!--Pos Data modal save-->
 <app-modal-save-transfer [id_sucursal_send]="formReport.get('id_sucursal')?.value" [id_storage_send]="formReport.get('id_storage')?.value"></app-modal-save-transfer>
 
@@ -12,7 +12,7 @@
         <div>
             <button type="button" class="erp-btn erp-btn-sm erp-btn-secondary border rounded-full p-2 text-secondary transfer-config-button"
                 pTooltip="Configurar modo de transferencia" tooltipPosition="left"
-                (click)="transfersService.showModalConfigTransfer = true">
+                routerLink="/managements/company" fragment="traslados">
                 <i class="fa-solid fa-gear"></i>
             </button>
         </div>

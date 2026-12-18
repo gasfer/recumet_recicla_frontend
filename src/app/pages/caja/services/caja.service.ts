@@ -55,7 +55,7 @@ export class CajaService {
   deleteCajaPersonnel(id:number): Observable<{ok:boolean}> {
     return this.http.delete<{ok:boolean}>(`${base_url}/caja_small/personnel/${id}`);
   }
-  getCajaExpenses(filters: {page?: number; limit?: number; cashbox_type?: 'CHICA'|'MAYOR'; id_sucursal?: number; date_from?: string; date_to?: string; id_categoria?: number; id_cuenta?: number; status?: 'ACTIVE'|'REVERSED'; search?: string} = {}): Observable<{ok: boolean; page: {current:number; limit:number; total:number; pages:number}; data: any[]}> {
+  getCajaExpenses(filters: {page?: number; limit?: number; cashbox_type?: 'CHICA'|'MAYOR'; id_sucursal?: number; date_from?: string; date_to?: string; id_categoria?: number; id_cuenta?: number; status?: 'ACTIVE'|'REVERSED'; session_state?: string; search?: string} = {}): Observable<{ok: boolean; page: {current:number; limit:number; total:number; pages:number}; data: any[]}> {
     const params = Object.fromEntries(Object.entries({ ...filters, cashbox_type: filters.cashbox_type || this.cashboxType })
       .filter(([, value]) => value !== undefined && value !== null && value !== '')
       .map(([key, value]) => [key, String(value)]));

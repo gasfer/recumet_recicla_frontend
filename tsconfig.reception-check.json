@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": [
+    "src/**/*.d.ts",
+    "src/app/pages/transfers/query-receptions/query-receptions.component.spec.ts",
+    "src/app/pages/transfers/query-receptions/components/modal-approved-transfer/modal-approved-transfer.component.spec.ts",
+    "src/app/pages/transfers/reconciliations/reconciliations.component.spec.ts"
+  ]
+}

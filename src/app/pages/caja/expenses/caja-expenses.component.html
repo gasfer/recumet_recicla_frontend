@@ -8,20 +8,24 @@
     <button type="button" *ngIf="canCreateExpense()" class="btn-new-expense" (click)="newExpense()"><i class="fa-solid fa-plus"></i> Nuevo gasto</button>
   </header>
 
+  <details class="erp-section"><summary>Filtros de gastos</summary>
   <section class="filter-card" aria-label="Filtros de gastos">
     <label class="search-field"><span>Buscar</span><input pInputText [(ngModel)]="filters.search" placeholder="Concepto, proveedor, comprobante o responsable" (keyup.enter)="loadExpenses()"></label>
     <label><span>Categoría</span><p-dropdown [options]="categories()" [(ngModel)]="filters.id_categoria" optionLabel="name" optionValue="id" [showClear]="true" placeholder="Todas"></p-dropdown></label>
     <label><span>Desde</span><input type="date" [(ngModel)]="filters.date_from"></label>
     <label><span>Hasta</span><input type="date" [(ngModel)]="filters.date_to"></label>
     <label><span>Estado</span><select [(ngModel)]="filters.status"><option value="">Todos</option><option value="ACTIVE">Vigentes</option><option value="REVERSED">Revertidos</option></select></label>
+    <label><span>Estado de caja</span><select [(ngModel)]="filters.session_state"><option value="">Todas las cajas</option><option value="OPEN">Abiertas</option><option value="CLOSED">Cerradas</option></select></label>
     <button type="button" class="btn-filter" (click)="loadExpenses()" [disabled]="loading()"><i class="fa-solid fa-magnifying-glass"></i> Aplicar</button>
   </section>
+
+  </details>
 
   <section class="expenses-table-card">
     <div class="table-heading"><div><h2>Registros de gastos</h2><span>{{ page().total }} registros encontrados</span></div><button type="button" class="btn-refresh" (click)="loadExpenses(page().current)" [disabled]="loading()" aria-label="Actualizar"><i class="fa-solid fa-rotate" [class.fa-spin]="loading()"></i></button></div>
     <div class="table-scroll">
       <table>
-        <thead><tr><th>Fecha</th><th>Concepto / comprobante</th><th>Proveedor</th><th>Categoría</th><th>Cuenta</th><th>Responsable</th><th class="amount-col">Importe</th><th>Documentos</th><th>Estado</th></tr></thead>
+        <thead><tr><th>Fecha</th><th>Concepto / comprobante</th><th>Proveedor</th><th>Categoría</th><th>Cuenta</th><th>Responsable</th><th class="amount-col">Importe</th><th>Documentos</th><th>Caja</th><th>Estado</th></tr></thead>
         <tbody>
           <tr *ngFor="let expense of expenses()">
             <td>{{ expense.expense_date | date:'dd/MM/yyyy' }}</td>
@@ -32,9 +36,10 @@
             <td>{{ expense.responsible || expense.user?.full_names || '—' }}</td>
             <td class="amount-col">{{ expense.amount | number:'1.2-2' }} {{ expense.currency }}</td>
             <td><button *ngFor="let attachment of expense.attachments" type="button" class="attachment-link" (click)="openAttachment(expense, attachment)" [title]="attachment.file_name"><i class="fa-solid fa-paperclip"></i> {{ attachment.file_name }}</button><span *ngIf="!expense.attachments?.length">—</span></td>
+            <td>{{ expense.session?.session_state === 'OPEN' ? 'ABIERTA' : 'CERRADA · Solo consulta' }}<small>Sesión #{{ expense.session?.id }}</small></td>
             <td><span class="status-pill" [class.status-pill--reversed]="expense.status === 'REVERSED'">{{ expense.status === 'REVERSED' ? 'Revertido' : 'Vigente' }}</span></td>
           </tr>
-          <tr *ngIf="!expenses().length"><td colspan="9" class="empty-row">{{ loading() ? 'Cargando gastos…' : 'No hay gastos que coincidan con los filtros.' }}</td></tr>
+          <tr *ngIf="!expenses().length"><td colspan="10" class="empty-row">{{ loading() ? 'Cargando gastos…' : 'No hay gastos que coincidan con los filtros.' }}</td></tr>
         </tbody>
       </table>
     </div>

@@ -16,11 +16,14 @@ export class ManualKardexMovementComponent {
   readonly products = signal<Product[]>([]);
   readonly loading = signal(false);
   private requestKey = '';
+  balance = signal<number|null>(null);
+  private balanceRequest = 0;
+  get adjustment() { return Number(this.form.value.physical_quantity ?? 0) - Number(this.balance() ?? 0); }
   readonly form = this.fb.group({
     id_storage: [this.validators.id_storage() || null, Validators.required],
     id_product: [null as number | null, Validators.required],
-    direction: ['INPUT' as 'INPUT' | 'OUTPUT', Validators.required],
-    quantity: [null as number | null, [Validators.required, Validators.min(0.0001)]],
+    physical_quantity: [null as number | null, [Validators.required, Validators.min(0)]],
+    observations: [''],
     reason: ['', [Validators.required, Validators.minLength(10), Validators.maxLength(500)]],
   });
 
@@ -31,8 +34,20 @@ export class ManualKardexMovementComponent {
     });
   }
 
+  refreshBalance(): void {
+    const token = ++this.balanceRequest;
+    this.balance.set(null); this.requestKey = '';
+    const {id_storage, id_product} = this.form.getRawValue();
+    if (!id_storage || !id_product) return;
+    this.kardexService.getManualMovementBalance({id_product, id_storage, id_sucursal:this.validators.id_sucursal()}).subscribe({
+      next: r => { if (token === this.balanceRequest) this.balance.set(Number(r.physicalStock)); },
+      error: () => { if (token === this.balanceRequest) Swal.fire('No se pudo verificar el saldo','Revise sus permisos y el almacén.','error'); }
+    });
+  }
+
   submit(): void {
-    if (this.validators.user()?.role !== 'ADMINISTRADOR') return;
+    if (!this.validators.withPermission('MANUAL_KARDEX','create')) return;
+    if (this.loading() || this.balance() === null || !this.adjustment) return;
     this.form.markAllAsTouched();
     if (this.form.invalid) return;
     const value = this.form.getRawValue();
@@ -44,8 +59,10 @@ export class ManualKardexMovementComponent {
       id_product: Number(value.id_product),
       id_sucursal: this.validators.id_sucursal(),
       id_storage: Number(value.id_storage),
-      direction: value.direction!,
-      quantity: Number(value.quantity),
+      direction: this.adjustment > 0 ? 'INPUT' : 'OUTPUT',
+      quantity: Math.abs(Number(this.adjustment.toFixed(4))),
+      physical_quantity: Number(value.physical_quantity), expected_balance: this.balance()!,
+      observations: value.observations || '',
       reason: String(value.reason).trim(),
     }).pipe(finalize(() => { this.loading.set(false); release(); })).subscribe({
       next: (response) => {
@@ -55,7 +72,8 @@ export class ManualKardexMovementComponent {
           text: `Kardex y Stock quedaron en ${response.balance} kg.`,
           icon: 'success',
         });
-        this.form.patchValue({ quantity: null, reason: '' });
+        this.form.patchValue({ physical_quantity: null, reason: '', observations: '' });
+        this.refreshBalance();
       },
       error: (error) => Swal.fire({
         title: 'No se registró el movimiento',
