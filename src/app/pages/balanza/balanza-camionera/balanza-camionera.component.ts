@@ -1,7 +1,8 @@
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import {
   Component, OnInit, OnDestroy,
   signal, computed, inject
-} from '@angular/core';
+ } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MessageService, ConfirmationService } from 'primeng/api';
 import { firstValueFrom } from 'rxjs';
@@ -93,6 +94,7 @@ const MOCK_PESAJES: PesajeCamionera[] = [];
   templateUrl: './balanza-camionera.component.html',
 })
 export class BalanzaCamioneraComponent implements OnInit, OnDestroy {
+  readonly decimalFormat = inject(DecimalFormatService);
 
   readonly Math = Math;
 

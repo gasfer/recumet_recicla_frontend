@@ -1,3 +1,4 @@
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { EventEmitter, inject, Injectable, signal } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { FormSearchTransfers, GetAllTransfers, GetOneTransfer, NewTransformForm, Transfer, TransferCancellationResponse, TransferConfig, UpdateTransferToReceived } from '../interfaces/transfers.interface';
@@ -7,13 +8,17 @@ import Swal from 'sweetalert2';
 import { Product } from '../../inventories/interfaces/products.interface';
 import { Sucursal } from '../../managements/interfaces/sucursales.interface';
 import { PdfDocumentActionsService } from 'src/app/core/services/pdf-document-actions.service';
+export interface ToleranceQuantityRange {
+  from: number; to: number | null; shortage: number; surplus: number;
+}
 export interface ToleranceSettings {
   supports_scope_batch?: boolean;
+  supports_quantity_ranges?: boolean;
   products: {id: number; name: string; id_unit: number; id_category: number}[];
   categories: {id: number; name: string}[];
   units: {id: number; name: string}[];
   rules: {id_product: number|null; id_category: number|null; id_unit: number|null;
-    shortage: string; surplus: string; minimum: string; maximum: string|null}[];
+    shortage: string; surplus: string; minimum: string; maximum: string|null; quantity_ranges?: ToleranceQuantityRange[]}[];
 }
 
 const base_url = environment.base_url;
@@ -27,6 +32,7 @@ const availableStockOf = (product: Product): number => {
   providedIn: 'root'
 })
 export class TransfersService {
+  private decimalFormat = inject(DecimalFormatService);
   private http   = inject(HttpClient);
   private pdfActions = inject(PdfDocumentActionsService);
   detailsSubs$: EventEmitter<Transfer> = new EventEmitter<Transfer>();
@@ -192,14 +198,14 @@ export class TransfersService {
             const requestedQuantity = newQuantity ? Number(product.quantity) : Number(prod.quantity) + 1;
             prod.quantity = Math.min(Math.max(Number.isFinite(requestedQuantity) ? requestedQuantity : 0, 0), availableStockOf(product));
           } 
-          prod.import = prod.quantity * prod.costo!;
+          prod.import = this.decimalFormat.multiply(prod.quantity, prod.costo);
           return prod;
         })
       });
     } else {
       //primera agregación al carrito
       product.quantity = availableStockOf(product);
-      product.import = product.quantity * product.costo!;
+      product.import = this.decimalFormat.multiply(product.quantity, product.costo);
       this.detailTransfer.update((detail) =>  [...detail, product] );
     }
   }

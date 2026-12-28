@@ -1,4 +1,5 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule, FormBuilder } from '@angular/forms';
 import { DropdownModule } from 'primeng/dropdown';
@@ -36,7 +37,7 @@ import { downloadBlobFile } from 'src/app/core/helpers/download-blob-file';
     </div>
     <div class="overflow-auto" *ngIf="result" tabindex="0" aria-label="Resultados de diferencias">
       <table class="erp-operational-table w-full"><thead><tr><th *ngFor="let header of result.headers">{{header}}</th></tr></thead>
-      <tbody><tr *ngFor="let row of result.body.slice((page-1)*limit,page*limit)"><td *ngFor="let cell of row">{{cell}}</td></tr>
+      <tbody><tr *ngFor="let row of result.body.slice((page-1)*limit,page*limit)"><td *ngFor="let cell of row; let column = index">{{formatResultCell(cell, column)}}</td></tr>
       <tr *ngIf="!total"><td [attr.colspan]="result.headers.length">Sin diferencias para los filtros aplicados.</td></tr></tbody></table>
     </div>
     <nav class="flex flex-wrap items-center gap-2 mt-3" aria-label="Paginación">
@@ -47,6 +48,11 @@ import { downloadBlobFile } from 'src/app/core/helpers/download-blob-file';
   </main>`
 })
 export class ReceptionDifferencesComponent implements OnInit {
+  private readonly decimalFormat = inject(DecimalFormatService);
+  formatResultCell(value: string | number, column: number): string | number {
+    return ['Enviado', 'Recibido', 'Cantidad'].includes(this.result?.headers[column] || '') && typeof value === 'number'
+      ? this.decimalFormat.format(value) : value;
+  }
   private fb = inject(FormBuilder);
   private service = inject(TransfersService);
   private validators = inject(ValidatorsService);

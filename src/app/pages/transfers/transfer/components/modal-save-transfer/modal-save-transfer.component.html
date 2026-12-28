@@ -20,11 +20,11 @@
                     <label class="erp-label">Cantidad de productos</label>
                     <div class="erp-toggle-pill"><i class="fa-solid fa-boxes-stacked" aria-hidden="true"></i>
                         <p-tag [rounded]="true" [severity]="'success'" [icon]="'fa-solid fa-tag'"
-                            value="{{totalSummaryItems() | number:decimalFormat.digitsInfo }}"></p-tag>
+                            value="{{quantityText() }}"></p-tag>
                     </div>
                 </div>
                 <div class="erp-col-full transfer-responsibility-row">
-                    <div class="erp-field">
+                    <div class="erp-field erp-col-full">
                         <label class="erp-label required" for="transfer-send-responsible">Responsable de envío y pesaje de salida</label>
                         <input id="transfer-send-responsible" pInputText formControlName="send_responsible" maxlength="160"
                             class="erp-input w-full" placeholder="Persona que pesa y entrega la carga"
@@ -34,7 +34,7 @@
                         </small>
                     </div>
                     <div class="erp-field">
-                        <label class="erp-label required" for="transfer-carrier">Responsable del transporte</label>
+                        <label class="erp-label required" for="transfer-carrier">Conductor responsable</label>
                         <input id="transfer-carrier" pInputText formControlName="transport_responsible" maxlength="160"
                             class="erp-input w-full" placeholder="Nombre del conductor o responsable"
                             [class.ng-dirty]="validatorsService.inputValid('transport_responsible',formTransferData)" />
@@ -43,6 +43,11 @@
                         </small>
                     </div>
                     <div class="erp-field">
+                        <label class="erp-label" for="transfer-vehicle-plate">Placa del vehículo</label>
+                        <input id="transfer-vehicle-plate" pInputText formControlName="vehicle_plate" maxlength="20" class="erp-input w-full" placeholder="Ej. 1234 ABC" [class.ng-dirty]="validatorsService.inputValid('vehicle_plate',formTransferData)" />
+                        <small *ngIf="validatorsService.inputValid('vehicle_plate',formTransferData)" class="erp-error-msg">La placa admite hasta 20 caracteres.</small>
+                    </div>
+                    <div class="erp-field erp-col-full">
                         <label class="erp-label required" for="transfer-date">Fecha de registro</label>
                         <input id="transfer-date" pInputText [value]="formTransferData.get('date_send')?.value | date:'dd/MM/yyyy HH:mm:ss'"
                             class="erp-input w-full transfer-date-readonly" readonly aria-readonly="true" />

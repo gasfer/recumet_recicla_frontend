@@ -1,4 +1,5 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
+import {  Component, OnDestroy, OnInit, inject, signal  } from '@angular/core';
 import { MenuItem } from 'primeng/api';
 import { ColsTable, SearchFor } from 'src/app/core/components/interfaces/OptionsTable.interface';
 import { Client, Clients } from '../interfaces/client.interface';
@@ -16,6 +17,7 @@ import { downloadBlobFile } from 'src/app/core/helpers/download-blob-file';
   styleUrls: ['./clients.component.scss']
 })
 export class ClientsComponent implements OnInit, OnDestroy {
+  readonly decimalFormat = inject(DecimalFormatService);
   searchItems = signal<MenuItem[]>([
     { label: 'Activos',   icon: 'fa-solid fa-circle-check' ,command: () => {this.type.set('');this.getAllAndSearchClients(1,this.rows(),true);}},
     { label: 'Inactivos', icon: 'fa-solid fa-trash-can', command: () => {this.type.set('');this.getAllAndSearchClients(1,this.rows(),false)} },

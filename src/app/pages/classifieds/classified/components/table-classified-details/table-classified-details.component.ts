@@ -11,11 +11,12 @@ import { DecimalFormatService } from 'src/app/services/decimal-format.service';
   styleUrls: ['./table-classified-details.component.scss']
 })
 export class TableClassifiedDetailsComponent {
+  quantityText = computed(() => this.decimalFormat.quantityText(this.classifiedService.detailSale()));
   classifiedService = inject( ClassifiedService );
   validatorsService = inject( ValidatorsService );
   decimalFormat     = inject( DecimalFormatService );
-  totalSummary      = computed(() => this.classifiedService.detailSale().reduce( (sum, product) => Number(sum) + Number(product.import),0));
-  totalQuantityItems= computed(() => this.classifiedService.detailSale().reduce( (sum, product) => Number(sum) + Number(product.quantity),0));
+  totalSummary      = computed(() => this.decimalFormat.total(this.classifiedService.detailSale().map(product => product.import)));
+  totalQuantityItems= computed(() => Number(this.decimalFormat.sum(this.classifiedService.detailSale().map(product => product.quantity))));
 
   confirmClassified() {
     const mainProduct = this.classifiedService.productSelect();

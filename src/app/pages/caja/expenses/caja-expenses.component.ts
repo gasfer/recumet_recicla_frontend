@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
+import {  Component, OnInit, inject, signal  } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import Swal from 'sweetalert2';
 import { ValidatorsService } from 'src/app/services/validators.service';
@@ -10,6 +11,7 @@ import { CajaService } from '../services/caja.service';
   styleUrls: ['./caja-expenses.component.scss'],
 })
 export class CajaExpensesComponent implements OnInit {
+  readonly decimalFormat = inject(DecimalFormatService);
   private route = inject(ActivatedRoute);
   cajaService = inject(CajaService);
   validatorsService = inject(ValidatorsService);

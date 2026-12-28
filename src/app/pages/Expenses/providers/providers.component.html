@@ -241,7 +241,7 @@
         </div>
         <div class="bg-erp-surface p-2.5 rounded-lg border border-erp-border text-center">
           <span class="text-xs text-erp-text-muted block">Saldo Pendiente</span>
-          <b class="text-erp-warning text-sm">Bs. {{ (p.saldo_cuentas_por_pagar || 0) | number:'1.2-2' }}</b>
+          <b class="text-erp-warning text-sm">Bs. {{ (p.saldo_cuentas_por_pagar || 0) | number:decimalFormat.moneyDigitsInfo }}</b>
         </div>
         <div class="bg-erp-surface p-2.5 rounded-lg border border-erp-border text-center">
           <span class="text-xs text-erp-text-muted block">Última Compra</span>

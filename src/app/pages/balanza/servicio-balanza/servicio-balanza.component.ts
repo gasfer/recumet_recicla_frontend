@@ -1,4 +1,5 @@
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
+import { Component, OnInit, signal, computed, inject } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { MessageService, ConfirmationService } from 'primeng/api';
 
@@ -30,6 +31,7 @@ export interface ServicioBalanza {
   templateUrl: './servicio-balanza.component.html',
 })
 export class ServicioBalanzaComponent implements OnInit {
+  readonly decimalFormat = inject(DecimalFormatService);
 
   form!         : FormGroup;
   dialogVisible  = signal<boolean>(false);

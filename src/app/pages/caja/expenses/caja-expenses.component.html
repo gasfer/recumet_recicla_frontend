@@ -34,7 +34,7 @@
             <td>{{ expense.category?.name || '—' }}<small>{{ expense.register_type === 'ACTIVO' ? 'Activo' : 'Gasto' }}</small></td>
             <td>{{ expense.account?.name || '—' }}<small>{{ expense.account?.currency || expense.currency }}</small></td>
             <td>{{ expense.responsible || expense.user?.full_names || '—' }}</td>
-            <td class="amount-col">{{ expense.amount | number:'1.2-2' }} {{ expense.currency }}</td>
+            <td class="amount-col">{{ expense.amount | number:decimalFormat.moneyDigitsInfo }} {{ expense.currency }}</td>
             <td><button *ngFor="let attachment of expense.attachments" type="button" class="attachment-link" (click)="openAttachment(expense, attachment)" [title]="attachment.file_name"><i class="fa-solid fa-paperclip"></i> {{ attachment.file_name }}</button><span *ngIf="!expense.attachments?.length">—</span></td>
             <td>{{ expense.session?.session_state === 'OPEN' ? 'ABIERTA' : 'CERRADA · Solo consulta' }}<small>Sesión #{{ expense.session?.id }}</small></td>
             <td><span class="status-pill" [class.status-pill--reversed]="expense.status === 'REVERSED'">{{ expense.status === 'REVERSED' ? 'Revertido' : 'Vigente' }}</span></td>

@@ -80,10 +80,10 @@
 					<tr>
 						<td  class="table-active font-bold">TOTAL</td>
                         <td id="total">
-                            <p-tag [severity]="'warning'"  value="{{totalQuantityItems() | number:decimalFormat.digitsInfo}}" [rounded]="true" class="app-u-font-size-15px-de00808"></p-tag>
+                            <p-tag [severity]="'warning'"  value="{{totalQuantityItems()}}" [rounded]="true" class="app-u-font-size-15px-de00808"></p-tag>
                         </td>
                         <td *ngIf="transfer()?.status === 'RECEIVED'">
-                            <p-tag [severity]="'success'"  value="{{totalQuantityReceivedItems() | number:decimalFormat.digitsInfo}}" [rounded]="true" class="app-u-font-size-15px-de00808"></p-tag>
+                            <p-tag [severity]="'success'"  value="{{totalQuantityReceivedItems()}}" [rounded]="true" class="app-u-font-size-15px-de00808"></p-tag>
                         </td>
                         <td *ngIf="transfer()?.status === 'RECEIVED'" class="table-active"></td>
 					</tr>

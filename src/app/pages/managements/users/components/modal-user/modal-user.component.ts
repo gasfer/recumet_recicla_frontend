@@ -73,6 +73,7 @@ export class ModalUserComponent implements OnInit, OnDestroy {
   }
 
   canHaveMultipleBankAccounts(): boolean {
+    if (['GERENTE_GENERAL', 'GERENTE_FINANCIERO'].includes(this.userForm.get('role')?.value)) return true;
     const value = `${this.userForm.get('role')?.value || ''} ${this.userForm.get('position')?.value || ''}`
       .normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
     return /\b(GERENTE|GERENTA|GERENCIA|CONTABILIDAD|CONTADOR(?:A)?|ACCOUNTING)\b/.test(value);

@@ -27,7 +27,7 @@
                 </div>
                 <div class="caja-open-account-card__body">
                     <label class="erp-label" [for]="'open-cash-' + cashOpeningAccount.id_cuenta">Monto de apertura <span>{{ cashOpeningAccount.currency }}</span></label>
-                    <p-inputNumber [inputId]="'open-cash-' + cashOpeningAccount.id_cuenta" [name]="'open-cash-' + cashOpeningAccount.id_cuenta" [ngModelOptions]="{standalone: true}" [(ngModel)]="accountAmounts[cashOpeningAccount.id_cuenta]" [min]="0" [minFractionDigits]="decimalLength()" [maxFractionDigits]="decimalLength()" class="erp-input w-full"></p-inputNumber>
+                    <p-inputNumber [inputId]="'open-cash-' + cashOpeningAccount.id_cuenta" [name]="'open-cash-' + cashOpeningAccount.id_cuenta" [ngModelOptions]="{standalone: true}" [(ngModel)]="accountAmounts[cashOpeningAccount.id_cuenta]" [min]="0" [minFractionDigits]="decimalFormat.moneyDecimals()" [maxFractionDigits]="decimalFormat.moneyDecimals()" class="erp-input w-full"></p-inputNumber>
                 </div>
             </article>
             <article class="caja-open-account-card caja-open-account-card--bank">
@@ -54,7 +54,7 @@
                 </div>
                 <div class="caja-open-account-card__body" *ngIf="useTransfers && selectedTransferAccount">
                     <label class="erp-label" [for]="'open-bank-' + selectedTransferAccount.id_cuenta">Monto de apertura <span>BOB</span></label>
-                    <p-inputNumber [inputId]="'open-bank-' + selectedTransferAccount.id_cuenta" [name]="'open-bank-' + selectedTransferAccount.id_cuenta" [ngModelOptions]="{standalone: true}" [(ngModel)]="accountAmounts[selectedTransferAccount.id_cuenta]" [min]="0" [minFractionDigits]="decimalLength()" [maxFractionDigits]="decimalLength()" class="erp-input w-full"></p-inputNumber>
+                    <p-inputNumber [inputId]="'open-bank-' + selectedTransferAccount.id_cuenta" [name]="'open-bank-' + selectedTransferAccount.id_cuenta" [ngModelOptions]="{standalone: true}" [(ngModel)]="accountAmounts[selectedTransferAccount.id_cuenta]" [min]="0" [minFractionDigits]="decimalFormat.moneyDecimals()" [maxFractionDigits]="decimalFormat.moneyDecimals()" class="erp-input w-full"></p-inputNumber>
                 </div>
                 <small class="caja-transfer-info" *ngIf="!transferAccounts.length"><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Sin cuenta asignada; puedes abrir solo con efectivo.</small>
             </article>
@@ -66,11 +66,11 @@
                     <div><strong>{{ account.type === 'CASH' ? 'Efectivo / Caja' : (account.name || 'Banco / Transferencias') }}</strong><small>{{ account.currency }} · {{ account.account_reference || account.code }}</small></div>
                     <span class="caja-open-account-card__tag" [class.is-cash]="account.type === 'CASH'" [class.is-bank]="account.type !== 'CASH'">{{ account.type === 'CASH' ? 'Físico' : 'Digital' }}</span>
                 </div>
-                <label class="erp-label" *ngIf="cajaService.type_event !== 'OPEN_CAJA'">{{ account.name }} · {{ account.currency }} <small *ngIf="cajaService.type_event === 'CLOSE_CAJA'">(esperado: {{ account.expected_amount | number:'1.2-2' }} {{ account.currency }})</small></label>
+                <label class="erp-label" *ngIf="cajaService.type_event !== 'OPEN_CAJA'">{{ account.name }} · {{ account.currency }} <small *ngIf="cajaService.type_event === 'CLOSE_CAJA'">(esperado: {{ account.expected_amount | number:decimalFormat.moneyDigitsInfo }} {{ account.currency }})</small></label>
                 <label class="erp-label" *ngIf="cajaService.type_event === 'OPEN_CAJA'">Monto de apertura <span>{{ account.currency }}</span></label>
-                <p-inputNumber [inputId]="'account-' + account.id_cuenta" [name]="'account-' + account.id_cuenta" [ngModelOptions]="{standalone: true}" [(ngModel)]="accountAmounts[account.id_cuenta]" [min]="0" [minFractionDigits]="decimalLength()" [maxFractionDigits]="decimalLength()" class="erp-input w-full"></p-inputNumber>
+                <p-inputNumber [inputId]="'account-' + account.id_cuenta" [name]="'account-' + account.id_cuenta" [ngModelOptions]="{standalone: true}" [(ngModel)]="accountAmounts[account.id_cuenta]" [min]="0" [minFractionDigits]="decimalFormat.moneyDecimals()" [maxFractionDigits]="decimalFormat.moneyDecimals()" class="erp-input w-full"></p-inputNumber>
                 <small *ngIf="cajaService.type_event === 'CLOSE_CAJA'" class="caja-account-difference" [class.caja-account-difference--nonzero]="accountDifference(account) !== 0">
-                    Diferencia: {{ accountDifference(account) | number:'1.2-2' }} {{ account.currency }}
+                    Diferencia: {{ accountDifference(account) | number:decimalFormat.moneyDigitsInfo }} {{ account.currency }}
                 </small>
             </div>
         </section>
@@ -90,22 +90,22 @@
                         <tr><th>Concepto</th><th *ngFor="let account of accounts">{{ account.name }}<small>{{ account.currency }}</small></th></tr>
                     </thead>
                     <tbody>
-                        <tr><th>Saldo inicial</th><td *ngFor="let account of accounts">{{ account.opening_amount | number:'1.2-2' }} {{ account.currency }}</td></tr>
-                        <tr class="is-income"><th>Ingresos registrados</th><td *ngFor="let account of accounts">+{{ account.inflows | number:'1.2-2' }} {{ account.currency }}</td></tr>
-                        <tr class="is-expense"><th>Egresos / gastos</th><td *ngFor="let account of accounts">−{{ account.outflows | number:'1.2-2' }} {{ account.currency }}</td></tr>
-                        <tr class="is-expected"><th>Saldo esperado</th><td *ngFor="let account of accounts">{{ account.expected_amount | number:'1.2-2' }} {{ account.currency }}</td></tr>
-                        <tr><th>Saldo contado</th><td *ngFor="let account of accounts">{{ accountAmounts[account.id_cuenta] | number:'1.2-2' }} {{ account.currency }}</td></tr>
+                        <tr><th>Saldo inicial</th><td *ngFor="let account of accounts">{{ account.opening_amount | number:decimalFormat.moneyDigitsInfo }} {{ account.currency }}</td></tr>
+                        <tr class="is-income"><th>Ingresos registrados</th><td *ngFor="let account of accounts">+{{ account.inflows | number:decimalFormat.digitsInfo }} {{ account.currency }}</td></tr>
+                        <tr class="is-expense"><th>Egresos / gastos</th><td *ngFor="let account of accounts">−{{ account.outflows | number:decimalFormat.digitsInfo }} {{ account.currency }}</td></tr>
+                        <tr class="is-expected"><th>Saldo esperado</th><td *ngFor="let account of accounts">{{ account.expected_amount | number:decimalFormat.moneyDigitsInfo }} {{ account.currency }}</td></tr>
+                        <tr><th>Saldo contado</th><td *ngFor="let account of accounts">{{ accountAmounts[account.id_cuenta] | number:decimalFormat.moneyDigitsInfo }} {{ account.currency }}</td></tr>
                         <tr class="is-difference"><th>Faltante / sobrante</th><td *ngFor="let account of accounts" [class.has-difference]="accountDifference(account) !== 0">
-                            {{ differenceStatus(accountDifference(account)) }}: {{ absoluteAmount(accountDifference(account)) | number:'1.2-2' }} {{ account.currency }}
+                            {{ differenceStatus(accountDifference(account)) }}: {{ absoluteAmount(accountDifference(account)) | number:decimalFormat.moneyDigitsInfo }} {{ account.currency }}
                         </td></tr>
                     </tbody>
                 </table>
             </div>
             <div class="caja-close-reconciliation__totals" *ngFor="let total of closeTotalsByCurrency">
                 <span>Consolidado {{ total.currency }}</span>
-                <span>Esperado <b>{{ total.expected | number:'1.2-2' }}</b></span>
-                <span>Contado <b>{{ total.counted | number:'1.2-2' }}</b></span>
-                <span [class.has-difference]="total.difference !== 0">{{ differenceStatus(total.difference) }} <b>{{ absoluteAmount(total.difference) | number:'1.2-2' }}</b></span>
+                <span>Esperado <b>{{ total.expected | number:decimalFormat.moneyDigitsInfo }}</b></span>
+                <span>Contado <b>{{ total.counted | number:decimalFormat.moneyDigitsInfo }}</b></span>
+                <span [class.has-difference]="total.difference !== 0">{{ differenceStatus(total.difference) }} <b>{{ absoluteAmount(total.difference) | number:decimalFormat.moneyDigitsInfo }}</b></span>
             </div>
         </section>
         <section class="caja-close-notes" *ngIf="cajaService.type_event === 'CLOSE_CAJA'">
@@ -120,8 +120,8 @@
                     mode="decimal"
                     inputId="locale-us"
                     formControlName="monto"
-                    [minFractionDigits]="decimalLength()"
-                    [maxFractionDigits]="decimalLength()"
+                    [minFractionDigits]="decimalFormat.moneyDecimals()"
+                    [maxFractionDigits]="decimalFormat.moneyDecimals()"
                     [showButtons]="true"
                     buttonLayout="horizontal"
                     spinnerMode="horizontal"

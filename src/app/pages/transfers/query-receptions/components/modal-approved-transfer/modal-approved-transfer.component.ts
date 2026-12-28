@@ -135,7 +135,9 @@ export class ModalApprovedTransferComponent {
     const rule = group.get('rule')?.value;
     const percent = Number((received < sent ? rule?.shortage : rule?.surplus) ?? 1);
     const allowed = Math.min(rule?.maximum ?? Infinity, Math.max(rule?.minimum ?? 0, sent * percent / 100));
-    return percent + '% · Permitido: ' + allowed.toFixed(4) + ' · Diferencia: ' + (received-sent).toFixed(4) + ' · ' + (this.isProductObservationRequired(group) ? 'Requiere revisión' : 'Dentro de tolerancia');
+    const range = rule?.applied_range;
+    const rangeLabel = range ? (range.from === 0 ? 'Desde 0' : 'Más de ' + range.from) + ' hasta ' + (range.to ?? 'sin límite') + ' ' + rule.unit + ' · ' : '';
+    return rangeLabel + percent + '% · Permitido: ' + allowed.toFixed(4) + ' · Diferencia: ' + (received-sent).toFixed(4) + ' · ' + (this.isProductObservationRequired(group) ? 'Requiere revisión' : 'Dentro de tolerancia');
   }
 
   isProductObservationRequired(group: any): boolean {

@@ -389,8 +389,8 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnChanges, OnDes
         showClass: { popup: 'animated animate fadeInDown' },
         customClass: { container: 'swal-alert' },
       });
-      this.menuItems = [];
-      this.menuGroups = [];
+      this.menuItems = this.cloneMenuDefinition().filter(item => item.link === NAVIGATION_DESTINATIONS.dashboard.path);
+      this.buildMenuGroups();
       return;
     }
     this.menuItems = this.cloneMenuDefinition();
@@ -407,7 +407,9 @@ export class SidebarComponent implements OnInit, AfterViewInit, OnChanges, OnDes
 
     //**Select si tiene permisos por modulo view | true | false */
     this.menuItems.forEach((item) => {
-      if (item.name && item.action) {
+      if (item.link === NAVIGATION_DESTINATIONS.dashboard.path) {
+        item.view = true;
+      } else if (item.name && item.action) {
         item.view = this.hasMenuPermission(item, role);
       } else {
         item.view = !isLiquidationCashier;

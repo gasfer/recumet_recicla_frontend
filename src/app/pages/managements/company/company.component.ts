@@ -34,6 +34,8 @@ export class CompanyComponent implements OnInit {
   validatorsService = inject(ValidatorsService);
   decimalFormat = inject(DecimalFormatService);
   private savedDecimals = 2;
+  private savedPrecision = '';
+  readonly precisionFields = [{ key: 'quantity_decimals', label: 'Cantidades y kg' }, { key: 'price_decimals', label: 'Precios unitarios' }, { key: 'money_decimals', label: 'Importes y pagos' }];
   private outputService = inject(OutputService);
   private classifiedService = inject(ClassifiedService);
   private transfersService = inject(TransfersService);
@@ -69,7 +71,8 @@ export class CompanyComponent implements OnInit {
     id: [''], name: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(120), this.validatorsService.isSpacesInDynamicTxt]],
     nit: ['', Validators.minLength(3)], razon_social: [''], activity: [''],
     email: ['', Validators.pattern(this.validatorsService.emailPattern())], cellphone: [''], address: [''],
-    decimals: [2, [Validators.required, Validators.min(0), Validators.max(4)]], status: [true],
+    decimals: [2, [Validators.required, Validators.min(0), Validators.max(4)]],
+    quantity_decimals: [null, [Validators.min(0), Validators.max(4)]], price_decimals: [null, [Validators.min(0), Validators.max(4)]], money_decimals: [null, [Validators.min(0), Validators.max(4)]], status: [true],
   });
 
   ngOnInit(): void { this.loadCompany(); }
@@ -83,7 +86,8 @@ export class CompanyComponent implements OnInit {
         if (!current) return;
         this.companyForm.patchValue(current);
         this.savedDecimals = current.decimals;
-        this.decimalFormat.setDecimals(current.decimals);
+        this.savedPrecision = JSON.stringify(this.precisionFields.map(field => (current as any)[field.key] ?? null));
+        this.decimalFormat.setCompanyPolicy(current);
       }, complete: () => this.loading.set(false), error: () => this.loading.set(false),
     });
   }
@@ -93,7 +97,7 @@ export class CompanyComponent implements OnInit {
   async save(): Promise<void> {
     this.companyForm.markAllAsTouched();
     if (!this.companyForm.valid || !this.validatorsService.withPermission('EMPRESA', 'update')) return;
-    if (this.companyForm.value.decimals !== this.savedDecimals) {
+    if (this.companyForm.value.decimals !== this.savedDecimals || JSON.stringify(this.precisionFields.map(field => this.companyForm.value[field.key] ?? null)) !== this.savedPrecision) {
       const confirmation = await Swal.fire({ title: '¿Cambiar precisión operativa?', text: 'Afectará operaciones y vistas posteriores; los movimientos históricos no se modificarán.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Guardar cambio', cancelButtonText: 'Cancelar' });
       if (!confirmation.isConfirmed) return;
     }
@@ -105,7 +109,9 @@ export class CompanyComponent implements OnInit {
         localStorage.setItem('printRoll', String(format === 'ROLL'));
         localStorage.setItem('printHalfPage', String(format === 'HALF_PAGE'));
         this.inputsService._inputConfig = { ...this.inputsService._inputConfig, printRoll: format === 'ROLL', printHalfPage: format === 'HALF_PAGE' };
-        this.decimalFormat.setDecimals(this.companyForm.value.decimals);
+        this.decimalFormat.setCompanyPolicy(this.companyForm.value);
+        this.validatorsService.decimalLength.set(this.decimalFormat.decimals());
+        this.savedPrecision = JSON.stringify(this.precisionFields.map(field => this.companyForm.value[field.key] ?? null));
         this.savedDecimals = this.companyForm.value.decimals;
         this.companiesService.save$.next(true);
         void Swal.fire('Configuración guardada', 'Los datos y preferencias de impresión fueron actualizados.', 'success');

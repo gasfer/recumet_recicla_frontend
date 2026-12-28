@@ -1,4 +1,5 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { FormBuilder } from '@angular/forms';
 import { finalize } from 'rxjs';
 import Swal from 'sweetalert2';
@@ -10,6 +11,7 @@ import { KardexService } from '../services/kardex.service';
 
 @Component({ selector: 'app-stock-diagnostic', templateUrl: './stock-diagnostic.component.html', styleUrls: ['./stock-diagnostic.component.scss'] })
 export class StockDiagnosticComponent implements OnInit {
+  readonly decimalFormat = inject(DecimalFormatService);
   private readonly fb = inject(FormBuilder);
   private readonly kardexService = inject(KardexService);
   private readonly sucursalService = inject(SucursalesService);

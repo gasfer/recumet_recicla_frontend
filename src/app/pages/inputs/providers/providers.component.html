@@ -183,9 +183,9 @@
   <ng-container *ngIf="providerAccounts() as history">
     <div class="grid grid-cols-2 md:grid-cols-4 gap-2 mb-3">
       <div class="bg-erp-success-soft border border-erp-border rounded-lg p-2"><small class="block text-erp-success">Cuentas</small><b>{{ history.totals.total_accounts || 0 }}</b></div>
-      <div class="bg-erp-bg border border-erp-border rounded-lg p-2"><small class="block text-erp-text">Total</small><b>Bs. {{ history.totals.total_account || 0 | number:'1.2-2' }}</b></div>
-      <div class="bg-erp-success-soft border border-erp-border rounded-lg p-2"><small class="block text-erp-success">Pagado</small><b>Bs. {{ history.totals.total_abonados || 0 | number:'1.2-2' }}</b></div>
-      <div class="bg-erp-warning-soft border border-erp-border rounded-lg p-2"><small class="block text-erp-warning">Pendiente</small><b>Bs. {{ history.totals.total_restante || 0 | number:'1.2-2' }}</b></div>
+      <div class="bg-erp-bg border border-erp-border rounded-lg p-2"><small class="block text-erp-text">Total</small><b>Bs. {{ history.totals.total_account || 0 | number:decimalFormat.moneyDigitsInfo }}</b></div>
+      <div class="bg-erp-success-soft border border-erp-border rounded-lg p-2"><small class="block text-erp-success">Pagado</small><b>Bs. {{ history.totals.total_abonados || 0 | number:decimalFormat.moneyDigitsInfo }}</b></div>
+      <div class="bg-erp-warning-soft border border-erp-border rounded-lg p-2"><small class="block text-erp-warning">Pendiente</small><b>Bs. {{ history.totals.total_restante || 0 | number:decimalFormat.moneyDigitsInfo }}</b></div>
     </div>
     <div class="provider-account-table-scroll overflow-auto border border-erp-border rounded-lg">
       <table class="provider-account-table w-full text-xs border-collapse">
@@ -196,8 +196,8 @@
             <td class="p-2">{{ account.input.date_voucher | date:'dd/MM/yyyy' }}</td>
             <td class="p-2"><span class="px-2 py-1 rounded-full bg-erp-success-soft text-erp-success">{{ account.input.type_registry || 'COMPRA' }}</span></td>
             <td class="p-2"><span class="px-2 py-1 rounded-full" [ngClass]="account.status_account === 'PAGADO' ? 'bg-erp-success-soft text-erp-success' : 'bg-erp-warning-soft text-erp-warning'">{{ account.status_account }}</span></td>
-            <td class="p-2 text-right">{{ account.total | number:'1.2-2' }}</td><td class="p-2 text-right text-erp-success">{{ account.monto_abonado | number:'1.2-2' }}</td><td class="p-2 text-right text-erp-warning">{{ account.monto_restante | number:'1.2-2' }}</td>
-            <td class="p-2"><div *ngFor="let payment of activePayments(account)" class="mb-1 px-2 py-1 bg-erp-success-soft border border-erp-border rounded"><b>{{ payment.date_abono | date:'dd/MM/yyyy' }}</b> · Bs. {{ payment.monto_abono | number:'1.2-2' }} · {{ payment.type_payment || 'Pago' }}<small *ngIf="payment.number_transaction" class="block text-erp-text-muted">Nº {{ payment.number_transaction }}</small></div><span *ngIf="!activePayments(account).length" class="text-erp-text-muted">Sin pagos</span></td>
+            <td class="p-2 text-right">{{ account.total | number:decimalFormat.moneyDigitsInfo }}</td><td class="p-2 text-right text-erp-success">{{ account.monto_abonado | number:decimalFormat.moneyDigitsInfo }}</td><td class="p-2 text-right text-erp-warning">{{ account.monto_restante | number:decimalFormat.moneyDigitsInfo }}</td>
+            <td class="p-2"><div *ngFor="let payment of activePayments(account)" class="mb-1 px-2 py-1 bg-erp-success-soft border border-erp-border rounded"><b>{{ payment.date_abono | date:'dd/MM/yyyy' }}</b> · Bs. {{ payment.monto_abono | number:decimalFormat.moneyDigitsInfo }} · {{ payment.type_payment || 'Pago' }}<small *ngIf="payment.number_transaction" class="block text-erp-text-muted">Nº {{ payment.number_transaction }}</small></div><span *ngIf="!activePayments(account).length" class="text-erp-text-muted">Sin pagos</span></td>
           </tr>
           <tr *ngIf="!history.data.length"><td colspan="8" class="p-4 text-center text-erp-text-muted">No existen cuentas para este proveedor en la sucursal y almacén seleccionados.</td></tr>
         </tbody>
@@ -600,11 +600,11 @@
           </div>
           <div class="bg-erp-surface p-2.5 rounded-lg border border-erp-border text-center shadow-sm">
             <span class="text-[11px] text-erp-text-muted font-bold block uppercase">Total Monto</span>
-            <b class="text-erp-success text-base">Bs. {{ (infoTotalPurchasesAmount() || 0) | number:'1.2-2' }}</b>
+            <b class="text-erp-success text-base">Bs. {{ (infoTotalPurchasesAmount() || 0) | number:decimalFormat.moneyDigitsInfo }}</b>
           </div>
           <div class="bg-erp-surface p-2.5 rounded-lg border border-erp-border text-center shadow-sm">
             <span class="text-[11px] text-erp-text-muted font-bold block uppercase">Saldo Pendiente</span>
-            <b class="text-erp-warning text-base">Bs. {{ (p.saldo_cuentas_por_pagar || 0) | number:'1.2-2' }}</b>
+            <b class="text-erp-warning text-base">Bs. {{ (p.saldo_cuentas_por_pagar || 0) | number:decimalFormat.moneyDigitsInfo }}</b>
           </div>
           <div class="bg-erp-surface p-2.5 rounded-lg border border-erp-border text-center shadow-sm">
             <span class="text-[11px] text-erp-text-muted font-bold block uppercase">Última Compra</span>
@@ -639,7 +639,7 @@
               <tr *ngFor="let item of infoPurchases()" class="hover:bg-slate-50">
                 <td class="p-2">{{ (item.date_voucher || item.createdAt) | date:'dd/MM/yyyy' }}</td>
                 <td class="p-2 font-bold">{{ item.cod || item.registry_number || ('#' + item.id) }}</td>
-                <td class="p-2 text-right font-bold text-erp-success">Bs {{ item.total | number:'1.2-2' }}</td>
+                <td class="p-2 text-right font-bold text-erp-success">Bs {{ item.total | number:decimalFormat.moneyDigitsInfo }}</td>
                 <td class="p-2">{{ item.user.full_names || '—' }}</td>
                 <td class="p-2 text-center">
                   <p-tag [value]="item.status === 'ACTIVE' ? 'ACTIVO' : item.status"

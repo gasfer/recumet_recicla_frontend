@@ -14,15 +14,19 @@ import { Router } from '@angular/router';
   styleUrls: ['./table-input-details.component.scss']
 })
 export class TableInputDetailsComponent implements OnDestroy {
+  quantityText = computed(() => this.decimalFormat.quantityText(this.inputsService.detailShopping()));
   inputsService       = inject( InputsService );
   validatorsService   = inject( ValidatorsService );
   componentsService   = inject( ComponentsService );
   decimalFormat       = inject( DecimalFormatService );
   private router      = inject(Router);
   product_temp        = signal<Product|undefined>(undefined);
-  totalSummary        = computed(() => this.inputsService.detailShopping().reduce( (sum, product) => Number(sum) + Number(product.import),0));
-  totalQuantitySummary = computed(() => this.inputsService.detailShopping().reduce((sum, product) => sum + Number(product.quantity || 0), 0));
-  totalCostSummary    = computed(() => this.inputsService.detailShopping().reduce((sum, product) => sum + Number(product.costo || 0), 0));
+  totalSummary        = computed(() => this.decimalFormat.total(this.inputsService.detailShopping().map(product => product.import)));
+  totalQuantitySummary = computed(() => Number(this.decimalFormat.sum(this.inputsService.detailShopping().map(product => product.quantity))));
+  totalCostSummary = computed(() => {
+    const quantity = this.decimalFormat.singleQuantity(this.inputsService.detailShopping());
+    return quantity && quantity > 0 ? this.decimalFormat.dividePrice(this.totalSummary(), quantity) : null;
+  });
 
   isWeighingOperator(): boolean {
     return this.validatorsService.user()?.role === 'OPERADOR_BALANZA';

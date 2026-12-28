@@ -28,7 +28,7 @@ export class ModalSaveClassifiedComponent implements OnInit {
   scales            = signal<Scale[]>([]);
   loading           = signal(false);
   productSelect     = computed(() => this.classifiedService.productSelect());
-  totalQuantityItems= computed(() => this.classifiedService.detailSale().reduce( (sum, product) => Number(sum) + Number(product.quantity),0));
+  totalQuantityItems= computed(() => Number(this.decimalFormat.sum(this.classifiedService.detailSale().map(product => product.quantity))));
   @Input({required: true}) id_sucursal : number | null = null;
   @Input({required: true}) id_storage : number | null = null;
 
@@ -144,6 +144,12 @@ export class ModalSaveClassifiedComponent implements OnInit {
   }
 
   showModal() {
+    const source = this.productSelect();
+    const units = this.decimalFormat.quantityGroups([...this.classifiedService.detailSale(), { ...source, quantity: 0 }]);
+    if (Object.keys(units).length !== 1) {
+      void Swal.fire('Unidades incompatibles', 'El origen y los productos clasificados deben usar la misma unidad.', 'warning');
+      return;
+    }
     if(this.productSelect()!.total_stock! < this.totalQuantityItems()) {
       this.formClassified.get('quantity_product')?.setValue(this.productSelect()!.total_stock);
     } else {

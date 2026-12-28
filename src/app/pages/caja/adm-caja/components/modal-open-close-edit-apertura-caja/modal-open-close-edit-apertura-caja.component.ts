@@ -1,4 +1,5 @@
-import { Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
+import {  Component, EventEmitter, Input, Output, inject, signal  } from '@angular/core';
 import { CajaAccountSummary, CajaService } from '../../../services/caja.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import Swal from 'sweetalert2';
@@ -12,12 +13,13 @@ import { ActivatedRoute, Router } from '@angular/router';
   styleUrls: ['./modal-open-close-edit-apertura-caja.component.scss']
 })
 export class ModalOpenCloseEditAperturaCajaComponent {
+  readonly decimalFormat = inject(DecimalFormatService);
   cajaService      = inject( CajaService );
   validatorsService= inject( ValidatorsService );
   private route = inject(ActivatedRoute);
   private router = inject(Router);
   fb               = inject( FormBuilder );
-  decimalLength    = signal(this.validatorsService.decimalLength());
+  decimalLength = this.decimalFormat.moneyDecimals;
   loading          = signal(false);
   accountsLoading  = signal(false);
   accountsLoadError = signal(false);
@@ -207,12 +209,12 @@ showModal() {
     const bankAccount = this.useTransfers ? this.selectedTransferAccount : undefined;
     const bankAmount = bankAccount ? Number(this.accountAmounts[bankAccount.id_cuenta] || 0) : 0;
     const transferSummary = bankAccount
-      ? `<br>Transferencias iniciales (${this.escapeHtml(bankAccount.bank_name || bankAccount.name)} / ${this.escapeHtml(bankAccount.account_reference || '')}): <b>Bs ${bankAmount.toLocaleString('es-BO', { minimumFractionDigits: this.decimalLength() })}</b>`
+      ? `<br>Transferencias iniciales (${this.escapeHtml(bankAccount.bank_name || bankAccount.name)} / ${this.escapeHtml(bankAccount.account_reference || '')}): <b>Bs ${this.decimalFormat.format(bankAmount, 'money')}</b>`
       : '';
     const branch = this.branchLabel || `Sucursal ${this.form.get('id_sucursal')?.value}`;
     Swal.fire({
       title: '¿Confirmar apertura de caja?',
-      html: `Sucursal: <b>${this.escapeHtml(branch)}</b><br>Tipo: <b>Caja ${this.cajaService.cashboxType}</b><br>Efectivo inicial: <b>Bs ${amount.toLocaleString('es-BO', { minimumFractionDigits: this.decimalLength() })}</b>${transferSummary}`,
+      html: `Sucursal: <b>${this.escapeHtml(branch)}</b><br>Tipo: <b>Caja ${this.cajaService.cashboxType}</b><br>Efectivo inicial: <b>Bs ${this.decimalFormat.format(amount, 'money')}</b>${transferSummary}`,
       icon: 'question', showCancelButton: true, confirmButtonText: 'Abrir caja', cancelButtonText: 'Revisar',
       confirmButtonColor: 'var(--color-primary)', customClass: { container: 'swal-alert' },
     }).then(result => {

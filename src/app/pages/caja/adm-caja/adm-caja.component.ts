@@ -1,5 +1,6 @@
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { DecimalPipe } from '@angular/common';
-import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
+import {  Component, OnInit, OnDestroy, inject, signal  } from '@angular/core';
 import { FormBuilder, Validators } from '@angular/forms';
 import { MenuItem } from 'primeng/api';
 import { ColsTable, SearchFor } from 'src/app/core/components/interfaces/OptionsTable.interface';
@@ -15,6 +16,7 @@ import Swal from 'sweetalert2';
   styleUrls: ['./adm-caja.component.css']
 })
 export class AdmCajaComponent implements OnInit, OnDestroy {
+  readonly decimalFormat = inject(DecimalFormatService);
 
   // ── Servicios ────────────────────────────────────────────
   validatorsService = inject(ValidatorsService);
@@ -29,7 +31,7 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
   sessionCheckError = signal(false);
   cashboxType: 'CHICA' | 'MAYOR' = 'CHICA';
   date          = signal(new Date());
-  decimalLength = signal(this.validatorsService.decimalLength());
+  decimalLength = this.decimalFormat.moneyDecimals;
   decimal       = signal(`1.${this.decimalLength()}-${this.decimalLength()}`);
 
   // ── Datos ────────────────────────────────────────────────
@@ -79,7 +81,7 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
       tooltip: {
         callbacks: {
           label: (ctx: any) =>
-            ` ${ctx.label}: ${this.selectedCurrency()} ${ctx.parsed.toLocaleString('es-BO', { minimumFractionDigits: 2 })}`
+            ` ${ctx.label}: ${this.selectedCurrency()} ${this.decimalFormat.format(ctx.parsed, 'money')}`
         },
         backgroundColor: 'rgba(15,23,42,0.85)',
         titleColor: '#e2e8f0',
@@ -121,7 +123,7 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
 
   accountAccent(account: CajaAccountSummary): string {
     const accents: Record<string, string> = {
-      cash: '#059669', qr: '#7c3aed', bisa: '#2563eb', economico: '#d97706',
+      cash: '#00b875', qr: '#7c3aed', bisa: '#2563eb', economico: '#d97706',
       ganadero: '#15803d', solidario: '#db2777', credito: '#1d4ed8', bnb: '#ea580c', bank: '#475569'
     };
     return accents[this.accountBrand(account)] || accents['bank'];
@@ -130,12 +132,12 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
   // ── Totales para el centro del donut ────────────────────────────
   get totalEfectivo(): string {
     const total = (this.dataEfectivo.datasets[0]?.data as number[] ?? []).reduce((a: number, b: number) => a + b, 0);
-    return total.toLocaleString('es-BO', { minimumFractionDigits: 0 });
+    return this.decimalFormat.format(total, 'money');
   }
 
   get totalBanco(): string {
     const total = (this.dataBanco.datasets[0]?.data as number[] ?? []).reduce((a: number, b: number) => a + b, 0);
-    return total.toLocaleString('es-BO', { minimumFractionDigits: 0 });
+    return this.decimalFormat.format(total, 'money');
   }
 
   // ── Menús ────────────────────────────────────────────────

@@ -11,10 +11,11 @@ import { DecimalFormatService } from 'src/app/services/decimal-format.service';
   ]
 })
 export class TableTransferDetailsComponent  {
+  quantityText = computed(() => this.decimalFormat.quantityText(this.transfersService.detailTransfer()));
   transfersService     = inject( TransfersService );
   validatorsService    = inject( ValidatorsService );
   decimalFormat        = inject( DecimalFormatService );
-  totalSummary         = computed(() => this.transfersService.detailTransfer().reduce( (sum, product) => Number(sum) + Number(product.quantity),0));
+  totalSummary         = computed(() => Number(this.decimalFormat.sum(this.transfersService.detailTransfer().map(product => product.quantity))));
 
   availableStock(product: Product): number {
     const available = Number(product.total_available_stock ?? 0);

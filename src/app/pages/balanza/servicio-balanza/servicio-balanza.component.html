@@ -108,7 +108,7 @@
               </td>
               <td>{{ s.tecnico }}</td>
               <td>{{ s.fechaPromesa | date:'dd/MM/yyyy' }}</td>
-              <td class="text-right"><b>{{ s.costo | number:'1.2-2' }}</b></td>
+              <td class="text-right"><b>{{ s.costo | number:decimalFormat.priceDigitsInfo }}</b></td>
               <td class="text-center">
                 <p-tag [value]="getEstadoLabel(s.estado)"
                        [severity]="getSeverity(s.estado)"></p-tag>
@@ -262,7 +262,7 @@
       <div class="w-[100%] px-2 min-w-0 min-[768px]:w-[50%] w-full">
         <label class="form-label font-semibold mb-0">Costo del Servicio (Bs.) *</label>
         <p-inputNumber formControlName="costo" [min]="0" prefix="Bs. "
-                       [minFractionDigits]="2" [useGrouping]="true"
+                       [minFractionDigits]="decimalFormat.priceDecimals()" [useGrouping]="true"
                        styleClass="w-full"></p-inputNumber>
       </div>
       <div class="w-[100%] px-2 min-w-0 min-[768px]:w-[50%] w-full">
@@ -316,7 +316,7 @@
       </div>
       <div class="md:w-[50%] px-2 min-w-0 w-full">
         <small class="text-erp-text-muted block">COSTO</small>
-        <span class="font-bold text-erp-success">Bs. {{ s.costo | number:'1.2-2' }}</span>
+        <span class="font-bold text-erp-success">Bs. {{ s.costo | number:decimalFormat.priceDigitsInfo }}</span>
       </div>
     </div>
 

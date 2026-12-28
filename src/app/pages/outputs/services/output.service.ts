@@ -1,3 +1,4 @@
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { EventEmitter, Injectable, inject, signal } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { Product } from '../../inventories/interfaces/products.interface';
@@ -12,6 +13,7 @@ const base_url = environment.base_url;
   providedIn: 'root'
 })
 export class OutputService {
+  private decimalFormat = inject(DecimalFormatService);
   private pdfActions = inject(PdfDocumentActionsService);
   detailSale        = signal<Product[]>([]);
   clientSelect      = signal<Client|undefined>(undefined);
@@ -100,14 +102,14 @@ updateDetailSale(product: Product, updateQuantity: boolean = true, newQuantity: 
           }
         }
 
-        prod.import = prod.quantity * prod.price_select!;
+        prod.import = this.decimalFormat.multiply(prod.quantity, prod.price_select);
         return prod;
       })
     );
   } else {
     product.quantity = 1;
     product.price_select = Number(product.prices[0]?.price) ?? 0;
-    product.import = product.quantity * product.price_select;
+    product.import = this.decimalFormat.multiply(product.quantity, product.price_select);
     this.detailSale.update((details) => [...details, product]);
   }
 }

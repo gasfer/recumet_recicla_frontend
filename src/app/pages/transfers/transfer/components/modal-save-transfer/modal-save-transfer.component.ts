@@ -19,7 +19,7 @@ import { registryNumberAvailabilityValidator } from 'src/app/core/validators/reg
   styles: [`
     .transfer-responsibility-row {
       display: grid;
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       align-items: start;
       gap: 0.75rem;
     }
@@ -39,6 +39,7 @@ import { registryNumberAvailabilityValidator } from 'src/app/core/validators/reg
   `]
 })
 export class ModalSaveTransferComponent {
+  quantityText = computed(() => this.decimalFormat.quantityText(this.transfersService.detailTransfer()));
   validatorsService = inject( ValidatorsService );
   transfersService  = inject( TransfersService );
   sucursalService   = inject( SucursalesService );
@@ -49,8 +50,8 @@ export class ModalSaveTransferComponent {
   decimalFormat     = inject( DecimalFormatService );
   private registryNumberApi = inject(RegistryNumberApiService);
   loading           = signal(false);
-  totalSummary      = computed(() => this.transfersService.detailTransfer().reduce( (sum, product) => Number(sum) + Number(product.import),0));
-  totalSummaryItems = computed(() => this.transfersService.detailTransfer().reduce( (sum, product) => Number(sum) + Number(product.quantity),0));
+  totalSummary      = computed(() => this.decimalFormat.total(this.transfersService.detailTransfer().map(product => product.import)));
+  totalSummaryItems = computed(() => Number(this.decimalFormat.sum(this.transfersService.detailTransfer().map(product => product.quantity))));
   totalItems        = computed(() => this.transfersService.detailTransfer().length);
   sucursales        = signal<Sucursal[]>([]);
   scalas            = signal<Scale[]>([]);
@@ -59,6 +60,7 @@ export class ModalSaveTransferComponent {
   formTransferData: UntypedFormGroup  = this.fb.group({
     observations_send: ['',[Validators.max(2)]],
     send_responsible: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(160)]],
+    vehicle_plate: ['', [Validators.maxLength(20)]],
     transport_responsible: ['', [Validators.required, Validators.minLength(3), Validators.maxLength(160)]],
     total:[,[Validators.required]],
     id_sucursal_send:[,[Validators.required]],
@@ -86,6 +88,9 @@ export class ModalSaveTransferComponent {
 
   setCurrentDate(): void {
     this.formTransferData.patchValue({ date_send: new Date() });
+    if (!String(this.formTransferData.get('send_responsible')?.value || '').trim()) {
+      this.formTransferData.patchValue({ send_responsible: this.validatorsService.user()?.full_names || '' });
+    }
   }
 
   getAllSucursales() {
@@ -162,7 +167,8 @@ export class ModalSaveTransferComponent {
   resetModal() {
     this.formTransferData.reset({
       observations_send: '',
-      send_responsible: '',
+      send_responsible: this.validatorsService.user()?.full_names || '',
+      vehicle_plate: '',
       transport_responsible: '',
       total:'',
       date_send: new Date(),

@@ -48,13 +48,13 @@
   <ng-container *ngIf="history() as salesHistory">
     <div class="client-history-summary">
       <div><small>Ventas registradas</small><strong>{{ salesHistory.summary.count }}</strong></div>
-      <div><small>Total vendido</small><strong>{{ salesHistory.summary.total | number:'1.2-2' }} Bs</strong></div>
+      <div><small>Total vendido</small><strong>{{ salesHistory.summary.total | number:decimalFormat.moneyDigitsInfo }} Bs</strong></div>
       <div><small>Cliente</small><strong>{{ salesHistory.client.full_names }}</strong></div>
     </div>
     <div class="table-responsive client-history-table">
       <table class="table">
         <thead><tr><th>Fecha</th><th>Código</th><th>Comprobante</th><th>Sucursal</th><th>Usuario</th><th class="text-end">Total</th></tr></thead>
-        <tbody><tr *ngFor="let sale of salesHistory.sales"><td>{{ sale.date_output | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ sale.cod }}</td><td>{{ sale.type_voucher }}</td><td>{{ sale.sucursal?.name || '—' }}</td><td>{{ sale.user?.full_names || '—' }}</td><td class="text-end">{{ sale.total | number:'1.2-2' }} Bs</td></tr>
+        <tbody><tr *ngFor="let sale of salesHistory.sales"><td>{{ sale.date_output | date:'dd/MM/yyyy HH:mm' }}</td><td>{{ sale.cod }}</td><td>{{ sale.type_voucher }}</td><td>{{ sale.sucursal?.name || '—' }}</td><td>{{ sale.user?.full_names || '—' }}</td><td class="text-end">{{ sale.total | number:decimalFormat.moneyDigitsInfo }} Bs</td></tr>
           <tr *ngIf="!salesHistory.sales.length"><td colspan="6" class="text-center">No hay ventas registradas en el período.</td></tr></tbody>
       </table>
     </div>

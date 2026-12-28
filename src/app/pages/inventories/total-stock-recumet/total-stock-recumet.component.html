@@ -222,7 +222,7 @@
           </td>
           <td class="py-3 pr-6 text-right text-white app-u-background-038b21-important-3ee09bf app-u-font-weight-800-2b95321 app-u-font-size-1-35rem-9097287 app-u-width-250px-ea7fb9f app-u-border-none-important-dfd1bee"
            >
-            {{ formatStockByUnit(kardexes()?.totals?.quantity_saldo) }}
+            {{ formatStockByUnit(kardexes()?.totals?.quantity_saldo_by_unit || kardexes()?.totals?.quantity_saldo) }}
           </td>
         </tr>
       </tbody>

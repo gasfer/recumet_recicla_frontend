@@ -164,42 +164,13 @@ describe('TransferReviewTraceComponent dynamic reconciliation form', () => {
     expect(component.selectedDetail()?.id).toBe(4);
   });
 
-  it('muestra sólo la acción de excedente autorizada por el servidor y carga su previsualización', () => {
-    const item: any = {
-      id: 1,
-      difference_type: 'EXCEDENTE',
-      reconciliation_status: 'EXCEDENTE_PENDIENTE_KARDEX',
-      registered_product: { id: 5, cod: 'P-5', name: 'Producto 5' },
-      allowed_action: {
-        code: 'REGISTRAR_EXCEDENTE_OMITIDO',
-        label: 'Registrar excedente de 10.0000 kg',
-        quantity: 10,
-        requires_merma_product: false,
-      },
-    };
-    component.beginHistoricalCompletion(item);
-    expect(component.historicalSelectedItem()).toBe(item);
-    expect(component.historicalPreview()?.fingerprint).toBe('preview-1');
-    expect(component.historicalStatusLabel(item)).toContain('Registrar excedente');
-  });
-
-  it('exige seleccionar MERMAS antes de previsualizar un faltante histórico', () => {
-    const item: any = {
-      id: 2,
-      difference_type: 'FALTANTE',
-      reconciliation_status: 'FALTANTE_PENDIENTE_MERMA',
-      registered_product: null,
-      allowed_action: {
-        code: 'REGISTRAR_FALTANTE_OMITIDO',
-        label: 'Registrar faltante de 7.0000 kg en Merma traslado',
-        quantity: 7,
-        requires_merma_product: true,
-      },
-    };
-    component.beginHistoricalCompletion(item);
-    expect(component.historicalCompletionForm.controls.id_merma_product.hasError('required')).toBeTrue();
-    expect(component.historicalMermaProducts()[0].cod).toBe('MP-MER-001');
-    expect(component.historicalPreview()).toBeNull();
+  it('presenta el diagnóstico histórico sin habilitar el antiguo formulario de escritura', () => {
+    const item: any = { id: 1, id_product: 5, difference_type: 'EXCEDENTE', reconciliation_status: 'COMPLETO', allowed_action: null };
+    expect(component.historicalStatusLabel(item)).toBe('Ya registrado');
+    expect(component.historicalItemForProduct({ items: [item] } as any, 5)).toBe(item);
+    expect(component.historicalItemForProduct({ items: [item] } as any, 9)).toBeUndefined();
+    expect(component.historicalTypeLabel('FALTANTE')).toBe('Faltante');
+    expect(component.historicalStatusLabel({ ...item, reconciliation_status: 'DIFERENCIA_NO_ATRIBUIBLE' })).toBe('Requiere investigación');
   });
 
   it('identifica los faltantes secundarios incluidos en un registro consolidado', () => {

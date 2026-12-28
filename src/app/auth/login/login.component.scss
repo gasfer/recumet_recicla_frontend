@@ -12,7 +12,7 @@
 .login-submit { align-items: center; background: linear-gradient(100deg,var(--color-primary),var(--color-primary)); border: 0; border-radius: .7rem; box-shadow: 0 9px 18px color-mix(in srgb, var(--color-primary) 24%, transparent); color: white; display: flex; font-size: .78rem; font-weight: 800; gap: .5rem; justify-content: center; min-height: 2.55rem; transition: transform .15s, box-shadow .15s; width: 100%; }.login-submit:hover:not(:disabled) { box-shadow: 0 11px 22px color-mix(in srgb, var(--color-primary) 34%, transparent); transform: translateY(-1px); }.login-submit:disabled { cursor: wait; opacity: .8; }.login-submit i { font-size: 1rem; }.login-card__meta { align-items: center; background: #f8fafc; border-top: 1px solid #edf1f5; color: #64748b; display: flex; font-family: monospace; font-size: .61rem; font-weight: 600; justify-content: space-between; padding: .78rem 1.5rem; }.login-card__meta span:first-child { color: var(--color-primary); }.login-card__meta i { font-size: .82rem; margin-right: .2rem; }.login-copyright { color: rgba(255,255,255,.82); font-size: .64rem; font-weight: 500; margin-top: 1.15rem; text-align: center; text-shadow: 0 1px 3px rgba(0,0,0,.22); }.login-copyright p { margin: .18rem 0; }.login-copyright p + p { color: rgba(255,255,255,.58); font-size: .59rem; }.login-copyright span { color: var(--color-success-light); padding: 0 .15rem; }.context-form { display: grid; gap: 1rem; }.context-field { display: grid; gap: .4rem; }.context-field label { color: #334155; font-size: .82rem; font-weight: 700; } @media (max-width:430px) { .login-page { padding: 1rem .75rem; }.login-card__header,.login-form { padding-left: 1.2rem; padding-right: 1.2rem; }.login-card__brand-row { padding: 0 1.2rem; }.login-card__meta { padding-left: 1.2rem; padding-right: 1.2rem; }.secure-badge { font-size: .56rem; }.brand-badge { max-width: 8.8rem; } }
 
 
-/* Acceso RECUMET con escena festiva dibujada y animada únicamente con CSS. */
+/* Acceso RECUMET. */
 .login-page {
   align-items: center;
   background: #0c1c27;
@@ -24,7 +24,7 @@
 }
 .login-page__backdrop {
   background-color: #102231;
-  background-image: linear-gradient(rgba(6,20,35,.14), rgba(6,20,35,.24)), url('/assets/img/recumet-navidad-login.png');
+  background-image: none;
   background-position: center, center top;
   background-repeat: no-repeat;
   background-size: cover, cover;
@@ -38,18 +38,6 @@
 .login-page__backdrop::after {
   background: radial-gradient(ellipse at 50% 38%, transparent 24%, rgba(3, 12, 22, .34) 100%);
   border: 0; border-radius: 0; bottom: auto; display: block; height: auto; inset: 0; right: auto; width: auto; z-index: 0;
-}
-.christmas-scene { inset: 0; overflow: hidden; pointer-events: none; position: absolute; z-index: 1; }
-.christmas-snow { inset: -100% 0 0; pointer-events: none; position: absolute; }
-.christmas-snow--far {
-  animation: christmas-snowfall 27s linear infinite;
-  background-image: radial-gradient(1.5px 1.5px at 20px 30px, rgba(255,255,255,.84) 98%, transparent), radial-gradient(1px 1px at 90px 120px, rgba(220,245,255,.68) 98%, transparent), radial-gradient(2px 2px at 155px 70px, rgba(255,255,255,.74) 98%, transparent);
-  background-size: 190px 210px; opacity: .48; z-index: 2;
-}
-.christmas-snow--near {
-  animation: christmas-snowfall 19s linear infinite, christmas-snow-drift 9s ease-in-out infinite alternate;
-  background-image: radial-gradient(2.5px 2.5px at 35px 55px, rgba(255,255,255,.92) 98%, transparent), radial-gradient(2px 2px at 120px 145px, rgba(235,248,255,.82) 98%, transparent), radial-gradient(1.5px 1.5px at 175px 25px, rgba(255,255,255,.76) 98%, transparent);
-  background-size: 230px 250px; opacity: .58; z-index: 3;
 }
 .login-shell { max-width: 26rem; width: min(100%, 26rem); z-index: 2; }
 .login-card {
@@ -84,8 +72,6 @@
 .login-card__meta { background: #f6f9fa; border-color: #e5ecef; color: var(--login-card-muted); }
 .login-copyright { text-wrap: balance; }
 
-@keyframes christmas-snowfall { to { transform: translate3d(0, 65%, 0); } }
-@keyframes christmas-snow-drift { from { transform: translate3d(-.65rem, 0, 0); } to { transform: translate3d(.65rem, 0, 0); } }
 @keyframes login-card-enter { from { opacity: 0; transform: translate3d(0, 1rem, 0) scale(.985); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
 
 @media (max-width: 600px) {
@@ -98,6 +84,6 @@
   .login-shell { margin-block: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .christmas-snow, .login-card { animation: none; }
+  .login-card { animation: none; }
   .login-input, .login-submit, .forgot-password { transition: none; }
 }

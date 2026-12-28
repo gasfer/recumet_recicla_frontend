@@ -48,9 +48,9 @@
           <tr *ngFor="let row of rows()">
             <td>{{ row.cod }} · {{ row.name }}</td>
             <td>Sucursal {{ row.id_sucursal }} · Almacén {{ row.id_storage }}</td>
-            <td class="text-right">{{ row.physical_stock | number:'1.0-3' }}</td>
-            <td class="text-right">{{ row.kardex_balance | number:'1.0-3' }}</td>
-            <td class="text-right" [class.stock-diagnostic-difference]="hasDifference(row)">{{ row.physical_kardex_difference | number:'1.0-3' }}</td>
+            <td class="text-right">{{ row.physical_stock | number:decimalFormat.diagnosticDigitsInfo }}</td>
+            <td class="text-right">{{ row.kardex_balance | number:decimalFormat.diagnosticDigitsInfo }}</td>
+            <td class="text-right" [class.stock-diagnostic-difference]="hasDifference(row)">{{ row.physical_kardex_difference | number:decimalFormat.diagnosticDigitsInfo }}</td>
           </tr>
         </tbody>
       </table>

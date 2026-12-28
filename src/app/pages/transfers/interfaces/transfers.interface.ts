@@ -44,6 +44,7 @@ export interface Weighing {
 export interface Transfer {
     weighing?: Weighing;
     weighing_label?: string;
+    shipping_status_label?: string;
     id:                    number;
     cod:                   string;
     date_send:             string;
@@ -57,6 +58,7 @@ export interface Transfer {
     id_storage_received:   number | null;
     id_user_send:          number;
     id_user_received:      number | null;
+    vehicle_plate?: string | null;
     transport_responsible?: string | null;
     send_responsible?: string | null;
     send_weighing_responsible?: string | null;
@@ -156,7 +158,7 @@ interface Totals {
     totalQuantity: number,
 }
 export interface DetailsTransfer {
-    receipt_rule?: { shortage: number; surplus: number; minimum: number; maximum: number | null; unit: string; discrete: boolean };
+    receipt_rule?: { shortage: number; surplus: number; minimum: number; maximum: number | null; unit: string; discrete: boolean; applied_range?: { from: number; to: number | null } };
     id:          number;
     quantity:    string;
     quantity_received: string | null;
@@ -209,6 +211,7 @@ export interface NewTransformForm {
 
 export interface TransferData {
     observations_send:    string;
+    vehicle_plate?: string | null;
     transport_responsible: string;
     send_responsible: string;
     total:                number;

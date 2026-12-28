@@ -18,14 +18,14 @@
   <div class="md:w-[50%] px-2 min-w-0 w-full min-[768px]:w-[33.33333333333333%]">
     <div class="card shadow-sm text-center py-2">
       <i class="fa-solid fa-weight-hanging fa-lg text-erp-info mb-1"></i>
-      <div class="font-bold text-lg">{{ totalKg() | number:'1.2-2' }} kg</div>
+      <div class="font-bold text-lg">{{ totalKg() | number:decimalFormat.digitsInfo }} kg</div>
       <small class="text-erp-text-muted">Peso Total</small>
     </div>
   </div>
   <div class="md:w-[50%] px-2 min-w-0 w-full min-[768px]:w-[33.33333333333333%]">
     <div class="card shadow-sm text-center py-2">
       <i class="fa-solid fa-money-bill-wave fa-lg text-erp-success mb-1"></i>
-      <div class="font-bold text-lg">Bs. {{ totalVenta() | number:'1.2-2' }}</div>
+      <div class="font-bold text-lg">Bs. {{ totalVenta() | number:decimalFormat.moneyDigitsInfo }}</div>
       <small class="text-erp-text-muted">Total Ventas</small>
     </div>
   </div>
@@ -87,11 +87,11 @@
               <td>{{ p.fecha | date:'dd/MM/yyyy' }}</td>
               <td>{{ p.cliente }}</td>
               <td>{{ p.producto }}</td>
-              <td class="text-right">{{ p.peso | number:'1.2-2' }}</td>
+              <td class="text-right">{{ p.peso | number:decimalFormat.digitsInfo }}</td>
               <td><span class="badge bg-erp-bg text-erp-text border">{{ p.unidad }}</span></td>
               <td class="text-right">{{ p.pesoKg | number:'1.3-3' }}</td>
-              <td class="text-right">{{ p.precio | number:'1.2-2' }}</td>
-              <td class="text-right"><b>{{ p.total | number:'1.2-2' }}</b></td>
+              <td class="text-right">{{ p.precio | number:decimalFormat.digitsInfo }}</td>
+              <td class="text-right"><b>{{ p.total | number:decimalFormat.moneyDigitsInfo }}</b></td>
               <td>{{ p.operador }}</td>
               <td class="text-center">
                 <p-tag [value]="p.estado"
@@ -201,7 +201,7 @@
       <div class="w-[100%] px-2 min-w-0">
         <div class="alert alert-success flex justify-between items-center py-2 mb-0">
           <span class="font-semibold">Total a Cobrar</span>
-          <span class="font-bold text-lg">Bs. {{ totalCalculado | number:'1.2-2' }}</span>
+          <span class="font-bold text-lg">Bs. {{ totalCalculado | number:decimalFormat.moneyDigitsInfo }}</span>
         </div>
       </div>
 

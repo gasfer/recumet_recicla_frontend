@@ -11,7 +11,7 @@ import Swal from 'sweetalert2';
 import { TransfersService } from '../services/transfers.service';
 import { Sucursal } from '../../managements/interfaces/sucursales.interface';
 import { SucursalesService } from '../../managements/services/sucursales.service';
-import { isTransferCancellationAdministrator } from '../utils/transfer-cancellation-actions.util';
+import { transferShippingStatus, isTransferCancellationAdministrator } from '../utils/transfer-cancellation-actions.util';
 import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { PdfDocumentActionsService } from 'src/app/core/services/pdf-document-actions.service';
 
@@ -120,6 +120,7 @@ export class QueryTransfersComponent implements OnInit {
       next: (resp) => {
         this.transfers.set(resp.transfers);
         this.transfers()!.data.forEach((transfer) => {
+          transfer.shipping_status_label = transferShippingStatus(transfer);
           transfer.options = transfer.status == 'PENDING'  ? [
             { 
               label:'',icon:'fas fa-eye', 
@@ -139,7 +140,7 @@ export class QueryTransfersComponent implements OnInit {
                 this.transfersService.printPdfReport(transfer.id);
               }
             },
-            ...(isTransferCancellationAdministrator(this.validatorsService.user()?.role) ? [{
+            ...(!transfer.weighing && isTransferCancellationAdministrator(this.validatorsService.user()?.role) ? [{
               label:'',icon:'fa-solid fa-trash-can', 
               tooltip: 'Dar de baja traslado pendiente',
               class:'p-button-rounded p-button-danger p-button-sm ms-1',
@@ -333,6 +334,7 @@ export class QueryTransfersComponent implements OnInit {
       },
       { field: `sucursal_received.name`, header: 'SUCURSAL DESTINO' , style:'min-width:150px;max-width:200px;', tooltip: true, isSucursalBadge: true },
       { field: 'observations_send', header: 'OBSERVACIÓN ENVIÓ' , style:'min-width:100px;max-width:150px;', tooltip: true, isText: true},
+      { field: 'shipping_status_label', header: 'Estado de envío', isText: true, activeSortable: false, style: 'min-width:180px;' },
       { field: 'options', header: 'OPCIONES', style:'min-width:120px;max-width:120px', isButton:true, activeSortable: false }
     ]);
   }
@@ -348,6 +350,7 @@ export class QueryTransfersComponent implements OnInit {
       { field: `sucursal_received.name`, header: 'SUCURSAL DESTINO' , style:'min-width:150px;max-width:200px;', tooltip: true, isSucursalBadge: true },
       { field: 'observations_send', header: 'OBS. ENVIÓ' , style:'min-width:100px;max-width:150px;', tooltip: true, isText: true},
       { field: 'observations_received', header: 'OBS. RECEPCIÓN' , style:'min-width:100px;max-width:150px;', tooltip: true, isText: true},
+      { field: 'shipping_status_label', header: 'Estado de envío', isText: true, activeSortable: false, style: 'min-width:180px;' },
       { field: 'options', header: 'OPCIONES', style:'min-width:120px;max-width:120px', isButton:true, activeSortable: false }
     ]);
   }

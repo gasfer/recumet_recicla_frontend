@@ -1,4 +1,5 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
+import {  Component, OnInit, inject, signal  } from '@angular/core';
 import { FormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { MenuItem } from 'primeng/api';
 import { ValidatorsService } from 'src/app/services/validators.service';
@@ -25,6 +26,7 @@ import { PdfDocumentActionsService } from 'src/app/core/services/pdf-document-ac
   `]
 })
 export class KardexComponent implements OnInit {
+  readonly decimalFormat = inject(DecimalFormatService);
 
   // =====================
   // INYECCIÓN DE SERVICIOS
@@ -71,12 +73,9 @@ export class KardexComponent implements OnInit {
   // =========================
   formatNumeric(value: any): string {
     const num = Number(value);
-    if (value === null || value === undefined || isNaN(num)) return '0,00';
+    if (value === null || value === undefined || isNaN(num)) return this.decimalFormat.format(0);
 
-    return num.toLocaleString('de-DE', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
+    return this.decimalFormat.format(num);
   }
 
   // =====================

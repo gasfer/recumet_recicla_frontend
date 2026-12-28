@@ -41,8 +41,8 @@ export class AuthService {
           this._user.set(resp.user);
           this.decimal.set(resp.company.decimals);
           localStorage.setItem('token', resp.token);
-          this.validatorsService.decimalLength.set(this.decimal());
-          this.decimalFormat.setDecimals(this.decimal());
+          this.validatorsService.decimalLength.set(resp.company.quantity_decimals ?? this.decimal());
+          this.decimalFormat.setCompanyPolicy(resp.company);
           this.validatorsService.user.set(this._user());
         })
       );
@@ -56,8 +56,8 @@ export class AuthService {
         this._user.set(resp.user);
         this.validatorsService.user.set(this._user());
         this.decimal.set(resp.company.decimals);
-        this.validatorsService.decimalLength.set(this.decimal())
-        this.decimalFormat.setDecimals(this.decimal());
+        this.validatorsService.decimalLength.set(resp.company.quantity_decimals ?? this.decimal())
+        this.decimalFormat.setCompanyPolicy(resp.company);
         localStorage.setItem('token',resp.token);
         return true;
       }),

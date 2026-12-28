@@ -115,8 +115,8 @@ export class ReconciliationsComponent implements OnInit, OnDestroy {
       .filter(({ operation_mode, operation_id }) => operation_mode === 'CREATED_AUTOMATICALLY' && operation_id);
   }
 
-  totalDifference(note: TransferReview): number {
-    return note.details.reduce((total, detail) => total + Number(detail.quantity_difference || 0), 0);
+  totalDifference(note: TransferReview): string {
+    return this.decimalFormat.quantityText(note.details.map(detail => ({ ...detail, quantity: detail.quantity_difference })));
   }
 
   printOperation(operation: any): void {

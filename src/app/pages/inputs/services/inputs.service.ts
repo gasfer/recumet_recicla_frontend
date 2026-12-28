@@ -1,3 +1,4 @@
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { EventEmitter, Injectable, inject, signal } from '@angular/core';
 import { FormSearchInputs, GetAllInputs, GetOneInput, Input, InputConfig, NewInputForm } from '../interfaces/input.interface';
 import { Product } from '../../inventories/interfaces/products.interface';
@@ -15,6 +16,7 @@ const base_url = environment.base_url;
   providedIn: 'root'
 })
 export class InputsService {
+  private decimalFormat = inject(DecimalFormatService);
   private traceabilityApi = inject(PurchaseTraceabilityApiService);
   private pdfActions = inject(PdfDocumentActionsService);
   private validatorsService = inject(ValidatorsService);
@@ -125,14 +127,14 @@ export class InputsService {
           if (updateQuantity) {
             prod.quantity = newQuantity ? product.quantity : prod.quantity + (prod.set_quantity ?? 1);
           }
-          prod.import = prod.quantity * prod.costo;
+          prod.import = this.decimalFormat.multiply(prod.quantity, prod.costo);
           return prod;
         });
       });
     } else {
       //primera agregación al carrito
       product.quantity = product.set_quantity ?? 1;
-      product.import = product.quantity * product.costo;
+      product.import = this.decimalFormat.multiply(product.quantity, product.costo);
       this.detailShopping.update((details) => [
         ...details,
         product,

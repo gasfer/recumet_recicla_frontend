@@ -1,3 +1,4 @@
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { EventEmitter, Injectable, inject, signal } from '@angular/core';
 import { Product } from '../../inventories/interfaces/products.interface';
 import { OutputConfig } from '../../outputs/interfaces/output.interface';
@@ -13,6 +14,7 @@ const base_url = environment.base_url;
   providedIn: 'root'
 })
 export class ClassifiedService {
+  private decimalFormat = inject(DecimalFormatService);
   private pdfActions = inject(PdfDocumentActionsService);
   detailSale        = signal<Product[]>([]);
   productSelect     = signal<Product|undefined>(undefined);
@@ -71,14 +73,14 @@ export class ClassifiedService {
           if (updateQuantity) {
             prod.quantity = newQuantity ? product.quantity : prod.quantity + 1;
           }
-          prod.import = prod.quantity * prod.price_select!;
+          prod.import = this.decimalFormat.multiply(prod.quantity, prod.price_select);
           return prod;
         });
       });
     } else {
       //primera agregación al carrito
       product.quantity = product.total_stock == 0 ? 1 :product.total_stock! > 1  ? 1 : product.total_stock!;;
-      product.import = product.price_select!;
+      product.import = this.decimalFormat.multiply(product.quantity, product.price_select);
       this.detailSale.update((details) => [...details, product]);
     }
   }

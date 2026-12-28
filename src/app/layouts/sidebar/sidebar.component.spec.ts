@@ -128,6 +128,18 @@ describe('SidebarComponent permission filtering', () => {
     return component;
   };
 
+  for (const role of ['ADMINISTRADOR', 'OPERADOR', 'LIQUIDACION_CAJA']) {
+    it('keeps Dashboard visible without permissions for ' + role, () => {
+      const component = createComponent(role, () => false);
+      component.validatorsService.validateUserWithPermissions = () => false;
+      spyOn(Swal, 'fire').and.stub();
+      component.initialize();
+      expect(component.menuItems.some(item => item.link === '/dashboard/home')).toBeTrue();
+      expect(component.menuGroups.some(group => group.directItem?.link === '/dashboard/home')).toBeTrue();
+      if (role === 'OPERADOR') expect(component.menuItems.map(item => item.link)).toEqual(['/dashboard/home']);
+    });
+  }
+
   it('keeps the complete menu for an administrator', () => {
     const component = createComponent('ADMINISTRADOR', () => true);
 
@@ -229,7 +241,7 @@ describe('SidebarComponent permission filtering', () => {
 
     component.initialize();
 
-    expect(component.menuItems).toEqual([]);
+    expect(component.menuItems.map(item => item.link)).toEqual(['/dashboard/home']);
     expect(alert).toHaveBeenCalledWith(jasmine.objectContaining({
       title: 'Sin permisos asignados',
       text: 'No tiene permisos habilitados. Comuníquese con soporte para solicitar la habilitación.',

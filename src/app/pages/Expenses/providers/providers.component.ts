@@ -1,4 +1,5 @@
-﻿import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
+﻿import {  Component, OnDestroy, OnInit, inject, signal  } from '@angular/core';
 import { MenuItem } from 'primeng/api';
 import { ColsTable, SearchFor } from 'src/app/core/components/interfaces/OptionsTable.interface';
 import { Provider, Providers } from '../interfaces/provider.interface';
@@ -24,6 +25,7 @@ import { PurchaseTraceabilityApiService } from 'src/app/core/services/purchase-t
   `]
 })
 export class ProvidersComponent implements OnInit, OnDestroy {
+  readonly decimalFormat = inject(DecimalFormatService);
   searchItems = signal<MenuItem[]>([
     { label: 'Activos',   icon: 'fa-solid fa-circle-check' ,
       iconStyle: { 'color': '#3B71CA'}, command: () => {

@@ -502,133 +502,23 @@
                 Módulos y Permisos Activos
               </h3>
 
-              <!-- Banner informativo para Administrador / Rol General -->
-              <div class="rounded-lg bg-erp-surface-secondary border border-erp-border p-3.5 flex items-start gap-3 mb-3"
-                   *ngIf="u.role === 'ADMINISTRADOR' || getActivePermissionGroups(u).length === 0">
-                <div class="p-1 rounded-md bg-erp-surface border border-erp-border text-erp-text-muted shrink-0 mt-0.5">
-                  <svg aria-hidden="true" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
-                  </svg>
-                </div>
-                <div class="flex-1 text-xs">
-                  <p class="text-erp-text-muted font-medium mb-0.5" *ngIf="u.role === 'ADMINISTRADOR'">
-                    Sin matriz de permisos específicos (acceso según rol general).
-                  </p>
-                  <p class="text-[11px] text-erp-text-muted mb-0" *ngIf="u.role === 'ADMINISTRADOR'">
-                    El usuario posee facultades directivas integrales para registrar pesajes, autorizar liquidaciones, crear almacenes y modificar parámetros de sistema.
-                  </p>
-
-                  <p class="text-erp-text-muted font-medium mb-0.5" *ngIf="u.role !== 'ADMINISTRADOR'">
-                    Sin permisos operativos activos asignados actualmente.
-                  </p>
-
-                  <!-- Badges de permisos principales concedidos al Administrador -->
-                  <div class="flex flex-wrap gap-1.5 mt-2.5" *ngIf="u.role === 'ADMINISTRADOR'">
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-erp-surface border border-erp-border text-erp-text">
-                      <svg aria-hidden="true" class="w-3 h-3 text-erp-success" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                      Super-Admin Balanza
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-erp-surface border border-erp-border text-erp-text">
-                      <svg aria-hidden="true" class="w-3 h-3 text-erp-success" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                      Liquidación Comercial
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-erp-surface border border-erp-border text-erp-text">
-                      <svg aria-hidden="true" class="w-3 h-3 text-erp-success" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                      Gestión Integral
-                    </span>
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-erp-surface border border-erp-border text-erp-text">
-                      <svg aria-hidden="true" class="w-3 h-3 text-erp-success" fill="currentColor" viewBox="0 0 20 20"><path clip-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" fill-rule="evenodd"></path></svg>
-                      Auditoría de Registros
-                    </span>
-                  </div>
-                </div>
+              <div class="permission-summary">
+                <div><strong>{{ permissionCount() }} módulos habilitados</strong><p>{{ u.role === 'ADMINISTRADOR' ? 'Acceso por rol Administrador. Incluye los módulos del catálogo, sin requerir asignaciones individuales.' : 'Permisos activos asignados a tu usuario. Esta información es de solo lectura.' }}</p></div>
+                <div class="permission-search"><label class="erp-label" for="profile-permission-search">Buscar módulo</label><input class="erp-input" id="profile-permission-search" type="search" placeholder="Nombre del módulo o sección" [ngModel]="permissionSearch()" (ngModelChange)="permissionSearch.set($event)"></div>
               </div>
-
-              <!-- Listado de Permisos Activos agrupados (Solo lectura con diseño exacto a asignación) -->
-              <div *ngIf="getActivePermissionGroups(u).length > 0" class="space-y-3">
-                <div *ngFor="let group of getActivePermissionGroups(u)" class="profile-table-scroll border border-erp-border rounded-lg">
-                  <!-- Header del Grupo -->
-                  <div class="px-3 py-2 profile-group-heading flex flex-wrap justify-between items-center gap-2">
-                    <div class="flex items-center gap-2">
-                      <i class="fa-solid {{ group.icon }} text-erp-text-inverse text-xs"></i>
-                      <span class="text-erp-text-inverse font-bold text-xs">{{ group.name }}</span>
-                      <span class="badge bg-erp-text-inverse/20 text-erp-text-inverse ms-2 text-[10px] px-1.5 py-0.5 rounded">
-                        {{ group.permissions.length }} {{ group.permissions.length === 1 ? 'módulo activo' : 'módulos activos' }}
-                      </span>
-                    </div>
+              <p *ngIf="!permissionCount()" class="permission-empty" role="status">No tienes permisos operativos activos asignados. Solicita su habilitación a Administración.</p>
+              <p *ngIf="permissionCount() && !filteredPermissionGroups().length" class="permission-empty" role="status">No hay módulos que coincidan con la búsqueda.</p>
+              <div class="permission-groups">
+                <section *ngFor="let group of filteredPermissionGroups()" class="permission-group">
+                  <h4 class="permission-group-heading"><i [class]="'fa-solid ' + group.icon" aria-hidden="true"></i><span>{{ group.name }}</span><span class="permission-group-count">{{ group.permissions.length }} módulos</span></h4>
+                  <div class="profile-table-scroll" tabindex="0" role="region" [attr.aria-label]="'Permisos de ' + group.name">
+                    <table class="permission-table">
+                      <caption class="sr-only">Módulos y acciones habilitadas de {{ group.name }}</caption>
+                      <thead><tr><th scope="col">Módulo</th><th *ngFor="let action of permissionActions" scope="col">{{ action.label }}</th></tr></thead>
+                      <tbody><tr *ngFor="let p of group.permissions"><th scope="row">{{ permissionLabel(p.module) }}<small *ngIf="u.role === 'ADMINISTRADOR'">Acceso por rol</small></th><td *ngFor="let action of permissionActions"><span class="permission-state" [class.permission-state--granted]="p[action.key]" [attr.aria-label]="p[action.key] ? 'Permitido' : 'No permitido'" [attr.title]="action.label + ': ' + (p[action.key] ? 'permitido' : 'no permitido')"><i [class]="p[action.key] ? 'fa-solid fa-check' : 'fa-solid fa-minus'" aria-hidden="true"></i><span class="sr-only">{{ p[action.key] ? 'Sí' : 'No' }}</span></span></td></tr></tbody>
+                    </table>
                   </div>
-
-                  <!-- Tabla de Módulos Activos (Solo Lectura) -->
-                  <table class="min-w-full divide-y divide-erp-border text-xs text-left mb-0">
-                    <thead class="erp-table-header">
-                      <tr>
-                        <th class="py-2 px-3 font-bold" style="min-width: 180px;">Módulo</th>
-                        <th class="py-2 px-2 font-bold text-center">Ver</th>
-                        <th class="py-2 px-2 font-bold text-center">Crear</th>
-                        <th class="py-2 px-2 font-bold text-center">Modificar</th>
-                        <th class="py-2 px-2 font-bold text-center">Eliminar</th>
-                        <th class="py-2 px-2 font-bold text-center">Reporte</th>
-                      </tr>
-                    </thead>
-                    <tbody class="divide-y divide-erp-border-subtle bg-erp-surface font-medium text-erp-text">
-                      <tr class="hover:bg-erp-bg transition-colors" *ngFor="let p of group.permissions">
-                        <td class="py-2 px-3">
-                          <span class="font-bold text-erp-text">{{ permissionLabel(p.module) }}</span>
-                        </td>
-
-                        <!-- Ver -->
-                        <td class="py-2 px-2 text-center">
-                          <span class="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-erp-success" *ngIf="p.view">
-                            <i class="fa-solid fa-eye text-erp-success"></i>
-                          </span>
-                          <span class="text-erp-text-muted/70" *ngIf="!p.view">
-                            <i class="fa-solid fa-xmark text-erp-text-muted/70 text-[10px]"></i>
-                          </span>
-                        </td>
-
-                        <!-- Crear -->
-                        <td class="py-2 px-2 text-center">
-                          <span class="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-erp-info" *ngIf="p.create">
-                            <i class="fa-solid fa-circle-plus text-erp-info"></i>
-                          </span>
-                          <span class="text-erp-text-muted/70" *ngIf="!p.create">
-                            <i class="fa-solid fa-xmark text-erp-text-muted/70 text-[10px]"></i>
-                          </span>
-                        </td>
-
-                        <!-- Modificar -->
-                        <td class="py-2 px-2 text-center">
-                          <span class="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-erp-warning" *ngIf="p.update">
-                            <i class="fa-solid fa-edit text-erp-warning"></i>
-                          </span>
-                          <span class="text-erp-text-muted/70" *ngIf="!p.update">
-                            <i class="fa-solid fa-xmark text-erp-text-muted/70 text-[10px]"></i>
-                          </span>
-                        </td>
-
-                        <!-- Eliminar -->
-                        <td class="py-2 px-2 text-center">
-                          <span class="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-erp-danger" *ngIf="p.delete">
-                            <i class="fa-solid fa-trash-can text-erp-danger"></i>
-                          </span>
-                          <span class="text-erp-text-muted/70" *ngIf="!p.delete">
-                            <i class="fa-solid fa-xmark text-erp-text-muted/70 text-[10px]"></i>
-                          </span>
-                        </td>
-
-                        <!-- Reporte -->
-                        <td class="py-2 px-2 text-center">
-                          <span class="inline-flex items-center justify-center gap-1 text-[11px] font-bold text-erp-text-muted" *ngIf="p.reports">
-                            <i class="fa-solid fa-file-pdf text-erp-text-muted"></i>
-                          </span>
-                          <span class="text-erp-text-muted/70" *ngIf="!p.reports">
-                            <i class="fa-solid fa-xmark text-erp-text-muted/70 text-[10px]"></i>
-                          </span>
-                        </td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
+                </section>
               </div>
 
             </div>

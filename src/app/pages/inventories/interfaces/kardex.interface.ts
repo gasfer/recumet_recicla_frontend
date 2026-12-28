@@ -20,6 +20,7 @@ export interface Kardexes {
         quantity_input: number | string;
         quantity_output: number | string;
         quantity_saldo: number | string | Record<string, number>;
+        quantity_saldo_by_unit?: Record<string, number>;
         quantity_saldo_mp?: Record<string, number>;
         quantity_saldo_pt?: Record<string, number>;
     };
@@ -33,7 +34,8 @@ export interface Kardexes {
     sucursalTotals?: {
         [sucursalId: string]: {
             name: string;
-            quantity_saldo: Record<string, number>;
+            quantity_saldo: number | string | Record<string, number>;
+            quantity_saldo_by_unit?: Record<string, number>;
             quantity_saldo_mp: Record<string, number>;
             quantity_saldo_pt: Record<string, number>;
             quantity_saldo_text?: string;

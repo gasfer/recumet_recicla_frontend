@@ -7,7 +7,7 @@
   --cp:          var(--color-action-primary);
   --cp-dark:     var(--color-action-primary-hover);
   --cp-light:    var(--color-success-light);
-  --cp-rgb:      0, 169, 107;
+  --cp-rgb:      0, 184, 117;
 
   --income:      var(--color-success);
   --income-bg:   var(--color-success-light);

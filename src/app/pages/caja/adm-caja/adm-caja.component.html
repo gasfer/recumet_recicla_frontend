@@ -106,17 +106,17 @@
           <strong>{{ account.name }}</strong>
           <span>{{ account.currency }}</span>
         </div>
-        <strong class="caja-account-card__balance">{{ account.expected_amount | number:'1.2-2' }} {{ account.currency }}</strong>
+        <strong class="caja-account-card__balance">{{ account.expected_amount | number:decimalFormat.moneyDigitsInfo }} {{ account.currency }}</strong>
         <div class="caja-account-card__detail">
-          <span>Inicial: {{ account.opening_amount | number:'1.2-2' }}</span>
-          <span class="caja-account-card__in">Ingresos +{{ account.inflows | number:'1.2-2' }}</span>
-          <span class="caja-account-card__out">Egresos −{{ account.outflows | number:'1.2-2' }}</span>
+          <span>Inicial: {{ account.opening_amount | number:decimalFormat.moneyDigitsInfo }}</span>
+          <span class="caja-account-card__in">Ingresos +{{ account.inflows | number:decimalFormat.digitsInfo }}</span>
+          <span class="caja-account-card__out">Egresos −{{ account.outflows | number:decimalFormat.digitsInfo }}</span>
         </div>
       </article>
       <article class="caja-account-card caja-account-card--total" *ngFor="let total of currencyTotals()" [class.caja-account-card--locked]="!isCajaOpen()" [attr.aria-disabled]="!isCajaOpen()">
         <div class="caja-account-card__heading"><i class="fa-solid fa-scale-balanced"></i><strong>Consolidado {{ total.currency }}</strong></div>
-        <strong class="caja-account-card__balance">{{ total.expected_amount | number:'1.2-2' }} {{ total.currency }}</strong>
-        <div class="caja-account-card__detail"><span>Inicial: {{ total.opening_amount | number:'1.2-2' }}</span><span class="caja-account-card__in">Ingresos +{{ total.inflows | number:'1.2-2' }}</span><span class="caja-account-card__out">Egresos −{{ total.outflows | number:'1.2-2' }}</span></div>
+        <strong class="caja-account-card__balance">{{ total.expected_amount | number:decimalFormat.moneyDigitsInfo }} {{ total.currency }}</strong>
+        <div class="caja-account-card__detail"><span>Inicial: {{ total.opening_amount | number:decimalFormat.moneyDigitsInfo }}</span><span class="caja-account-card__in">Ingresos +{{ total.inflows | number:decimalFormat.moneyDigitsInfo }}</span><span class="caja-account-card__out">Egresos −{{ total.outflows | number:decimalFormat.moneyDigitsInfo }}</span></div>
       </article>
       <p class="caja-account-summary__empty" *ngIf="!accountSummary().length">No hay cuentas activas configuradas para esta sucursal.</p>
     </section>

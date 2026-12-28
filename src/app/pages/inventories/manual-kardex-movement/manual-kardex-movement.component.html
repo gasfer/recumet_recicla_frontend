@@ -2,7 +2,7 @@
   <section class="rounded-xl border border-erp-border bg-erp-surface p-5 shadow-sm">
     <header class="mb-5">
       <h1 class="text-xl font-medium text-erp-text">Movimiento manual de Kardex</h1>
-      <p class="mt-1 text-sm text-erp-text-muted">Registre el conteo físico verificado. El ajuste se calcula y registra conjuntamente en Stock y Kardex.</p>
+      <p class="mt-1 text-sm text-erp-text-muted">Registre un ingreso que sume o una salida que reste al producto seleccionado. El movimiento actualiza Stock y Kardex y guarda su historial.</p>
     </header>
 
     <form [formGroup]="form" (ngSubmit)="submit()" class="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -20,10 +20,17 @@
           <ng-template pTemplate="selectedItem" let-product>{{ product?.cod }} · {{ product?.name }}</ng-template>
         </p-dropdown>
       </div>
-      <div class="erp-field">
-        <label class="erp-label required" for="manual-quantity">Cantidad física verificada</label>
-        <p-inputNumber inputId="manual-quantity" class="erp-input w-full" formControlName="physical_quantity" mode="decimal"
-          [min]="0" [minFractionDigits]="4" [maxFractionDigits]="4"></p-inputNumber>
+      <div class="erp-field min-w-0">
+        <label class="erp-label required" for="manual-direction">Tipo de movimiento</label>
+        <p-dropdown inputId="manual-direction" class="erp-input w-full" [options]="movementTypes"
+          optionLabel="label" optionValue="value" formControlName="direction" appendTo="body"></p-dropdown>
+      </div>
+      <div class="erp-field min-w-0">
+        <label class="erp-label required" for="manual-quantity">Cantidad a mover</label>
+        <p-inputNumber inputId="manual-quantity" class="erp-input w-full" formControlName="quantity" mode="decimal"
+          [min]="minimumQuantity" [minFractionDigits]="0" [maxFractionDigits]="quantityDecimals"></p-inputNumber>
+        <small class="text-erp-text-muted">{{ form.value.direction === 'OUTPUT' ? 'Se restará' : 'Se sumará' }} esta cantidad en {{ unitLabel }}.</small>
+        <small *ngIf="form.controls.quantity.touched && (form.controls.quantity.invalid || !validQuantity)" class="text-erp-danger" role="alert">Ingrese una cantidad mayor a cero con la precisión configurada.</small>
       </div>
       <div class="erp-field md:col-span-2">
         <label class="erp-label required" for="manual-reason">Motivo</label>
@@ -32,14 +39,17 @@
       </div>
       <div class="erp-field md:col-span-2"><label class="erp-label" for="manual-observations">Observaciones</label><textarea id="manual-observations" class="erp-input" formControlName="observations" maxlength="1000"></textarea></div>
       <div class="erp-section md:col-span-2" role="status">
-        <p>Saldo anterior: {{ balance() === null ? 'Seleccione producto y almacén' : balance() }}</p>
-        <ng-container *ngIf="balance() !== null && form.value.physical_quantity !== null">
-          <p>{{ adjustment >= 0 ? 'Ajuste por aumento' : 'Ajuste por disminución' }}: {{ adjustment | number:'1.0-4' }}</p>
-          <p>Saldo resultante: {{ form.value.physical_quantity | number:'1.0-4' }}</p>
+        <p *ngIf="balance() === null">Seleccione producto y almacén para consultar el saldo.</p>
+        <p *ngIf="balance() !== null">Saldo actual: {{ balance() | number:'1.0-4' }} {{ unitLabel }}</p>
+        <p *ngIf="balance() !== null && form.value.direction === 'OUTPUT'">Disponible para salida: {{ available() | number:'1.0-4' }} {{ unitLabel }}</p>
+        <ng-container *ngIf="resultingBalance !== null">
+          <p>{{ form.value.direction === 'OUTPUT' ? 'Salida' : 'Ingreso' }}: {{ form.value.direction === 'OUTPUT' ? '−' : '+' }}{{ form.value.quantity | number:'1.0-4' }} {{ unitLabel }}</p>
+          <p>Saldo resultante: {{ resultingBalance | number:'1.0-4' }} {{ unitLabel }}</p>
         </ng-container>
+        <p *ngIf="exceedsAvailable" class="text-erp-danger" role="alert">La salida supera la cantidad disponible. Revise las cantidades reservadas.</p>
       </div>
       <div class="flex justify-end md:col-span-2">
-        <p-button type="submit" label="Registrar movimiento" icon="fa-solid fa-check" [loading]="loading()" [disabled]="form.invalid || balance() === null || adjustment === 0"></p-button>
+        <p-button type="submit" [label]="actionLabel" [ariaLabel]="actionLabel" icon="fa-solid fa-check" [loading]="loading()" [disabled]="!canSubmit"></p-button>
       </div>
     </form>
   </section>

@@ -87,9 +87,8 @@ export class ModalSaveInputComponent implements OnInit {
   providerSuggestions = signal<Provider[]>([]);
   loadingProviderSearch = signal(false);
   totalSummary = computed(() =>
-    this.inputsService
-      .detailShopping()
-      .reduce((sum, product) => Number(sum) + Number(product.import), 0),
+    this.decimalFormat.total(this.inputsService
+      .detailShopping().map(product => product.import)),
   );
   @Input({ required: true }) id_storage: number | null = null;
 
@@ -566,7 +565,7 @@ export class ModalSaveInputComponent implements OnInit {
     'discount', and 'on_account'. */
     const sumas_total = this.formInput.get('sumas')?.value;
     const descuento = this.formInput.get('discount')?.value;
-    const total = Number(sumas_total) - Number(descuento);
+    const total = this.decimalFormat.roundToConfiguredDecimals(this.decimalFormat.subtract(sumas_total, descuento), 'money');
     this.formInput.get('total')?.setValue(total);
     /* The code is checking if the value of the 'on_account' form input is greater than the calculated 'total'
     value. If it is, then it sets the value of the 'on_account' form input to be equal to the

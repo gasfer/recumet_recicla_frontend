@@ -1,4 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
+import {  Component, inject, signal  } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { LazyLoadEvent, MenuItem } from 'primeng/api';
@@ -25,6 +26,7 @@ import { PdfDocumentActionsService } from 'src/app/core/services/pdf-document-ac
   styleUrls: ['./kardex-fisico.component.scss'],
 })
 export class KardexFisicoComponent {
+  readonly decimalFormat = inject(DecimalFormatService);
   readonly ALL_HISTORY = 'ALL_HISTORY';
   readonly PHYSICAL_SUMMARY = 'PHYSICAL_SUMMARY';
   fb = inject(FormBuilder);
@@ -655,7 +657,7 @@ const request$ = this.activeView() === this.ALL_HISTORY
 
   valuedAmount(row: ValuedKardexMovement, value: number | null | undefined): string {
     if (row.valuation?.status !== 'VALUED' || value === null || value === undefined) return 'SIN VALORAR';
-    return this.pipeNumber.transform(value, '1.2-2') || '0,00';
+    return this.decimalFormat.format(value);
   }
 
   movementIcon(row: ValuedKardexMovement): string {

@@ -1,8 +1,8 @@
 import { downloadBlobFile } from 'src/app/core/helpers/download-blob-file';
 import { Component, inject, OnInit, signal } from '@angular/core';
-import { FormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
+import { FormBuilder, UntypedFormArray, UntypedFormGroup, Validators } from '@angular/forms';
 import { ValidatorsService } from 'src/app/services/validators.service';
-import { TransfersService, ToleranceSettings } from '../services/transfers.service';
+import { TransfersService, ToleranceSettings, ToleranceQuantityRange } from '../services/transfers.service';
 import { SucursalesService } from '../../managements/services/sucursales.service';
 import { FormSearchTransfers, InfoStackItem, Transfer, Transfers, UpdateTransferToReceived } from '../interfaces/transfers.interface';
 import { Sucursal } from '../../managements/interfaces/sucursales.interface';
@@ -14,7 +14,7 @@ import { PdfDocumentActionsService } from 'src/app/core/services/pdf-document-ac
 import { TransferReviewService } from 'src/app/services/transfer-review.service';
 import { ActivatedRoute } from '@angular/router';
 import { getSucursalBadgeStyle } from 'src/app/core/utils/sucursal-badge.util';
-import { canCancelReception, isTransferCancellationAdministrator, receptionCancellationMessage } from '../utils/transfer-cancellation-actions.util';
+import { transferShippingStatus, canCancelReception, isTransferCancellationAdministrator, receptionCancellationMessage } from '../utils/transfer-cancellation-actions.util';
 import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { finalize } from 'rxjs';
 import { ProductsService } from '../../inventories/services/products.service';
@@ -40,12 +40,15 @@ export class QueryReceptionsComponent implements OnInit {
   private remoteToleranceProducts: ToleranceSettings['products'] | null = null;
   private toleranceCatalogRequest = 0;
   mixedToleranceRules = false;
+  rulesBusy = false;
+  ruleSavedMessage = '';
   rulesOpen = false;
   settings?: ToleranceSettings;
   ruleForm = this.fb.group({
     product_ids: [[] as number[]], category_ids: [[] as number[]], id_unit: [null as number|null],
     shortage: [1, Validators.required], surplus: [1, Validators.required], minimum: [0, Validators.required],
     maximum: [null as number|null],
+    quantity_ranges: this.fb.array<UntypedFormGroup>([]),
   });
 
   get toleranceProducts() {
@@ -105,23 +108,33 @@ export class QueryReceptionsComponent implements OnInit {
       const rule = this.settings?.rules.find(row => row.id_product === scope.id_product &&
         row.id_category === scope.id_category && row.id_unit === scope.id_unit);
       return { shortage: Number(rule?.shortage ?? 1), surplus: Number(rule?.surplus ?? 1),
-        minimum: Number(rule?.minimum ?? 0), maximum: rule?.maximum == null ? null : Number(rule.maximum) };
+        minimum: Number(rule?.minimum ?? 0), maximum: rule?.maximum == null ? null : Number(rule.maximum), quantity_ranges: rule?.quantity_ranges || [] };
     });
     this.mixedToleranceRules = values.some(value => JSON.stringify(value) !== JSON.stringify(values[0]));
-    this.ruleForm.patchValue(this.mixedToleranceRules ? { shortage: 1, surplus: 1, minimum: 0, maximum: null } : values[0]);
+    const selected = this.mixedToleranceRules ? { shortage: 1, surplus: 1, minimum: 0, maximum: null, quantity_ranges: [] } : values[0];
+    this.quantityRanges.clear();
+    selected.quantity_ranges.forEach(range => this.addQuantityRange(range));
+    this.ruleForm.patchValue(selected);
   }
 
   manageRules(action: 'open'|'save'|'remove') {
+    if (this.rulesBusy || (action === 'save' && this.rangesError)) return;
     if (action !== 'open' && (this.ruleForm.invalid || this.toleranceProductsLoading || this.toleranceProductsError)) return;
     const { product_ids, category_ids, ...values } = this.ruleForm.getRawValue();
     const scopes = this.toleranceScopes();
+    if (action === 'save' && values.quantity_ranges.length && !this.settings?.supports_quantity_ranges) {
+      Swal.fire('Actualice el backend', 'La API debe admitir rangos de cantidad antes de guardar esta regla.', 'warning');
+      return;
+    }
     if (action !== 'open' && scopes.length > 1 && !this.settings?.supports_scope_batch) {
       Swal.fire('Actualice el backend', 'La API conectada todavía no admite guardar varias reglas a la vez. Puede consultar la selección o editar una regla individual.', 'warning');
       return;
     }
     const body = action === 'open' ? undefined : { ...values,
       ...(this.settings?.supports_scope_batch ? { scopes } : scopes[0]), remove: action === 'remove' };
-    this.transfersService.toleranceSettings(body).subscribe({
+    this.rulesBusy = true;
+    this.ruleSavedMessage = '';
+    this.transfersService.toleranceSettings(body).pipe(finalize(() => this.rulesBusy = false)).subscribe({
       next: data => {
         this.settings = { ...data, products: data.products.map(product => ({ ...product, id: Number(product.id),
           id_category: product.id_category == null ? product.id_category : Number(product.id_category) })),
@@ -129,10 +142,57 @@ export class QueryReceptionsComponent implements OnInit {
         this.rulesOpen = true;
         if (action === 'open') this.onToleranceCategoryChange();
         else this.selectRule();
-        if (body) Swal.fire('Tolerancias actualizadas', scopes.length + ' regla(s) procesada(s). Se aplicarán a las próximas confirmaciones.', 'success');
+        if (body) this.ruleSavedMessage = scopes.length + (action === 'remove' ? ' regla(s) quitada(s).' : ' regla(s) guardada(s). Se aplicarán a las próximas confirmaciones.');
       },
       error: () => Swal.fire('No se pudo procesar la regla', 'Revise los porcentajes y límites. Los límites absolutos requieren unidad.', 'error')
     });
+  }
+
+  get quantityRanges(): UntypedFormArray { return this.ruleForm.controls.quantity_ranges; }
+
+  addQuantityRange(range?: ToleranceQuantityRange) {
+    const previous = this.quantityRanges.at(this.quantityRanges.length - 1)?.value;
+    this.quantityRanges.push(this.fb.group({
+      from: [range?.from ?? previous?.to ?? 0, [Validators.required, Validators.min(0)]],
+      to: [range ? range.to : null, Validators.min(0)],
+      shortage: [range?.shortage ?? 1, [Validators.required, Validators.min(0), Validators.max(100)]],
+      surplus: [range?.surplus ?? 1, [Validators.required, Validators.min(0), Validators.max(100)]],
+    }));
+  }
+
+  get rangesError(): string {
+    const ranges: ToleranceQuantityRange[] = this.quantityRanges.getRawValue();
+    if (ranges.length && !this.ruleForm.controls.id_unit.value) return 'Seleccione la unidad de los rangos.';
+    if (ranges.length > 100) return 'Se permiten hasta 100 rangos por regla.';
+    for (let index = 0; index < ranges.length; index++) {
+      const range = ranges[index];
+      if (range.to != null && range.to <= range.from) return 'Hasta debe ser mayor que Desde.';
+      if (index && (ranges[index - 1].to == null || range.from < Number(ranges[index - 1].to))) return 'Ordene los rangos sin superponerlos. Cierre el rango anterior antes de agregar otro.';
+    }
+    return '';
+  }
+
+  ruleScopeLabel(rule: ToleranceSettings['rules'][number]): string {
+    if (rule.id_product) return this.settings?.products.find(row => row.id === rule.id_product)?.name || 'Producto #' + rule.id_product;
+    if (rule.id_category) return 'Categoría: ' + (this.settings?.categories.find(row => row.id === rule.id_category)?.name || rule.id_category);
+    return 'Regla general';
+  }
+
+  ruleUnitLabel(id: number | null): string {
+    return this.settings?.units.find(row => Number(row.id) === Number(id))?.name || 'Todas';
+  }
+
+  editSavedRule(rule: ToleranceSettings['rules'][number]) {
+    this.ruleForm.patchValue({ product_ids: rule.id_product ? [rule.id_product] : [],
+      category_ids: rule.id_category ? [rule.id_category] : [], id_unit: rule.id_unit });
+    this.selectRule();
+    this.ruleSavedMessage = 'Regla cargada para editar.';
+  }
+
+  removeSavedRule(rule: ToleranceSettings['rules'][number]) {
+    if (this.rulesBusy) return;
+    this.editSavedRule(rule);
+    this.manageRules('remove');
   }
 
   loading         = signal(false);
@@ -255,6 +315,7 @@ export class QueryReceptionsComponent implements OnInit {
           transfer.transferred_weight = this.transferredWeight(transfer);
           transfer.review_note_cards = this.reviewNoteCards(transfer);
           transfer.weighing_label = transfer.weighing?.action === 'DRAFT' ? 'Pesaje en edición' : transfer.weighing ? 'Pendiente de pesaje' : 'En tránsito';
+          transfer.shipping_status_label = transferShippingStatus(transfer);
           transfer.options = transfer.status == 'PENDING'  ? [
             {
               label:'',icon:transfer.weighing ? 'fa-solid fa-scale-balanced' : 'fa-solid fa-truck-ramp-box',
@@ -385,6 +446,7 @@ export class QueryReceptionsComponent implements OnInit {
   }
 
   cancelReception(transfer: Transfer): void {
+    if (!canCancelReception(transfer)) return;
     Swal.fire({
       title: `Anular recepción ${transfer.cod}`,
       text: 'Se revertirán la recepción y sus conciliaciones completadas. El traslado volverá a pendiente.',
@@ -539,7 +601,8 @@ export class QueryReceptionsComponent implements OnInit {
 
   setColsStatusPending() {
     this.cols.set([{ field: 'cod', header: 'Código' , style:'min-width:100px;max-width:100px;', tooltip: true},
-        { field: 'weighing_label', header: 'Estado', isText: true, activeSortable: false, style:'min-width:140px;' },
+      { field: 'weighing_label', header: 'Pesaje', isText: true, activeSortable: false, style:'min-width:140px;' },
+
       { field: 'date_send', header: 'Fecha de envío' , style:'min-width:110px;max-width:150px;', tooltip: true, isDate: true},
       { field: 'user_send.full_names', header: 'Usuario de envío' , style:'min-width:110px;max-width:110px;', tooltip: true, isText:true},
       { field: 'total', header: 'Monto Bs' , style:'min-width:100px;max-width:100px;text-align: center;', tooltip: true, isTag: true,
@@ -549,6 +612,7 @@ export class QueryReceptionsComponent implements OnInit {
       },
       { field: `sucursal_send.name`, header: 'Sucursal de origen' , style:'min-width:150px;max-width:200px;', tooltip: true, isSucursalBadge: true },
       { field: 'observations_send', header: 'Observación de envío' , style:'min-width:100px;max-width:150px;', tooltip: true, isText: true},
+      { field: 'shipping_status_label', header: 'Estado de envío', isText: true, activeSortable: false, style: 'min-width:180px;' },
       { field: 'options', header: 'Opciones', style:'min-width:120px;max-width:120px', isButton:true, activeSortable: false }
     ]);
   }
@@ -564,6 +628,7 @@ export class QueryReceptionsComponent implements OnInit {
         tagIcon: () => ''
       },
       ...(this.isInconclusiveMode ? [{ field: 'review_note_cards', header: 'NTR y diferencias', style:'min-width:265px;max-width:330px;', isReviewNotes: true, activeSortable: false }] : [{ field: 'pending_review_items', header: 'Pendientes', style:'min-width:90px;max-width:100px;text-align:center;', tooltip: true}]),
+      { field: 'shipping_status_label', header: 'Estado de envío', isText: true, activeSortable: false, style: 'min-width:180px;' },
       { field: 'options', header: 'Opciones', style:'min-width:180px;max-width:180px', isButton:true, activeSortable: false }
     ]);
   }
@@ -583,9 +648,7 @@ export class QueryReceptionsComponent implements OnInit {
   }
 
   private transferredWeight(transfer: Transfer): InfoStackItem[] {
-    const kilograms = Number(transfer.total_quantity || 0) || transfer.detailsTransfers.reduce((total, detail) => total + Number(detail.quantity || 0), 0);
-    const formatted = this.decimalFormat.format(kilograms) || '0';
-    return [{ icon: 'fa-solid fa-weight-hanging', label: 'Trasladado', value: kilograms >= 1000 ? `${formatted} kg · ${this.decimalFormat.format(kilograms / 1000)} t` : `${formatted} kg`, tone: 'warning' }];
+    return [{ icon: 'fa-solid fa-weight-hanging', label: 'Trasladado por unidad', value: this.decimalFormat.quantityText(transfer.detailsTransfers), tone: 'warning' }];
   }
 
   private reviewNoteCards(transfer: Transfer): NonNullable<Transfer['review_note_cards']> {

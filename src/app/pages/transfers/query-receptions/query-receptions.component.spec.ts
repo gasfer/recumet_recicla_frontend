@@ -222,4 +222,56 @@ describe('QueryReceptionsComponent cancellation actions', () => {
     const save=jasmine.createSpy();component.transfersService.toleranceSettings=save;
     component.manageRules('save');expect(save).not.toHaveBeenCalled();
   });
+
+  it('carga rangos guardados para editar y valida superposiciones', () => {
+    setToleranceCatalog();
+    const rule = component.settings!.rules[0];
+    rule.id_unit = 1;
+    rule.quantity_ranges = [{ from: 0, to: 1000, shortage: 1, surplus: 1 }, { from: 1000, to: 5000, shortage: 1.2, surplus: 1.2 }];
+    component.editSavedRule(rule);
+    expect(component.quantityRanges.length).toBe(2);
+    expect(component.rangesError).toBe('');
+    component.quantityRanges.at(1).patchValue({ from: 999 });
+    expect(component.rangesError).toContain('sin superponerlos');
+  });
+
+  it('guarda rangos y mantiene la lista visible en el mismo modal', () => {
+    setToleranceCatalog();
+    component.settings!.supports_quantity_ranges = true;
+    component.ruleForm.patchValue({ product_ids: [10], id_unit: 1 });
+    component.addQuantityRange({ from: 0, to: 1000, shortage: 1, surplus: 1 });
+    const response = { ...component.settings!, rules: [{ ...component.settings!.rules[0], id_unit: 1,
+      quantity_ranges: [{ from: 0, to: 1000, shortage: 1, surplus: 1 }] }] };
+    const save = jasmine.createSpy().and.returnValue(of(response));
+    component.transfersService.toleranceSettings = save;
+    component.manageRules('save');
+    expect(save.calls.mostRecent().args[0].quantity_ranges.length).toBe(1);
+    expect(component.settings!.rules.length).toBe(1);
+    expect(component.rulesOpen).toBeTrue();
+    expect(component.ruleSavedMessage).toContain('guardada');
+    expect(component.rulesBusy).toBeFalse();
+  });
+
+  it('quita sólo la regla de la fila aunque el formulario esté editando otro producto', () => {
+    setToleranceCatalog();
+    const rule = component.settings!.rules[0];
+    component.ruleForm.patchValue({ product_ids: [20] });
+    const save = jasmine.createSpy().and.returnValue(of({ ...component.settings!, rules: [] }));
+    component.transfersService.toleranceSettings = save;
+    component.removeSavedRule(rule);
+    expect(save.calls.mostRecent().args[0].scopes).toEqual([{ id_product: 10, id_category: null, id_unit: null }]);
+    expect(save.calls.mostRecent().args[0].remove).toBeTrue();
+    expect(component.settings!.rules.length).toBe(0);
+    expect(component.rulesOpen).toBeTrue();
+  });
+
+  it('exige unidad para rangos y permite decimales en sus límites', () => {
+    setToleranceCatalog();
+    component.addQuantityRange({ from: 0, to: 1000.5, shortage: 1.2, surplus: 1 });
+    expect(component.rangesError).toContain('unidad');
+    component.ruleForm.patchValue({ id_unit: 1 });
+    expect(component.rangesError).toBe('');
+    component.addQuantityRange({ from: 1000.5, to: 5000, shortage: 1.5, surplus: 1.5 });
+    expect(component.rangesError).toBe('');
+  });
 });

@@ -48,8 +48,8 @@
                     [disabled]="isWeighingOperator()"
                     [locale]="decimalFormat.locale"
                     mode="decimal"
-                    [minFractionDigits]="decimalFormat.decimals()"
-                    [maxFractionDigits]="decimalFormat.decimals()"
+                    [minFractionDigits]="decimalFormat.priceDecimals()"
+                    [maxFractionDigits]="decimalFormat.priceDecimals()"
                     [showButtons]="true"
                     decrementButtonClass="p-button-secondary"
                     incrementButtonClass="p-button-primary"
@@ -63,7 +63,7 @@
                 </p-inputNumber>
             </td>
             <td class="app-u-min-width-110px-365391b app-u-max-width-150px-7eba571 font-bold text-erp-text">
-                {{ product.import | number:decimalFormat.digitsInfo}}
+                {{ product.import | number:decimalFormat.moneyDigitsInfo}}
             </td>
             <td class="text-center app-u-min-width-60px-71f5ad8 app-u-max-width-60px-d4de838">
                 <button *ngIf="!isLatePriceCorrection()" type="button" aria-label="Quitar producto"
@@ -79,10 +79,10 @@
         <tr class="purchase-column-totals">
             <th class="text-left text-erp-text py-2">SUMAS</th>
             <th class="text-center text-erp-text py-2">
-                <span class="font-bold whitespace-nowrap">{{ totalQuantitySummary() | number:decimalFormat.digitsInfo }} kg</span>
+                <span class="font-bold whitespace-nowrap">{{ quantityText() }}</span>
             </th>
             <th class="text-center text-erp-text py-2">
-                <span class="font-bold whitespace-nowrap">{{ totalCostSummary() | number:decimalFormat.digitsInfo }}</span>
+                <span class="font-bold whitespace-nowrap">{{ totalCostSummary() | number:decimalFormat.priceDigitsInfo }}</span>
             </th>
             <th class="text-right text-erp-text py-2"></th>
             <th></th>
@@ -92,7 +92,7 @@
                 <span class="text-base font-bold">TOTAL COMPRA:</span>
             </th>
             <th class="text-right text-erp-success py-2">
-                <span class="text-lg font-bold">{{ totalSummary() | number:decimalFormat.digitsInfo }}</span>
+                <span class="text-lg font-bold">{{ totalSummary() | number:decimalFormat.moneyDigitsInfo }}</span>
             </th>
             <th></th>
         </tr>

@@ -7,7 +7,11 @@
   /* Colores base de marca y acciones. */
   --color-primary-rgb: 0 184 117;
   --color-primary: rgb(var(--color-primary-rgb));
-  --color-primary-deep: #00b875;
+  --color-primary-deep: var(--color-primary);
+  --color-on-brand: #0f172a;
+  --color-shortcut-icon: var(--color-text);
+  --color-shortcut-icon-bg: var(--color-surface-secondary);
+  --color-shortcut-hover: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
   --color-info-rgb: 100 116 139;
   --color-info: rgb(var(--color-info-rgb));
   --color-warning-rgb: 245 158 11;
@@ -40,13 +44,13 @@
   --color-table-header-text: var(--color-text);
   --color-table-sort: #94a3b8;
   --color-white: #ffffff;
-  --color-primary-hover: color-mix(in srgb, var(--color-primary) 86%, black);
+  --color-primary-hover: var(--color-primary);
   --color-primary-hover-rgb: var(--color-primary-rgb);
-  --color-primary-active: color-mix(in srgb, var(--color-primary) 74%, black);
+  --color-primary-active: var(--color-primary);
   --color-success: var(--color-primary);
   --color-action-primary: var(--color-primary-deep);
-  --color-action-primary-hover: color-mix(in srgb, var(--color-primary-deep) 86%, black);
-  --color-action-primary-active: color-mix(in srgb, var(--color-primary-deep) 74%, black);
+  --color-action-primary-hover: var(--color-primary);
+  --color-action-primary-active: var(--color-primary);
   --color-action-primary-text: var(--color-white);
   --color-action-secondary: #ffffff;
   --color-action-secondary-hover: #f8fafc;
@@ -182,6 +186,9 @@ body[data-bs-theme='light'] {
 
 body[data-bs-theme='dark'] {
   color-scheme: dark;
+  --color-shortcut-icon: var(--color-text);
+  --color-shortcut-icon-bg: var(--color-surface-secondary);
+  --color-shortcut-hover: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
   --color-table-header: var(--color-surface);
   --color-table-header-text: var(--color-text);
   --shadow-control: 0 1px 2px rgb(0 0 0 / 18%);
@@ -204,7 +211,7 @@ body[data-bs-theme='dark'] {
   --color-accent-orange-light: color-mix(in srgb, var(--color-accent-orange) 23%, var(--color-surface));
   --color-accent-cyan-light: color-mix(in srgb, var(--color-accent-cyan) 23%, var(--color-surface));
   --color-accent-violet-text: color-mix(in srgb, var(--color-accent-violet) 58%, white);
-  --color-accent-teal-text: color-mix(in srgb, var(--color-primary) 58%, white);
+  --color-accent-teal-text: var(--color-primary);
   --color-accent-orange-text: color-mix(in srgb, var(--color-accent-orange) 58%, white);
   --color-accent-cyan-text: color-mix(in srgb, var(--color-accent-cyan) 58%, white);
   --color-control-disabled: #334155;
@@ -238,7 +245,7 @@ body[data-bs-theme='dark'] {
   --color-info-light: color-mix(in srgb, var(--color-info) 24%, var(--color-surface));
   --color-warning-light: color-mix(in srgb, var(--color-warning) 24%, var(--color-surface));
   --color-danger-light: color-mix(in srgb, var(--color-danger) 24%, var(--color-surface));
-  --color-success-text: color-mix(in srgb, var(--color-primary) 58%, white);
+  --color-success-text: var(--color-primary);
   --color-info-text: color-mix(in srgb, var(--color-info) 64%, white);
   --color-warning-text: color-mix(in srgb, var(--color-warning) 70%, white);
   --color-danger-text: color-mix(in srgb, var(--color-danger) 60%, white);

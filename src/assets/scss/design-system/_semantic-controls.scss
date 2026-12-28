@@ -216,3 +216,15 @@ body :is(#{$corporate-card-headings}) {
 body :is(#{$corporate-card-headings}) :is(h2, h3, h4, h5, h6, i, svg, span, strong) {
   color: inherit !important;
 }
+
+/* Los contadores claros conservan texto oscuro dentro de las bandas de marca. */
+body[data-bs-theme='light'] .erp-counter-chip,
+body[data-bs-theme='light'] :is(#{$corporate-card-headings}, .sales-catalog-header) .erp-counter-chip {
+  color: var(--color-text) !important;
+}
+
+/* Modern dashboard shortcuts retain their semantic icon on the brand fill. */
+body app-home .quick-link:is(:hover, :focus-visible) .shortcut-icon i { color: var(--shortcut-tone) !important; }
+body app-home .recumet-dashboard .quick-link:is(:hover, :focus-visible) > i { color: var(--color-on-brand) !important; }
+
+body app-home .dashboard-statistics .metric-icon i { color: var(--metric-tone) !important; }

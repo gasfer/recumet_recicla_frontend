@@ -808,7 +808,7 @@
           <div class="md:w-[25%] px-2 min-w-0 w-full"><small class="text-erp-text-muted">UNIDAD</small><div>{{ p.producto.unidad }}</div></div>
           <div *ngIf="p.esServicio" class="md:w-[25%] px-2 min-w-0 w-full">
             <small class="text-erp-text-muted">PRECIO SRV</small>
-            <div class="font-bold text-erp-info">Bs. {{ p.precioServicio | number:'1.2-2' }}</div>
+            <div class="font-bold text-erp-info">Bs. {{ p.precioServicio | number:decimalFormat.digitsInfo }}</div>
           </div>
         </div>
       </p-accordionTab>

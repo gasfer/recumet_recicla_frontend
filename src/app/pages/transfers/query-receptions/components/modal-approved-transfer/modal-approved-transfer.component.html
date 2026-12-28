@@ -165,21 +165,21 @@
                         <tr class="reception-approval-table__total">
                             <th scope="row">Totales</th>
                             <td class="text-center text-erp-text">
-                                {{ getTotalSent() | number:decimalFormat.digitsInfo }}
+                                {{ getTotalSent() | number:decimalFormat.moneyDigitsInfo }}
                             </td>
                             <td class="text-center text-erp-text">
-                                {{ getTotalReceived() | number:decimalFormat.digitsInfo }}
+                                {{ getTotalReceived() | number:decimalFormat.moneyDigitsInfo }}
                             </td>
                             <td></td>
                             <td class="text-center text-erp-text">
-                                {{ getTotalExcedente() | number:decimalFormat.digitsInfo }}
+                                {{ getTotalExcedente() | number:decimalFormat.moneyDigitsInfo }}
                             </td>
                             <td class="text-center text-erp-text">
-                                {{ getTotalFaltante() | number:decimalFormat.digitsInfo }}
+                                {{ getTotalFaltante() | number:decimalFormat.moneyDigitsInfo }}
                             </td>
                             <td class="text-center">
                                 <span [class]="getTotalDiffClass()">
-                                    {{ getTotalDiffPercentage() | number:decimalFormat.digitsInfo }}%
+                                    {{ getTotalDiffPercentage() | number:decimalFormat.moneyDigitsInfo }}%
                                 </span>
                             </td>
                         </tr>

@@ -1,7 +1,7 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
+import {  Component, DestroyRef, OnInit, inject, signal  } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
-import { DecimalPipe } from '@angular/common';
 import { MenuItem } from 'primeng/api';
 import { AuthService } from 'src/app/auth/auth.service';
 import * as moment from 'moment';
@@ -20,6 +20,7 @@ import { PdfDocumentActionsService } from 'src/app/core/services/pdf-document-ac
 
 @Component({ selector: 'app-purchase-report', templateUrl: './purchase-report.component.html', styleUrls: ['./purchase-report.component.scss'] })
 export class PurchaseReportComponent implements OnInit {
+  readonly decimalFormat = inject(DecimalFormatService);
   private fb = inject(FormBuilder);
   readonly validatorsService = inject(ValidatorsService);
   private inputsService = inject(InputsService);
@@ -42,7 +43,6 @@ export class PurchaseReportComponent implements OnInit {
   private paymentType = signal('');
   private status = signal('ACTIVE');
   private catalogRequestVersion = 0;
-  private readonly numberPipe = new DecimalPipe('en-US');
   readonly filterTypes = [{ name: 'Día', code: 'DAY' }, { name: 'Mes', code: 'MONTH' }, { name: 'Año', code: 'YEAR' }, { name: 'Rango', code: 'RANGE' }];
   form: UntypedFormGroup = this.fb.group({ filterBy: ['MONTH'], dates: [new Date(), Validators.required], id_sucursal: [[], Validators.required], id_storage: [[]], category_ids: [[]], id_products: [[]], id_type_provider: [''], id_provider: [''] });
   cols = signal<ColsTable[]>([
@@ -58,10 +58,10 @@ export class PurchaseReportComponent implements OnInit {
     { field: 'date_voucher', header: 'FECHA CMP.', style: 'min-width:115px;max-width:115px', tooltip: true, isDate: true },
     { field: 'provider.full_names', header: 'PROVEEDOR', style: 'min-width:170px;max-width:220px', tooltip: true, isText: true },
     { field: 'comments', header: 'OBSERVACIONES', style: 'min-width:170px;max-width:250px', tooltip: true, isText: true },
-    { field: 'total_quantity', header: 'CANTIDAD', style: 'min-width:100px;max-width:110px', tooltip: true, isTag: true, tagValue: (value: number) => this.numberPipe.transform(value, '1.2-2') || '0', tagColor: () => 'warning', tagIcon: () => 'fas fa-boxes-stacked' },
-    { field: 'kg_purchase_price', header: 'PRECIO COMPRA / KG', footer: 'TOTAL', style: 'min-width:130px;max-width:145px', tooltip: true, isTag: true, tagValue: (value: number | null) => value === null ? '—' : this.numberPipe.transform(value, '1.2-2') || '0', tagColor: () => 'success', tagIcon: () => 'fa-solid fa-scale-balanced', activeSortable: false },
-    { field: 'kg_total', header: 'TOTAL COMPRA KG', footer: '0', style: 'min-width:130px;max-width:145px', tooltip: true, isTag: true, tagValue: (value: number) => this.numberPipe.transform(value, '1.2-2') || '0', tagColor: () => 'primary', tagIcon: () => 'fa-solid fa-sack-dollar', activeSortable: false },
-    { field: 'total', header: 'TOTAL COMPRA', footer: '0', style: 'min-width:110px;max-width:120px', tooltip: true, isTag: true, tagValue: (value: number) => this.numberPipe.transform(value, '1.2-2') || '0', tagColor: () => 'primary', tagIcon: () => 'fa-solid fa-sack-dollar' },
+    { field: 'total_quantity', header: 'CANTIDAD', style: 'min-width:100px;max-width:110px', tooltip: true, isTag: true, tagValue: (value: number) => this.decimalFormat.format(value), tagColor: () => 'warning', tagIcon: () => 'fas fa-boxes-stacked' },
+    { field: 'kg_purchase_price', header: 'PRECIO COMPRA / KG', footer: 'TOTAL', style: 'min-width:130px;max-width:145px', tooltip: true, isTag: true, tagValue: (value: number | null) => value === null ? '—' : this.decimalFormat.format(value, 'price'), tagColor: () => 'success', tagIcon: () => 'fa-solid fa-scale-balanced', activeSortable: false },
+    { field: 'kg_total', header: 'TOTAL COMPRA KG', footer: '0', style: 'min-width:130px;max-width:145px', tooltip: true, isTag: true, tagValue: (value: number) => this.decimalFormat.format(value, 'money'), tagColor: () => 'primary', tagIcon: () => 'fa-solid fa-sack-dollar', activeSortable: false },
+    { field: 'total', header: 'TOTAL COMPRA', footer: '0', style: 'min-width:110px;max-width:120px', tooltip: true, isTag: true, tagValue: (value: number) => this.decimalFormat.format(value, 'money'), tagColor: () => 'primary', tagIcon: () => 'fa-solid fa-sack-dollar' },
     { field: 'type', header: 'TIPO', style: 'min-width:90px;max-width:90px', tooltip: true, isTag: true, tagValue: (value: string) => value, tagColor: (value: string) => value === 'CONTADO' ? 'primary' : 'success', tagIcon: () => 'fa-solid fa-sack-dollar' },
     { field: 'options', header: 'OPCIONES', style: 'min-width:90px;max-width:90px', isButton: true },
   ]);

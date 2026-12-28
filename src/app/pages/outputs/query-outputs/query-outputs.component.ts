@@ -1,5 +1,6 @@
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
 import { DecimalPipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import {  Component, computed, inject, signal  } from '@angular/core';
 import { FormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ValidatorsService } from 'src/app/services/validators.service';
 import { OutputService } from '../services/output.service';
@@ -22,6 +23,7 @@ import { downloadBlobFile } from 'src/app/core/helpers/download-blob-file';
   styleUrls: ['./query-outputs.component.scss']
 })
 export class QueryOutputsComponent {
+  readonly decimalFormat = inject(DecimalFormatService);
   fb                = inject(FormBuilder);
   validatorsService = inject(ValidatorsService);
   outputService     = inject(OutputService);

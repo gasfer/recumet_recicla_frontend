@@ -16,7 +16,7 @@ export class TableOutputDetailsComponent implements OnDestroy {
   validatorsService = inject(ValidatorsService);
   componentsService = inject(ComponentsService);
   decimalFormat     = inject(DecimalFormatService);
-  totalSummary      = computed(() => this.outputService.detailSale().reduce((sum, product) => Number(sum) + Number(product.import), 0));
+  totalSummary      = computed(() => this.decimalFormat.total(this.outputService.detailSale().map(product => product.import)));
   product_temp  = signal<Product|undefined>(undefined);
 
   ngOnDestroy(): void {
@@ -55,7 +55,7 @@ export class TableOutputDetailsComponent implements OnDestroy {
   updateQuantityProduct(event: any, product: Product) {
     if (event.value === null) return;
     product.quantity = event.value;
-    product.import = event.value * product.price_select!;
+    product.import = this.decimalFormat.multiply(event.value, product.price_select);
     this.outputService.updateDetailSale(product, true, true);
   }
 

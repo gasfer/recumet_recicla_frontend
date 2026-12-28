@@ -30,7 +30,7 @@ import {
   styleUrls: ['./providers.component.scss']
 })
 export class ProvidersComponent implements OnInit, OnDestroy {
-  private readonly decimalFormat = inject(DecimalFormatService);
+  public decimalFormat = inject(DecimalFormatService);
   readonly providerReportItems: MenuItem[] = [
     { label: 'Exportar proveedores', icon: 'fa-solid fa-file-excel', command: () => this.exportProviderMasterReport() },
     { label: 'Proveedores por producto', icon: 'fa-solid fa-boxes-stacked', command: () => this.exportProviderMasterReport('products') },

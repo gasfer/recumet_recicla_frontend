@@ -58,10 +58,9 @@
 </div>
 
 <p-dialog header="Tolerancias de recepción" [(visible)]="rulesOpen" [modal]="true"
-    styleClass="app-dialog--xl erp-operational-dialog" [draggable]="false">
+    styleClass="app-dialog--xl erp-operational-dialog reception-tolerance-dialog" [draggable]="false">
   <section *ngIf="settings as catalog" [formGroup]="ruleForm" class="erp-section">
-    <p class="mb-3">El producto tiene prioridad sobre la categoría y la regla general. Las piezas requieren cantidades exactas.</p>
-    <div class="erp-form-grid cols-3">
+    <div class="erp-form-grid tolerance-rule-fields">
       <label class="erp-field">Categorías
         <p-multiSelect class="erp-input w-full" styleClass="w-full" [options]="catalog.categories" optionLabel="name" optionValue="id"
           [showClear]="true" [filter]="true" placeholder="Todas" formControlName="category_ids" appendTo="body"
@@ -77,21 +76,52 @@
         <small *ngIf="toleranceProductsLoading" role="status">Cargando productos…</small>
         <small *ngIf="toleranceProductsError" class="text-erp-danger" role="alert">{{ toleranceProductsError }}</small>
       </label>
-      <label class="erp-field">Unidad para límites absolutos
+      <label class="erp-field">Unidad
         <select class="erp-input" formControlName="id_unit" (change)="selectRule()">
           <option [ngValue]="null">Todas · solo porcentaje</option><option *ngFor="let unit of catalog.units" [ngValue]="unit.id">{{unit.name}}</option>
         </select>
       </label>
       <label class="erp-field">Faltante (%)<input class="erp-input" type="number" min="0" max="100" step="0.0001" formControlName="shortage"></label>
       <label class="erp-field">Excedente (%)<input class="erp-input" type="number" min="0" max="100" step="0.0001" formControlName="surplus"></label>
-      <label class="erp-field">Mínimo<input class="erp-input" type="number" min="0" step="0.0001" formControlName="minimum"></label>
-      <label class="erp-field">Máximo<input class="erp-input" type="number" min="0" step="0.0001" placeholder="Sin límite" formControlName="maximum"></label>
+      <label class="erp-field" pTooltip="Piso de diferencia tolerada en la unidad elegida.">Mín. diferencia<input class="erp-input" type="number" min="0" step="0.0001" formControlName="minimum"></label>
+      <label class="erp-field" pTooltip="Tope de diferencia tolerada; no es el peso máximo enviado.">Máx. diferencia<input class="erp-input" type="number" min="0" step="0.0001" placeholder="Sin tope" formControlName="maximum"></label>
     </div>
-    <p *ngIf="mixedToleranceRules" role="status" class="text-erp-text-muted">La selección tiene reglas diferentes. Los valores muestran 1% como punto de partida; guardar aplicará los valores ingresados a toda la selección.</p>
-    <p class="text-erp-text-muted">Con productos seleccionados se editan sus reglas. Sin productos, se editan las categorías seleccionadas. Sin selección se edita la regla general.</p>
-    <div class="flex flex-wrap gap-2 mt-3">
-      <p-button label="Guardar regla" styleClass="erp-btn-primary" [disabled]="ruleForm.invalid || toleranceProductsLoading || !!toleranceProductsError" (click)="manageRules('save')"></p-button>
-      <p-button label="Quitar regla específica" styleClass="erp-btn-secondary" (click)="manageRules('remove')"></p-button>
+    <h4 class="mt-3 mb-2">Rangos de cantidad enviada</h4>
+    <p class="text-erp-text-muted mb-2">Por producto: Desde exclusivo (salvo 0), Hasta incluido. Fuera del rango se aplica el porcentaje base.</p>
+    <div formArrayName="quantity_ranges">
+      <div *ngFor="let range of quantityRanges.controls; let i = index" [formGroupName]="i" class="erp-form-grid tolerance-range-fields mb-2">
+        <label class="erp-field">Desde ({{ ruleUnitLabel(ruleForm.controls.id_unit.value) }})<input class="erp-input" type="number" min="0" step="0.0001" formControlName="from"></label>
+        <label class="erp-field">Hasta<input class="erp-input" type="number" min="0" step="0.0001" placeholder="Sin límite superior" formControlName="to"></label>
+        <label class="erp-field">Faltante (%)<input class="erp-input" type="number" min="0" max="100" step="0.0001" formControlName="shortage"></label>
+        <label class="erp-field">Excedente (%)<input class="erp-input" type="number" min="0" max="100" step="0.0001" formControlName="surplus"></label>
+        <div class="erp-field"><p-button ariaLabel="Quitar rango" pTooltip="Quitar rango" icon="fa-solid fa-trash-can" severity="danger" [text]="true" [disabled]="rulesBusy" (click)="quantityRanges.removeAt(i)"></p-button></div>
+      </div>
     </div>
+    <p-button label="Agregar rango" icon="pi pi-plus" [text]="true" [disabled]="rulesBusy || quantityRanges.length >= 100" (click)="addQuantityRange()"></p-button>
+    <p *ngIf="rangesError" role="alert" class="text-erp-danger">{{ rangesError }}</p>
+    <p *ngIf="mixedToleranceRules" role="status" class="text-erp-text-muted">Reglas distintas: guardar unifica la selección.</p>
+    <div class="flex flex-wrap gap-2 mt-2">
+      <p-button label="Guardar regla" styleClass="erp-btn-primary" [loading]="rulesBusy" [disabled]="ruleForm.invalid || !!rangesError || toleranceProductsLoading || !!toleranceProductsError" (click)="manageRules('save')"></p-button>
+    </div>
+    <p *ngIf="ruleSavedMessage" role="status" class="mt-2">{{ ruleSavedMessage }}</p>
+    <h4 class="mt-3 mb-2">Reglas guardadas</h4>
+    <p-table [value]="catalog.rules" responsiveLayout="scroll" styleClass="p-datatable-sm" [paginator]="catalog.rules.length > 10" [rows]="10">
+      <ng-template pTemplate="header"><tr><th>Producto / categoría</th><th>Unidad</th><th>Porcentajes y rangos</th><th>Límites de diferencia</th><th>Acciones</th></tr></ng-template>
+      <ng-template pTemplate="body" let-rule>
+        <tr>
+          <td>{{ ruleScopeLabel(rule) }}</td><td>{{ ruleUnitLabel(rule.id_unit) }}</td>
+          <td>
+            <div>Base: −{{ rule.shortage }}% / +{{ rule.surplus }}%</div>
+            <div *ngFor="let range of rule.quantity_ranges">{{ range.from === 0 ? 'Desde 0' : 'Más de ' + range.from }} hasta {{ range.to == null ? 'sin límite' : range.to }}: −{{ range.shortage }}% / +{{ range.surplus }}%</div>
+          </td>
+          <td>Mín: {{ rule.minimum }} · Máx: {{ rule.maximum == null ? 'sin tope' : rule.maximum }}</td>
+          <td class="tolerance-rule-actions">
+            <p-button label="Editar" icon="pi pi-pencil" [text]="true" [disabled]="rulesBusy" (click)="editSavedRule(rule)"></p-button>
+            <p-button label="Quitar regla" icon="pi pi-trash" severity="danger" [text]="true" [disabled]="rulesBusy" (click)="removeSavedRule(rule)"></p-button>
+          </td>
+        </tr>
+      </ng-template>
+      <ng-template pTemplate="emptymessage"><tr><td colspan="5">Sin reglas guardadas. Tolerancia predeterminada: 1%; piezas: exactas.</td></tr></ng-template>
+    </p-table>
   </section>
 </p-dialog>

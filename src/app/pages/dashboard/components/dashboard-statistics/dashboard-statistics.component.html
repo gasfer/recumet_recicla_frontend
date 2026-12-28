@@ -1,0 +1,44 @@
+<section class="dashboard-statistics" aria-label="Estadísticas del periodo seleccionado">
+  <ng-container *ngIf="overview() as data">
+    <section class="kpi-grid" aria-label="Resumen de actividad del periodo">
+      <article class="metric-card metric-card--featured"><span class="metric-icon metric-icon--info"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span><div><p>Eventos {{ periodSuffix }}</p><strong>{{ data.summary.total | number }}</strong><small>{{ comparison(data.summary.total, data.summary.previousTotal) }}</small></div></article>
+      <article class="metric-card"><span class="metric-icon metric-icon--warning"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i></span><div><p>Días con actividad</p><strong>{{ data.summary.activeDays }} <span class="metric-unit">/ {{ data.days }}</span></strong><small>Días con eventos registrados</small></div></article>
+      <article class="metric-card"><span class="metric-icon metric-icon--violet"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span><div><p>Módulos con actividad</p><strong>{{ data.modules.length }}</strong><small>Dentro del periodo y permisos</small></div></article>
+      <article class="metric-card"><span class="metric-icon metric-icon--orange"><i [class]="data.scope === 'team' ? 'fa-solid fa-user-group' : 'fa-solid fa-bolt'" aria-hidden="true"></i></span><div><p>{{ data.scope === 'team' ? 'Usuarios con actividad' : 'Accesos habilitados' }}</p><strong>{{ data.scope === 'team' ? data.summary.activeUsers : accessCount }}</strong><small>{{ data.scope === 'team' ? 'Con eventos visibles en el periodo' : 'Acciones disponibles para tu usuario' }}</small></div></article>
+    </section>
+
+    <ng-container *ngIf="prioritizeFinance"><ng-container *ngTemplateOutlet="financePanel"></ng-container></ng-container>
+
+    <section *ngIf="data.documents.length" class="document-grid" [attr.aria-label]="'Documentos ' + periodSuffix">
+      <article *ngFor="let document of data.documents" class="metric-card"><span class="metric-icon metric-icon--info"><i [class]="'fa-solid ' + document.icon" aria-hidden="true"></i></span><div><p>{{ document.label }} {{ periodSuffix }}</p><strong>{{ decimals.format(document.amount, 'money') }} <span class="metric-unit">{{ document.currency }}</span></strong><small>{{ document.count | number }} documentos activos · {{ comparison(document.count, document.previousCount) }}</small></div></article>
+    </section>
+
+    <section class="charts-grid" [attr.aria-label]="'Estadísticas ' + periodSuffix">
+      <article class="dashboard-panel">
+        <div class="dashboard-section-heading"><div><span class="eyebrow">EVOLUCIÓN DEL PERIODO</span><h2>Actividad diaria</h2></div><i class="fa-solid fa-chart-line section-icon" aria-hidden="true"></i></div>
+        <p class="panel-description">Eventos del historial por día · {{ scopeLabel.toLowerCase() }}.</p>
+        <div *ngIf="data.summary.total; else emptyActivity" class="chart-frame"><p-chart type="line" [data]="activityChart()" [options]="chartOptions()" height="230px" ariaLabel="Eventos registrados por día {{ periodSuffix }}"></p-chart></div>
+        <details *ngIf="data.summary.total" class="chart-details"><summary>Consultar valores por día</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Valores de actividad diaria"><table><caption class="sr-only">Eventos por día del periodo seleccionado</caption><thead><tr><th>Día</th><th>Eventos</th></tr></thead><tbody><tr *ngFor="let day of activityChart().labels; let index = index"><td>{{ day }}</td><td>{{ activityChart().datasets[0].data[index] }}</td></tr></tbody></table></div></details>
+      </article>
+      <article class="dashboard-panel">
+        <div class="dashboard-section-heading"><div><span class="eyebrow">DISTRIBUCIÓN</span><h2>Actividad por módulo</h2></div><i class="fa-solid fa-chart-pie section-icon" aria-hidden="true"></i></div>
+        <p class="panel-description">Cantidad de eventos; una operación puede generar varios.</p>
+        <ng-container *ngIf="data.modules.length; else emptyActivity"><div class="distribution"><div class="donut-frame"><p-chart type="doughnut" [data]="modulesChart()" [options]="donutOptions()" height="175px" ariaLabel="Distribución de eventos por módulo"></p-chart></div><ul class="module-legend"><li *ngFor="let module of data.modules"><span>{{ module.label }}</span><strong>{{ module.count | number }}</strong></li></ul></div></ng-container>
+      </article>
+    </section>
+
+    <ng-container *ngIf="!prioritizeFinance"><ng-container *ngTemplateOutlet="financePanel"></ng-container></ng-container>
+
+  </ng-container>
+  <ng-template #emptyActivity><div class="chart-empty"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><p>Sin actividad registrada para este periodo.</p></div></ng-template>
+  <ng-template #financePanel>
+    <section *ngIf="currencies().length" class="dashboard-panel finance-panel" aria-labelledby="finance-title">
+      <div class="dashboard-section-heading"><div><span class="eyebrow">CONTROL FINANCIERO</span><h2 id="finance-title">Ingresos y egresos {{ periodSuffix }}</h2></div><div class="currency-filter"><label class="erp-label" for="dashboard-currency">Moneda</label><select id="dashboard-currency" class="erp-input" [(ngModel)]="currency" (change)="updateFinanceChart()"><option *ngFor="let value of currencies()" [value]="value">{{ value }}</option></select></div></div>
+      <p class="panel-description">Movimientos contabilizados en las cajas autorizadas, separados por moneda. No representan el saldo disponible.</p>
+      <div class="finance-totals"><article *ngFor="let card of financeCards()"><span>{{ card.currency }}</span><div><p><i class="fa-solid fa-arrow-down" aria-hidden="true"></i> Ingresos <strong>{{ decimals.format(card.incoming, 'money') }}</strong></p><p><i class="fa-solid fa-arrow-up" aria-hidden="true"></i> Egresos <strong>{{ decimals.format(card.outgoing, 'money') }}</strong></p></div></article></div>
+      <div class="finance-legend"><span>Ingresos · {{ currency }}</span><span>Egresos · {{ currency }}</span></div>
+      <div class="chart-frame"><p-chart type="bar" [data]="financeChart" [options]="financeOptions()" height="230px" ariaLabel="Ingresos y egresos diarios en la moneda seleccionada"></p-chart></div>
+      <details class="chart-details"><summary>Consultar importes por día</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Valores del gráfico financiero"><table><caption class="sr-only">Ingresos y egresos diarios en {{ currency }}</caption><thead><tr><th>Día</th><th>Ingresos ({{ currency }})</th><th>Egresos ({{ currency }})</th></tr></thead><tbody><tr *ngFor="let day of activityChart().labels"><td>{{ day }}</td><td>{{ financeValue(+day, 'IN') }}</td><td>{{ financeValue(+day, 'OUT') }}</td></tr></tbody></table></div></details>
+    </section>
+  </ng-template>
+</section>

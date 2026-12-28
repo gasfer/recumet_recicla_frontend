@@ -1,4 +1,5 @@
-import { Component, OnDestroy, OnInit, inject, signal } from '@angular/core';
+import { DecimalFormatService } from 'src/app/services/decimal-format.service';
+import {  Component, OnDestroy, OnInit, inject, signal  } from '@angular/core';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ElementRef, ViewChild } from '@angular/core';
 import { Observable, Subscription, switchMap, forkJoin, of, catchError, map, throwError, startWith, timer } from 'rxjs';
@@ -278,6 +279,7 @@ type IdentityCheckState = { status: IdentityCheckStatus; message: string };
 })
 
 export class ModalProviderComponent implements OnInit, OnDestroy {
+  readonly decimalFormat = inject(DecimalFormatService);
   validatorsService = inject( ValidatorsService );
   providersService  = inject( ProvidersService );
   private inputsService = inject(InputsService);

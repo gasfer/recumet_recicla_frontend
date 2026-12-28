@@ -1,8 +1,8 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, computed, signal } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthService } from 'src/app/auth/auth.service';
 import { User, AssignPermission } from 'src/app/auth/auth.interface';
-import { permissionModuleLabel } from 'src/app/core/constants/permission-presentation.constants';
+import { PERMISSION_MODULE_LABELS, permissionModuleLabel } from 'src/app/core/constants/permission-presentation.constants';
 import Swal from 'sweetalert2';
 import { userRolePresentation } from 'src/app/core/constants/user-role.constants';
 import { NotificationsService, AppNotification } from 'src/app/services/notifications.service';
@@ -36,6 +36,20 @@ export class ProfileComponent implements OnInit {
   readonly notificationPageSize = 8;
 
   user = signal<User | undefined>(undefined);
+  readonly permissionSearch = signal('');
+  readonly permissionActions = [
+    { key: 'view', label: 'Ver' }, { key: 'create', label: 'Crear' },
+    { key: 'update', label: 'Modificar' }, { key: 'delete', label: 'Eliminar' },
+    { key: 'reports', label: 'Reportes' },
+  ] as const;
+  readonly permissionGroups = computed(() => this.getActivePermissionGroups(this.user()));
+  readonly permissionCount = computed(() => this.permissionGroups().reduce((total, group) => total + group.permissions.length, 0));
+  readonly filteredPermissionGroups = computed(() => {
+    const normalize = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const search = normalize(this.permissionSearch().trim());
+    return this.permissionGroups().map(group => ({ ...group, permissions: group.permissions.filter(permission =>
+      normalize(group.name + ' ' + this.permissionLabel(permission.module)).includes(search)) })).filter(group => group.permissions.length > 0);
+  });
 
   profileForm!: FormGroup;
   passwordForm!: FormGroup;
@@ -271,8 +285,12 @@ export class ProfileComponent implements OnInit {
 
   getActivePermissionGroups(user?: User): ReadonlyPermissionGroup[] {
     if (!user) return [];
-    const permissions = user.assign_permission || [];
-    const activePerms = permissions.filter(p => p.view || p.create || p.update || p.delete || p.reports);
+    const assigned = user.assign_permission || [];
+    const permissions: AssignPermission[] = user.role === 'ADMINISTRADOR'
+      ? [...new Set([...Object.keys(PERMISSION_MODULE_LABELS), ...assigned.map(permission => permission.module)])].map((module, index) => ({
+        id: -(index + 1), module, status: true, view: true, create: true, update: true, delete: true, reports: true,
+      })) : assigned;
+    const activePerms = permissions.filter(p => p.status !== false && (p.view === true || p.create === true || p.update === true || p.delete === true || p.reports === true));
     if (activePerms.length === 0) return [];
 
     const groupDefinitions = [
@@ -284,7 +302,7 @@ export class ProfileComponent implements OnInit {
       {
         name: 'ENTRADAS',
         icon: 'fa-arrow-down-to-line',
-        modules: ['COMPRAS', 'CONSULTAR COMPRAS', 'REPORTE COMPRAS', 'CLASIFICADOS', 'CONSULTAR CLASIFICADOS']
+        modules: ['LISTA PROVEEDORES', 'REPORTE MERMAS RECEPCION', 'COMPRAS', 'CONSULTAR COMPRAS', 'REPORTE COMPRAS', 'CLASIFICADOS', 'CONSULTAR CLASIFICADOS']
       },
       {
         name: 'BALANZA',
@@ -299,12 +317,12 @@ export class ProfileComponent implements OnInit {
       {
         name: 'ADMINISTRACIÓN DE CAJA',
         icon: 'fa-cash-register',
-        modules: ['CAJA', 'CONSULTAR CAJA', 'GASTOS', 'PERSONAL GASTOS', 'CUENTAS POR PAGAR', 'CUENTAS POR COBRAR', 'REPORTE FINANZAS']
+        modules: ['CAJA_MAYOR', 'CAJA_CHICA', 'CAJA CHICA', 'CAJA', 'CONSULTAR CAJA', 'GASTOS', 'PERSONAL GASTOS', 'CUENTAS POR PAGAR', 'CUENTAS POR COBRAR', 'REPORTE FINANZAS']
       },
       {
         name: 'INVENTARIO',
         icon: 'fa-boxes-stacked',
-        modules: ['KARDEX-FIS', 'KARDEX-PT', 'KARDEX-AR', 'KARDEX-ALL', 'KARDEX-ALL-FILTRO', 'STOCK_RECONCILIATION', 'REPORTE KARDEX', 'INSUMOS', 'AF MAQUINARIA', 'AF VEHICULOS', 'AF MUEBLES']
+        modules: ['MANUAL_KARDEX', 'KARDEX-FIS', 'KARDEX-PT', 'KARDEX-AR', 'KARDEX-ALL', 'KARDEX-ALL-FILTRO', 'STOCK_RECONCILIATION', 'REPORTE KARDEX', 'INSUMOS', 'AF MAQUINARIA', 'AF VEHICULOS', 'AF MUEBLES']
       },
       {
         name: 'ADMINISTRACIÓN',

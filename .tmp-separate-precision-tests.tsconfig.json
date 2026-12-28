@@ -1,0 +1,4 @@
+{
+  "extends": "./tsconfig.spec.json",
+  "include": ["src/app/services/decimal-format.service.spec.ts", "src/app/services/decimal-cart.spec.ts", "src/app/services/report-display-decimals.spec.ts", "src/**/*.d.ts"]
+}

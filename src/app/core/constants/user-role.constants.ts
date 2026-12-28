@@ -1,5 +1,7 @@
 export const USER_ROLE_OPTIONS = [
   { name: 'ADMINISTRADOR/A', code: 'ADMINISTRADOR' },
+  { name: 'GERENTE GENERAL', code: 'GERENTE_GENERAL' },
+  { name: 'GERENTE FINANCIERO', code: 'GERENTE_FINANCIERO' },
   { name: 'ENCARGADO/A', code: 'ENCARGADO' },
   { name: 'OPERADOR/A', code: 'OPERADOR' },
   { name: 'EJECUTIVO COMERCIAL', code: 'COMERCIAL' },
@@ -9,6 +11,8 @@ export const USER_ROLE_OPTIONS = [
 
 const ROLE_PRESENTATION: Record<string, { label: string; icon: string; classes: string }> = {
   ADMINISTRADOR: { label: 'Administrador/a', icon: 'fa-solid fa-user-shield', classes: 'erp-badge-neutral' },
+  GERENTE_GENERAL: { label: 'Gerente general', icon: 'fa-solid fa-chart-line', classes: 'erp-badge-success' },
+  GERENTE_FINANCIERO: { label: 'Gerente financiero', icon: 'fa-solid fa-chart-pie', classes: 'erp-badge-info' },
   ENCARGADO: { label: 'Encargado/a', icon: 'fa-solid fa-user-tie', classes: 'erp-badge-info' },
   OPERADOR: { label: 'Operador/a', icon: 'fa-solid fa-user-gear', classes: 'erp-badge-neutral' },
   COMERCIAL: { label: 'Ejecutivo comercial', icon: 'fa-solid fa-handshake', classes: 'erp-badge-success' },

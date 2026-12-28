@@ -23,6 +23,9 @@ export interface User {
 
 interface Company {
     decimals: number;
+    quantity_decimals?: number | null;
+    price_decimals?: number | null;
+    money_decimals?: number | null;
 }
 
 export interface AssignPermission {

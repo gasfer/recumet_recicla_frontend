@@ -125,14 +125,14 @@
             <label class="erp-label">Subtotal / Sumas</label>
             <div class="erp-toggle-pill justify-between">
               <span class="text-xs text-erp-text-muted font-medium"><i class="fa-solid fa-calculator mr-1"></i>Sumas</span>
-              <span class="font-bold text-sm text-erp-text">{{ formOutput.get('output_data.sub_total')?.value | number:decimalFormat.digitsInfo }}</span>
+              <span class="font-bold text-sm text-erp-text">{{ formOutput.get('output_data.sub_total')?.value | number:decimalFormat.moneyDigitsInfo }}</span>
             </div>
           </div>
 
           <div class="erp-field">
             <label class="erp-label">Descuento aplicado</label>
             <p-inputNumber [locale]="decimalFormat.locale" mode="decimal" inputId="locale-us" formControlName="discount"
-              [minFractionDigits]="decimalFormat.decimals()" [maxFractionDigits]="decimalFormat.decimals()" [showButtons]="true"
+              [minFractionDigits]="decimalFormat.moneyDecimals()" [maxFractionDigits]="decimalFormat.moneyDecimals()" [showButtons]="true"
               (onBlur)="onChangeDescuento()" buttonLayout="horizontal" spinnerMode="horizontal"
               decrementButtonClass="p-button-secondary" incrementButtonClass="p-button-primary"
               incrementButtonIcon="fa-solid fa-plus" decrementButtonIcon="fa-solid fa-minus"
@@ -148,7 +148,7 @@
             <label class="erp-label required">Total a Cobrar</label>
             <div class="erp-toggle-pill justify-between sales-total-pill">
               <span class="text-xs text-erp-success font-bold"><i class="fa-solid fa-hand-holding-dollar mr-1"></i>TOTAL</span>
-              <span class="font-extrabold text-base text-erp-success">{{ formOutput.get('output_data.total')?.value | number:decimalFormat.digitsInfo }} Bs</span>
+              <span class="font-extrabold text-base text-erp-success">{{ formOutput.get('output_data.total')?.value | number:decimalFormat.moneyDigitsInfo }} Bs</span>
             </div>
           </div>
         </div>
@@ -171,7 +171,7 @@
           <div *ngIf="formOutput.get('output_data.pay_to_credit')!.value" class="erp-field animated fadeInDown">
             <label class="erp-label required">A cuenta</label>
             <p-inputNumber *ngIf="!blockedOutputCredit()" [locale]="decimalFormat.locale" mode="decimal" formControlName="on_account"
-              [minFractionDigits]="decimalFormat.decimals()" [maxFractionDigits]="decimalFormat.decimals()" [showButtons]="true"
+              [minFractionDigits]="decimalFormat.moneyDecimals()" [maxFractionDigits]="decimalFormat.moneyDecimals()" [showButtons]="true"
               buttonLayout="horizontal" spinnerMode="horizontal" decrementButtonClass="p-button-secondary"
               incrementButtonClass="p-button-primary" incrementButtonIcon="fa-solid fa-plus"
               decrementButtonIcon="fa-solid fa-minus" [min]="0" [max]="formOutput.get('output_data.total')?.value"

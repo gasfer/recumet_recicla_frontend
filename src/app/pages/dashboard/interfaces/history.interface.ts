@@ -27,7 +27,7 @@ export interface History {
 
 export interface User {
     full_names:      string;
-    number_document: string;
-    cellphone:       number;
-    role:            string;
+    number_document?: string;
+    cellphone?:       number;
+    role?:            string;
 }

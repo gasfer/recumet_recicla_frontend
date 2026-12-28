@@ -27,6 +27,9 @@ export interface Company {
     logo:         string;
     address:      string;
     decimals:     number;
+    quantity_decimals?: number | null;
+    price_decimals?: number | null;
+    money_decimals?: number | null;
     status:       boolean;
     options?:   Options[];
     createdAt:    string;

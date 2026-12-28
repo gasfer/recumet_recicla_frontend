@@ -7,6 +7,7 @@ import { CardHomeComponent } from './components/card-home/card-home.component';
 import { NgxTypedJsModule } from 'ngx-typed-js';
 import { CoreModule } from 'src/app/core/core.module';
 import { FormsModule } from '@angular/forms';
+import { DashboardStatisticsComponent } from './components/dashboard-statistics/dashboard-statistics.component';
 
 
 @NgModule({
@@ -19,6 +20,7 @@ import { FormsModule } from '@angular/forms';
     DashboardRoutingModule,
     NgxTypedJsModule,
     FormsModule,
+    DashboardStatisticsComponent,
     CoreModule
   ]
 })

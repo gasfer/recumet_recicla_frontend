@@ -114,9 +114,8 @@ export class ModalSaveOutputComponent implements OnInit {
   types_registry = computed(() => this.outputService.types_registry());
   clientSelect = computed(() => this.outputService.clientSelect());
   totalSummary = computed(() =>
-    this.outputService
-      .detailSale()
-      .reduce((sum, product) => Number(sum) + Number(product.import), 0),
+    this.decimalFormat.total(this.outputService
+      .detailSale().map(product => product.import)),
   );
   types_output = computed(() => this.outputService.types_output());
 
@@ -682,7 +681,7 @@ fieldError(path: string, label: string): string {
     'discount', and 'on_account'. */
     const sumas_total = this.formOutput.get('output_data.sub_total')?.value;
     const descuento = this.formOutput.get('output_data.discount')?.value;
-    const total = Number(sumas_total) - Number(descuento);
+    const total = this.decimalFormat.roundToConfiguredDecimals(this.decimalFormat.subtract(sumas_total, descuento), 'money');
     this.formOutput.get('output_data.total')?.setValue(total);
     /* The code is checking if the value of the 'on_account' form input is greater than the calculated 'total'
     value. If it is, then it sets the value of the 'on_account' form input to be equal to the

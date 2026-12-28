@@ -76,7 +76,7 @@ export class BalanzaManualComponent implements OnInit {
     private fb             : FormBuilder,
     private msgService     : MessageService,
     private confirmService : ConfirmationService,
-    private decimalFormat  : DecimalFormatService,
+    public decimalFormat  : DecimalFormatService,
   ) {}
 
   ngOnInit(): void { this.buildForm(); }

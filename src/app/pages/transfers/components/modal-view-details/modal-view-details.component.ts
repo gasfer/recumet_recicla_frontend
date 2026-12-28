@@ -16,8 +16,8 @@ export class ModalViewDetailsComponent implements OnInit, OnDestroy{
   decimalFormat     = inject(DecimalFormatService);
   viewDetailsSub$!: Subscription;
   transfer          = signal<Transfer|undefined>(undefined);
-  totalQuantityItems= computed(() => this.transfer()?.detailsTransfers.reduce( (sum, product) => Number(sum) + Number(product.quantity),0));
-  totalQuantityReceivedItems = computed(() => this.transfer()?.detailsTransfers.reduce( (sum, product) => Number(sum) + Number(product.quantity_received !== null && product.quantity_received !== undefined ? product.quantity_received : product.quantity),0));
+  totalQuantityItems = computed(() => this.decimalFormat.quantityText(this.transfer()?.detailsTransfers || []));
+  totalQuantityReceivedItems = computed(() => this.decimalFormat.quantityText((this.transfer()?.detailsTransfers || []).map(detail => ({ ...detail, quantity: detail.quantity_received ?? detail.quantity }))));
 
   getAuthorizerNames(): string {
     const names = (this.transfer()?.reviewNotes || [])

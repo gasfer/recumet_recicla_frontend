@@ -631,22 +631,22 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2.5 mb-3">
           <div class="p-3 bg-erp-surface border border-erp-border rounded-lg text-center shadow-sm">
             <small class="text-erp-text-muted font-bold text-[11px] block uppercase">KILOGRAMOS COMPRADOS</small>
-            <b class="text-erp-success text-xl block my-0.5">{{ purchaseSummary().purchased_kg | number:'1.2-2' }} kg</b>
+            <b class="text-erp-success text-xl block my-0.5">{{ purchaseSummary().purchased_kg | number:decimalFormat.digitsInfo }} kg</b>
             <span class="text-xs text-erp-text-muted">Desde detalles activos</span>
           </div>
           <div class="p-3 bg-erp-surface border border-erp-border rounded-lg text-center shadow-sm">
             <small class="text-erp-text-muted font-bold text-[11px] block uppercase">TOTAL COMPRADO</small>
-            <b class="text-erp-success text-xl block my-0.5">Bs {{ totalPurchasesAmount() | number:'1.2-2' }}</b>
+            <b class="text-erp-success text-xl block my-0.5">Bs {{ totalPurchasesAmount() | number:decimalFormat.moneyDigitsInfo }}</b>
             <span class="text-xs text-erp-text-muted">{{ totalPurchasesCount() }} boleta(s)</span>
           </div>
           <div class="p-3 bg-erp-surface border border-erp-border rounded-lg text-center shadow-sm">
             <small class="text-erp-text-muted font-bold text-[11px] block uppercase">PAGADO</small>
-            <b class="text-erp-info text-xl block my-0.5">Bs {{ purchaseSummary().paid_amount | number:'1.2-2' }}</b>
+            <b class="text-erp-info text-xl block my-0.5">Bs {{ purchaseSummary().paid_amount | number:decimalFormat.moneyDigitsInfo }}</b>
             <span class="text-xs text-erp-text-muted">Contado y abonos activos</span>
           </div>
           <div class="p-3 bg-erp-surface border border-erp-border rounded-lg text-center shadow-sm">
             <small class="text-erp-text-muted font-bold text-[11px] block uppercase">PENDIENTE</small>
-            <b class="text-erp-warning text-xl block my-0.5">Bs {{ purchaseSummary().pending_amount | number:'1.2-2' }}</b>
+            <b class="text-erp-warning text-xl block my-0.5">Bs {{ purchaseSummary().pending_amount | number:decimalFormat.moneyDigitsInfo }}</b>
             <span class="text-xs text-erp-text-muted">Saldo de cuentas por pagar</span>
           </div>
           <div class="p-3 bg-erp-surface border border-erp-border rounded-lg text-center shadow-sm">
@@ -698,9 +698,9 @@
                 <td class="p-2.5 text-erp-text">{{ purchase.provider?.full_names || '—' }}</td>
                 <td class="p-2.5 font-bold text-erp-text">{{ purchase.type_registry || 'SIN FICHA' }}</td>
                 <td class="p-2.5 text-erp-text">{{ purchase.registry_number || purchase.cod || '—' }}</td>
-                <td class="p-2.5 text-right font-semibold text-erp-text">{{ purchase.total_kg | number:'1.2-2' }} kg</td>
-                <td class="p-2.5 text-right text-erp-text">Bs {{ purchase.average_cost_per_kg | number:'1.2-2' }}</td>
-                <td class="p-2.5 text-right font-bold text-erp-success">Bs {{ purchase.cost | number:'1.2-2' }}</td>
+                <td class="p-2.5 text-right font-semibold text-erp-text">{{ purchase.total_kg | number:decimalFormat.moneyDigitsInfo }} kg</td>
+                <td class="p-2.5 text-right text-erp-text">Bs {{ purchase.average_cost_per_kg | number:decimalFormat.priceDigitsInfo }}</td>
+                <td class="p-2.5 text-right font-bold text-erp-success">Bs {{ purchase.cost | number:decimalFormat.priceDigitsInfo }}</td>
                 <td class="p-2.5 text-center whitespace-nowrap">
                   <button type="button" class="erp-btn erp-btn-sm erp-btn-secondary mr-1" title="Ver detalle" [attr.aria-label]="'Ver detalle de compra ' + (purchase.registry_number || purchase.cod || purchase.id)" (click)="viewPurchaseDetails(purchase)">
                     <i class="fa-solid fa-eye" aria-hidden="true"></i>
