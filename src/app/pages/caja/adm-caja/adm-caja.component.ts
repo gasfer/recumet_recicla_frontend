@@ -45,6 +45,7 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
   selectedCurrency = signal('BOB');
   activeSession = signal<{id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; is_overdue:boolean; opened_day:string} | null>(null);
   branchOpenSession = signal<{id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; cashbox_type:string; is_overdue:boolean; opened_day:string} | null>(null);
+  readonly duplicateSessionConflict = signal(false);
   showAccountDialog = signal(false);
   accountError = signal<string | null>(null);
   accountCodeMode: 'auto' | 'manual' = 'auto';
@@ -223,6 +224,7 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
 
   // ── Columnas ─────────────────────────────────────────────
   cols = signal<ColsTable[]>([
+    { field: 'registeredBy.full_names', header: 'REGISTRADO POR', style: 'min-width:180px;', tooltip: true },
     {
       field: 'date',
       header: 'FECHA Y HORA',
@@ -324,6 +326,7 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
         this.accountSummary.set(response.accounts || []);
         this.currencyTotals.set(response.totalsByCurrency || []);
         this.activeSession.set(response.session);
+        this.duplicateSessionConflict.set(Boolean(response.session?.requires_duplicate_resolution));
         this.branchOpenSession.set(response.branchSession || null);
         this.sessionChecking.set(false);
         if (response.session?.is_overdue && response.session?.is_owner) {
@@ -400,11 +403,11 @@ export class AdmCajaComponent implements OnInit, OnDestroy {
   }
 
   canCreateExpense(): boolean {
-    return this.canCloseSession() && !this.isSessionOverdue() && this.canCreateCashbox();
+    return this.isCajaOpen() && !this.duplicateSessionConflict() && !this.isSessionOverdue() && this.canCreateCashbox();
   }
 
   canCreateIncome(): boolean {
-    return this.canCloseSession() && !this.isSessionOverdue() && this.canCreateCashbox() && this.accountSummary().some(account => account.type === 'CASH');
+    return this.isCajaOpen() && !this.duplicateSessionConflict() && !this.isSessionOverdue() && this.canCreateCashbox() && this.accountSummary().some(account => account.type === 'CASH');
   }
 
   openCajaAction(action: 'UPDATE_CAJA' | 'CLOSE_CAJA'): void {

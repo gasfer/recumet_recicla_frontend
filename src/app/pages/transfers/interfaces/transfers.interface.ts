@@ -80,6 +80,8 @@ export interface Transfer {
     detailsTransfers:      DetailsTransfer[];
     total_quantity:        number;
     reconciliation_status: TransferReconciliationStatus;
+    reconciliation_display?: string;
+    cutover_history?: unknown[];
     pending_review_items:  number;
     has_reconciliation_history?: boolean;
     approved_reconciliations?: number;

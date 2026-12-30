@@ -316,6 +316,7 @@ export class QueryReceptionsComponent implements OnInit {
           transfer.review_note_cards = this.reviewNoteCards(transfer);
           transfer.weighing_label = transfer.weighing?.action === 'DRAFT' ? 'Pesaje en edición' : transfer.weighing ? 'Pendiente de pesaje' : 'En tránsito';
           transfer.shipping_status_label = transferShippingStatus(transfer);
+          transfer.reconciliation_display ||= transfer.reconciliation_status;
           transfer.options = transfer.status == 'PENDING'  ? [
             {
               label:'',icon:transfer.weighing ? 'fa-solid fa-scale-balanced' : 'fa-solid fa-truck-ramp-box',
@@ -622,7 +623,7 @@ export class QueryReceptionsComponent implements OnInit {
       { field: 'transferred_weight', header: 'Peso trasladado' , style:'min-width:120px;max-width:135px;', tooltip: true, isInfoStack: true, activeSortable: false},
       { field: 'origin_destination', header: 'Origen → Destino' , style:'min-width:185px;max-width:220px;', tooltip: true, isInfoStack: true, activeSortable: false},
       { field: 'reception_observations', header: 'Observaciones' , style:'min-width:165px;max-width:195px;', tooltip: true, isInfoStack: true, activeSortable: false},
-      { field: 'reconciliation_status', header: 'Conciliación', style:'min-width:110px;max-width:130px;', isTag: true,
+      { field: 'reconciliation_display', header: 'Conciliación', style:'min-width:110px;max-width:130px;', isTag: true,
         tagValue: (status:string) => status === 'EN_REVISION' ? 'EN REVISIÓN' : status,
         tagColor: (status:string) => status === 'EN_REVISION' ? 'danger' : status === 'PARCIAL' ? 'warning' : 'success',
         tagIcon: () => ''

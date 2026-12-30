@@ -58,6 +58,8 @@ export interface CurrencyMovementSummary {
 }
 
 export interface Detail {
+    id_user?: number | null;
+    registeredBy?: { id: number; full_names: string } | null;
     id:              number;
     id_caja_small:   number;
     date:            string;

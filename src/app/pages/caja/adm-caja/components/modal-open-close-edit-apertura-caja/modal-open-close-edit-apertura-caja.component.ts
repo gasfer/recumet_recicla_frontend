@@ -45,7 +45,6 @@ export class ModalOpenCloseEditAperturaCajaComponent {
     if (role === 'ADMINISTRADOR') return ['CHICA', 'MAYOR'];
     const allowed: Array<'CHICA' | 'MAYOR'> = [];
     if (['CAJA', 'CAJA_CHICA', 'CAJA CHICA'].some(module => this.validatorsService.withPermission(module, 'create'))) allowed.push('CHICA');
-    if (this.validatorsService.withPermission('CAJA_MAYOR', 'create')) allowed.push('MAYOR');
     return allowed;
   }
   get branchLabel(): string {

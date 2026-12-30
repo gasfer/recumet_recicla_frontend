@@ -13,6 +13,7 @@ describe('TransferReviewTraceComponent dynamic reconciliation form', () => {
 
   beforeEach(() => {
     reviewServiceMock = {
+      historyOnly: signal(false),
       assignableUsers: signal([]),
       focusedReviewNoteId: signal(null),
       traceability: signal({ id: 44 }),
@@ -150,6 +151,7 @@ describe('TransferReviewTraceComponent dynamic reconciliation form', () => {
   it('prevalida los detalles seleccionados antes de abrir la conciliación agrupada', () => {
     const note: any = {
       id: 31,
+      management_status: 'ACTIVA',
       details: [
         { id: 4, reconciliation_status: 'EN_REVISION', quantity_difference: 8, quantity_resolved: 2 },
         { id: 5, reconciliation_status: 'EN_REVISION', quantity_difference: 3, quantity_resolved: 0 },
@@ -162,6 +164,12 @@ describe('TransferReviewTraceComponent dynamic reconciliation form', () => {
     expect(component.selectedDetailIds()).toEqual([4, 5]);
     expect(component.bulkPreview()?.ready).toBeTrue();
     expect(component.selectedDetail()?.id).toBe(4);
+  });
+
+  it('no prepara conciliaciones sobre expedientes cubiertos por corte', () => {
+    component.beginBulkReconciliation({ id: 53, management_status: 'INACTIVA_POR_CORTE', details: [] } as any);
+    expect(component.bulkPreview()).toBeNull();
+    expect(component.selectedNote()).toBeNull();
   });
 
   it('presenta el diagnóstico histórico sin habilitar el antiguo formulario de escritura', () => {

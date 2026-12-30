@@ -7,11 +7,21 @@ import { FormNewDetail, GetAllTotalesMovements } from '../interfaces/adm-caja.in
 import { GetAllConsultaCaja } from '../interfaces/query-caja.interface';
 import { PdfDocumentActionsService } from 'src/app/core/services/pdf-document-actions.service';
 const base_url = environment.base_url;
+export interface CashboxOperationContext {
+  ok: boolean;
+  cashbox_type: 'CHICA' | 'MAYOR';
+  can_open: boolean;
+  session: { id: number; id_user: number; opened_by: string; cashbox_type: 'CHICA' | 'MAYOR'; is_owner: boolean; is_overdue: boolean } | null;
+}
 
 @Injectable({
   providedIn: 'root'
 })
 export class CajaService {
+  readonly acknowledgedOperationSessions = new Set<string>();
+  getOperationContext(id_sucursal: number, operation: 'COMPRAS' | 'VENTAS', cashbox_type: 'CHICA' | 'MAYOR'): Observable<CashboxOperationContext> {
+    return this.http.get<CashboxOperationContext>(`${base_url}/caja_small/operation-context`, { params: { id_sucursal, operation, cashbox_type } });
+  }
   private http = inject(HttpClient);
   private pdfActions = inject(PdfDocumentActionsService);
   showModalOpenCaja: boolean = false;
@@ -24,8 +34,8 @@ export class CajaService {
     const url = `${base_url}/caja_small/totales?id_sucursal=${id_sucursal}&cashbox_type=${cashboxType}`;
     return this.http.get<GetAllTotalesMovements>(url);
   }
-  getCajaAccounts(id_sucursal: number, cashboxType: 'CHICA'|'MAYOR' = this.cashboxType): Observable<{ok: boolean; id_caja_small: number | null; session_state: string; session: {id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; cashbox_type:string; is_overdue:boolean; opened_day:string} | null; branchSession: {id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; cashbox_type:string; is_overdue:boolean; opened_day:string} | null; branch?: {name:string; city:string}; accounts: CajaAccountSummary[]; totalsByCurrency: CajaCurrencySummary[]}> {
-    return this.http.get<{ok: boolean; id_caja_small: number | null; session_state: string; session: {id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; cashbox_type:string; is_overdue:boolean; opened_day:string} | null; branchSession: {id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; cashbox_type:string; is_overdue:boolean; opened_day:string} | null; branch?: {name:string; city:string}; accounts: CajaAccountSummary[]; totalsByCurrency: CajaCurrencySummary[]}>(`${base_url}/caja_small/accounts`, { params: new HttpParams().set('id_sucursal', id_sucursal).set('cashbox_type', cashboxType) });
+  getCajaAccounts(id_sucursal: number, cashboxType: 'CHICA'|'MAYOR' = this.cashboxType): Observable<{ok: boolean; id_caja_small: number | null; session_state: string; session: {requires_duplicate_resolution?:boolean; id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; cashbox_type:string; is_overdue:boolean; opened_day:string} | null; branchSession: {id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; cashbox_type:string; is_overdue:boolean; opened_day:string} | null; branch?: {name:string; city:string}; accounts: CajaAccountSummary[]; totalsByCurrency: CajaCurrencySummary[]}> {
+    return this.http.get<{ok: boolean; id_caja_small: number | null; session_state: string; session: {requires_duplicate_resolution?:boolean; id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; cashbox_type:string; is_overdue:boolean; opened_day:string} | null; branchSession: {id:number; id_user:number; is_owner:boolean; date_apertura:string; opened_by:string | null; cashbox_type:string; is_overdue:boolean; opened_day:string} | null; branch?: {name:string; city:string}; accounts: CajaAccountSummary[]; totalsByCurrency: CajaCurrencySummary[]}>(`${base_url}/caja_small/accounts`, { params: new HttpParams().set('id_sucursal', id_sucursal).set('cashbox_type', cashboxType) });
   }
   getCajaPaymentAccounts(id_sucursal: number, cashboxType: 'CHICA'|'MAYOR'): Observable<{ok:boolean; cashbox_type:'CHICA'|'MAYOR'; id_caja_small:number|null; session_state:string; accounts:CajaPaymentAccount[]}> {
     return this.http.get<{ok:boolean; cashbox_type:'CHICA'|'MAYOR'; id_caja_small:number|null; session_state:string; accounts:CajaPaymentAccount[]}>(`${base_url}/caja_small/payment-accounts`, { params: new HttpParams().set('id_sucursal', id_sucursal).set('cashbox_type', cashboxType) });

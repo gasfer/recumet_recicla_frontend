@@ -130,6 +130,7 @@ export interface ReviewDetail {
   inventoryHolds?: Array<{
     id: number;
     quantity: string;
+    cutover_baseline_id?: number | null;
     disposition: 'EN_REVISION' | 'RETENIDO_SIN_AJUSTE' | 'LIBERADO_POR_AJUSTE';
   }>;
   resolutionActions?: Array<{
@@ -144,7 +145,10 @@ export interface TransferReview {
   type: string;
   date: string;
   reconciliation_status: ReviewStatus;
-  management_status: 'ACTIVA' | 'REVERTIDA' | 'ELIMINADA';
+  management_status: 'ACTIVA' | 'REVERTIDA' | 'ELIMINADA' | 'INACTIVA_POR_CORTE';
+  cutover_baseline_id?: number | null;
+  inventoryCutover?: { id: number; baseline_at: string; recorded_at: string; reason: string; reference: string } | null;
+  cutover_snapshot?: Record<string, unknown> | null;
   management_reason?: string | null;
   pending_items: number;
   age_days: number;
@@ -223,7 +227,7 @@ export interface TransferTraceability {
     tolerance_decision?: string;
     accounting_status?: string;
     blocked_document?: { id: number; registry_number: string; type: string } | null;
-    release_status?: 'ACEPTADO' | 'BLOQUEADO' | 'LIBERADO' | 'PENDIENTE' | 'NO_APLICA';
+    release_status?: 'ACEPTADO' | 'BLOQUEADO' | 'LIBERADO' | 'PENDIENTE' | 'NO_APLICA' | 'CORTE_INVENTARIO';
   }>;
   reviewNotes: Array<TransferReview & {
     registeredProduct: ReviewProduct;
@@ -593,6 +597,6 @@ export class TransferReviewService {
 
   private refreshCurrentTrace(): void {
     const transferId = this.traceability()?.id;
-    if (transferId) this.openTrace(transferId, this.focusedReviewNoteId());
+    if (transferId) this.openTrace(transferId, this.focusedReviewNoteId(), this.historyOnly());
   }
 }

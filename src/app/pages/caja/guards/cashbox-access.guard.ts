@@ -14,7 +14,7 @@ export const cashboxAccessGuard: CanActivateFn = (route) => {
     || (type === 'PERSONNEL'
       ? hasCashPermission(['CAJA', 'CAJA_CHICA', 'CAJA CHICA', 'CAJA_MAYOR'])
       : type === 'MAYOR'
-      ? hasCashPermission(['CAJA_MAYOR'])
+      ? false
       : hasCashPermission(['CAJA_CHICA', 'CAJA CHICA', 'CAJA']));
   return allowed ? true : router.parseUrl('/dashboard/home');
 };

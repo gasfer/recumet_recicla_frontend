@@ -110,11 +110,20 @@
                         <span class="review-case__eyebrow">Boleta de revision</span>
           <h4 class="review-note-number">{{ note.registry_number }}</h4>
           <p class="review-note-type">{{ differenceLabel(note.type) }}</p>
-          <p>Responsable: <strong>{{ note.assignedUser?.full_names || 'Se asignara al confirmar' }}</strong></p>
+          <p>Responsable: <strong>{{ note.assignedUser?.full_names || (note.management_status === 'INACTIVA_POR_CORTE' ? 'Sin asignación registrada' : 'Se asignara al confirmar') }}</strong></p>
         </div>
-        <p-tag [value]="statusLabel(note.reconciliation_status)" [severity]="statusSeverity(note.reconciliation_status)"></p-tag>
+        <p-tag [value]="note.management_status === 'INACTIVA_POR_CORTE' ? 'Inactiva por corte' : statusLabel(note.reconciliation_status)" [severity]="note.management_status === 'INACTIVA_POR_CORTE' ? 'info' : statusSeverity(note.reconciliation_status)"></p-tag>
       </div>
 
+      <div *ngIf="note.management_status === 'INACTIVA_POR_CORTE'" class="review-next-step" role="status">
+        <i class="fa-solid fa-box-archive" aria-hidden="true"></i>
+        <div>
+          <strong>Sin pendientes activos · corte de inventario</strong>
+          <p>Corte #{{ note.cutover_baseline_id }} · {{ note.inventoryCutover?.baseline_at | date:'dd/MM/yyyy HH:mm' }} · {{ note.management_reason || note.inventoryCutover?.reason }}</p>
+          <p>Archivo administrativo. Las cantidades y el estado documental original se conservan; no representa una resolución individual.</p>
+        </div>
+      </div>
+      <ng-container *ngIf="note.management_status !== 'INACTIVA_POR_CORTE'">
       <div class="review-next-step" *ngIf="note.reconciliation_status !== 'COMPLETADO'; else reviewClosed">
         <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
         <div>
@@ -134,6 +143,7 @@
           </div>
         </div>
       </ng-template>
+      </ng-container>
 
       <div
         *ngIf="noteNotice()?.noteId === note.id"
@@ -157,7 +167,7 @@
           </div>
         </div>
         <button
-          *ngIf="assignmentNoteId() !== note.id && validatorsService.withPermission('TRANSFER_REVIEW','create')"
+          *ngIf="note.management_status === 'ACTIVA' && assignmentNoteId() !== note.id && validatorsService.withPermission('TRANSFER_REVIEW','create')"
           type="button"
           class="erp-btn btn-review-secondary"
           (click)="beginAssignment(note)">
@@ -210,12 +220,12 @@
             </tr>
           </thead>
           <tbody>
-            <tr *ngIf="!reviewService.historyOnly() && selectedDetailIds().length"><td colspan="8"><button type="button" class="erp-btn btn-review-primary" [disabled]="previewLoading()" (click)="beginBulkReconciliation(note)">Conciliar seleccionados ({{ selectedDetailIds().length }})</button><small *ngIf="previewLoading()"> Validando detalles seleccionados…</small><small *ngIf="bulkPreview() && !bulkPreview()!.ready" class="field-error">La selección contiene diferencias que requieren corrección antes de confirmar.</small></td></tr>
+            <tr *ngIf="!reviewService.historyOnly() && note.management_status === 'ACTIVA' && selectedDetailIds().length"><td colspan="8"><button type="button" class="erp-btn btn-review-primary" [disabled]="previewLoading()" (click)="beginBulkReconciliation(note)">Conciliar seleccionados ({{ selectedDetailIds().length }})</button><small *ngIf="previewLoading()"> Validando detalles seleccionados…</small><small *ngIf="bulkPreview() && !bulkPreview()!.ready" class="field-error">La selección contiene diferencias que requieren corrección antes de confirmar.</small></td></tr>
             <ng-container *ngFor="let detail of note.details">
               <tr
                 [class.review-detail--pending]="detail.reconciliation_status !== 'COMPLETADO'"
                 [class.review-detail--completed]="detail.reconciliation_status === 'COMPLETADO'">
-                <td><input *ngIf="detail.reconciliation_status !== 'COMPLETADO'" type="checkbox" [checked]="isDetailSelected(detail)" (change)="toggleDetailSelection(detail, $any($event.target).checked)" [attr.aria-label]="'Seleccionar ' + detail.product.cod"></td><td>{{ detail.product.cod }} · {{ detail.product.name }}</td>
+                <td><input *ngIf="note.management_status === 'ACTIVA' && !reviewService.historyOnly() && detail.reconciliation_status !== 'COMPLETADO'" type="checkbox" [checked]="isDetailSelected(detail)" (change)="toggleDetailSelection(detail, $any($event.target).checked)" [attr.aria-label]="'Seleccionar ' + detail.product.cod"></td><td>{{ detail.product.cod }} · {{ detail.product.name }}</td>
                 <td>{{ differenceLabel(note.type) }}</td>
                 <td>{{ detail.quantity_difference | number:decimalFormat.digitsInfo }}</td>
                 <td class="review-detail__remaining">{{ remainingQuantity(detail) | number:decimalFormat.digitsInfo }}</td>
@@ -224,12 +234,12 @@
                 </td>
                 <td>
                   <span class="review-detail-status" [class.review-detail-status--completed]="detail.reconciliation_status === 'COMPLETADO'">
-                    {{ detail.reconciliation_status === 'COMPLETADO' ? 'Cerrada' : 'Pendiente' }}
+                    {{ note.management_status === 'INACTIVA_POR_CORTE' ? 'Inactiva por corte' : detail.reconciliation_status === 'COMPLETADO' ? 'Cerrada' : 'Pendiente' }}
                   </span>
                 </td>
                 <td>
                   <button
-                    *ngIf="!reviewService.historyOnly() && detail.reconciliation_status !== 'COMPLETADO' && validatorsService.withPermission('TRANSFER_REVIEW','update')"
+                    *ngIf="!reviewService.historyOnly() && note.management_status === 'ACTIVA' && detail.reconciliation_status !== 'COMPLETADO' && validatorsService.withPermission('TRANSFER_REVIEW','update')"
                     type="button"
                     class="erp-btn btn-review-primary"
                     [disabled]="saving()"
@@ -244,7 +254,7 @@
                 </td>
               </tr>
 
-              <tr *ngIf="!reviewService.historyOnly() && selectedDetail()?.id === detail.id && selectedNote()?.id === note.id" class="documentary-close-row">
+              <tr *ngIf="!reviewService.historyOnly() && note.management_status === 'ACTIVA' && selectedDetail()?.id === detail.id && selectedNote()?.id === note.id" class="documentary-close-row">
                 <td colspan="8">
                   <section class="documentary-close-panel" [formGroup]="documentaryForm">
                     <div class="documentary-close-panel__header">

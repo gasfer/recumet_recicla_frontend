@@ -205,6 +205,7 @@ export class TransferReviewTraceComponent {
   toggleDetailSelection(detail: ReviewDetail, checked: boolean): void { this.selectedDetailIds.update((ids) => checked ? [...new Set([...ids, detail.id])] : ids.filter((id) => id !== detail.id)); }
   toggleAllDetails(note: TransferReview, checked: boolean): void { this.selectedDetailIds.set(checked ? note.details.filter((detail) => detail.reconciliation_status !== 'COMPLETADO').map(({ id }) => id) : []); }
   beginBulkReconciliation(note: TransferReview): void {
+    if (note.management_status !== 'ACTIVA' || this.reviewService.historyOnly()) return;
     const selected = note.details.filter((detail) => this.isDetailSelected(detail) && detail.reconciliation_status !== 'COMPLETADO');
     if (selected.length === 0) return;
     this.previewLoading.set(true);
@@ -250,7 +251,7 @@ export class TransferReviewTraceComponent {
 
   retainedQuantity(detail: ReviewDetail): number {
     const held = (detail.inventoryHolds || [])
-      .filter(({ disposition }) => disposition !== 'LIBERADO_POR_AJUSTE')
+      .filter(({ disposition, cutover_baseline_id }) => disposition !== 'LIBERADO_POR_AJUSTE' && !cutover_baseline_id)
       .reduce((total, hold) => this.decimalFormat.subtract(total, this.decimalFormat.subtract(0, hold.quantity)), '0.0000');
     return Number(held);
   }
@@ -300,6 +301,7 @@ export class TransferReviewTraceComponent {
   }
 
   beginAssignment(note: TransferReview): void {
+    if (note.management_status !== 'ACTIVA' || this.reviewService.historyOnly()) return;
     this.assignmentNoteId.set(note.id);
     this.assignmentError.set('');
     this.assignmentForm.reset({
@@ -339,6 +341,7 @@ export class TransferReviewTraceComponent {
   }
 
   selectDocumentaryClose(note: TransferReview, detail: ReviewDetail, preserveBulkPreview = false): void {
+    if (note.management_status !== 'ACTIVA' || this.reviewService.historyOnly()) return;
     this.selectedNote.set(note);
     this.selectedDetail.set(detail);
     this.formError.set('');

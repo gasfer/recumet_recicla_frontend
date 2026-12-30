@@ -33,13 +33,15 @@ export class ReconciliationsComponent implements OnInit, OnDestroy {
   readonly processingNoteId = signal<number | null>(null);
   readonly pageSize = signal(25);
   query = '';
-  status = '';
+  auditMode = false;
+  status = 'ACTIVA';
   differenceStatus: ReceptionDifferenceStatus | '' = 'PENDIENTE';
   differenceType = '';
   dateFrom = '';
   dateTo = '';
   readonly statuses = [
-    { label: 'Todos los estados', value: '' },
+    { label: 'Todos (auditoría)', value: '' },
+    { label: 'Inactiva por corte', value: 'INACTIVA_POR_CORTE' },
     { label: 'Activa', value: 'ACTIVA' },
     { label: 'Revertida', value: 'REVERTIDA' },
     { label: 'Eliminada (auditoría)', value: 'ELIMINADA' },
@@ -52,6 +54,12 @@ export class ReconciliationsComponent implements OnInit, OnDestroy {
   readonly differenceTypes = [
     { label: 'Faltantes y excedentes', value: '' }, { label: 'Faltantes', value: 'FALTANTE' }, { label: 'Excedentes', value: 'EXCEDENTE' },
   ];
+
+  toggleAudit(): void {
+    this.auditMode = !this.auditMode;
+    this.status = this.auditMode ? '' : 'ACTIVA';
+    this.load(1);
+  }
 
   ngOnInit(): void {
     this.load(1);
@@ -66,7 +74,8 @@ export class ReconciliationsComponent implements OnInit, OnDestroy {
       page,
       limit: this.pageSize(),
       query: this.query.trim(),
-      status: this.status,
+      status: this.auditMode ? this.status : 'ACTIVA',
+      audit: this.auditMode ? 'true' : undefined,
       date_from: this.dateFrom,
       date_to: this.dateTo,
       id_sucursal: this.validators.id_sucursal(),
@@ -94,13 +103,13 @@ export class ReconciliationsComponent implements OnInit, OnDestroy {
   }
 
   clearFilters(): void {
-    this.query = ''; this.status = ''; this.differenceStatus = 'PENDIENTE'; this.differenceType = ''; this.dateFrom = ''; this.dateTo = '';
+    this.query = ''; this.status = this.auditMode ? '' : 'ACTIVA'; this.differenceStatus = 'PENDIENTE'; this.differenceType = ''; this.dateFrom = ''; this.dateTo = '';
     this.load(1);
   }
 
-  preview(note: TransferReview): void { this.reviewService.openTrace(note.id_transfer, note.id); }
+  preview(note: TransferReview): void { this.reviewService.openTrace(note.id_transfer, note.id, this.auditMode || note.management_status !== 'ACTIVA'); }
 
-  previewGroup(group: ReconciliationGroup): void { this.reviewService.openTrace(group.id_transfer); }
+  previewGroup(group: ReconciliationGroup): void { this.reviewService.openTrace(group.id_transfer, null, this.auditMode); }
 
   previewDifference(group: ReceptionDifferenceGroup): void { this.reviewService.openTrace(group.transfer.id); }
 
@@ -125,6 +134,7 @@ export class ReconciliationsComponent implements OnInit, OnDestroy {
   }
 
   async reverse(note: TransferReview): Promise<void> {
+    if (this.auditMode || note.management_status !== 'ACTIVA' || !this.validators.withPermission('TRANSFER_REVIEW', 'delete')) return;
     const reason = await this.requestReason(
       'Revertir conciliación',
       'Se anularán los documentos automáticos y se crearán movimientos Kardex compensatorios. La diferencia y sus alertas volverán a revisión.',
@@ -143,6 +153,7 @@ export class ReconciliationsComponent implements OnInit, OnDestroy {
   }
 
   async remove(note: TransferReview): Promise<void> {
+    if (this.auditMode || note.management_status !== 'REVERTIDA' || !this.validators.withPermission('TRANSFER_REVIEW', 'delete')) return;
     const reason = await this.requestReason(
       'Eliminar conciliación',
       'Esta acción la quitará de la operación normal, pero conservará el expediente para auditoría. Solo se permite después de revertirla.',
@@ -165,6 +176,7 @@ export class ReconciliationsComponent implements OnInit, OnDestroy {
   }
 
   reconciliationStatusLabel(note: TransferReview): string {
+    if (note.management_status === 'INACTIVA_POR_CORTE') return 'Inactiva por corte';
     if (note.management_status === 'REVERTIDA') return 'Revertida';
     if (note.management_status === 'ELIMINADA') return 'Eliminada';
     return ({ EN_REVISION: 'En revisión', PARCIAL: 'Parcial', COMPLETADO: 'Completada' } as Record<string, string>)[note.reconciliation_status] || note.reconciliation_status;

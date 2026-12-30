@@ -143,6 +143,15 @@
 .caja-expense-form .p-error { color: var(--color-danger-text); }
 .caja-expense-form .hint { color: var(--color-text-muted); }
 .caja-expense-form textarea[pInputTextarea] { min-height: 64px; resize: vertical; }
+.caja-expense-form textarea[pInputTextarea] {
+  background: var(--color-surface) !important;
+  color: var(--color-text) !important;
+  border: 1px solid var(--color-border);
+}
+.caja-expense-form textarea[pInputTextarea]::placeholder { color: var(--color-text-muted); opacity: 1; }
+.caja-expense-form .attachment-dropzone { background: var(--color-surface-secondary) !important; color: var(--color-text) !important; }
+.caja-expense-form .attachment-dropzone strong { color: var(--color-text); }
+.caja-expense-form .attachment-dropzone small { color: var(--color-text-muted); }
 .caja-expense-form ::ng-deep .p-selectbutton { display: flex; flex-wrap: wrap; width: 100%; }
 .caja-expense-form ::ng-deep .p-selectbutton .p-button { flex: 1 1 auto; min-height: var(--button-height); padding: 7px 10px; font-size: 11px; }
 .caja-expense-form ::ng-deep .p-fileupload-basic { width: 100%; }

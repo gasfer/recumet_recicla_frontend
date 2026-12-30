@@ -2,6 +2,10 @@
      CARD 1 — HEADER + RESUMEN
 ═══════════════════════════════════════════════════ -->
 <div class="caja-card">
+  <div *ngIf="duplicateSessionConflict()" class="erp-section text-erp-text" role="alert">
+    <strong><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Hay cajas abiertas duplicadas en esta sucursal y tipo.</strong>
+    <p>Se muestra tu sesión para que puedas completar su arqueo y cierre. Los nuevos movimientos están bloqueados hasta que los responsables regularicen la duplicidad.</p>
+  </div>
 
   <div class="caja-header-bar">
     <div class="caja-header-bar__left">
@@ -22,7 +26,7 @@
               [class.closed]="!isCajaOpen()">
           <span class="caja-status-dot"></span>
           <i [class]="isCajaOpen() ? 'fa-solid fa-cash-register' : 'fa-solid fa-shop-lock'" class="mr-1"></i>
-          {{ isCajaOpen() ? (canCloseSession() ? 'TU CAJA / ABIERTA' : 'CAJA ABIERTA / SOLO LECTURA') : 'CAJA / CERRADA' }}
+          {{ isCajaOpen() ? (canCloseSession() ? 'TU CAJA / ABIERTA' : 'CAJA COMPARTIDA / ABIERTA') : 'CAJA / CERRADA' }}
         </span>
         <span class="caja-date">
           <i class="fa-regular fa-calendar mr-1"></i>
@@ -76,8 +80,8 @@
 
   <section class="caja-overdue-notice" *ngIf="isCajaOpen() && !canCloseSession()" role="status">
     <div class="caja-overdue-notice__copy">
-      <strong><i class="fa-solid fa-eye mr-2" aria-hidden="true"></i>Vista de solo lectura</strong>
-      <span>Esta caja fue abierta por {{ activeSession()?.opened_by || 'otro usuario' }}. Puedes consultar saldos y movimientos; solo quien la abrió puede registrar, modificar o cerrar.</span>
+      <strong><i class="fa-solid fa-users mr-2" aria-hidden="true"></i>Caja compartida de la sucursal</strong>
+      <span>Abierta por {{ activeSession()?.opened_by || 'otro usuario' }}. Los registros autorizados se reflejan en esta caja con el nombre de quien los realizó. Solo quien la abrió puede modificar su apertura o cerrarla.</span>
     </div>
   </section>
 

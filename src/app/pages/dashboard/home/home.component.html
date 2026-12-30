@@ -1,6 +1,6 @@
 <main class="recumet-dashboard erp-density-compact" [attr.aria-busy]="loading()">
     <section class="quick-section" aria-labelledby="quick-title">
-      <div class="dashboard-section-heading shortcut-heading"><div><span class="shortcut-eyebrow">ACCESOS DIRECTOS</span><h2 id="quick-title">Operación diaria</h2></div><span class="shortcut-count" aria-live="polite" aria-atomic="true">{{ visibleLinks().length }} de {{ accessCount() }} disponibles</span></div>
+      <div class="dashboard-section-heading shortcut-heading"><div><span class="shortcut-eyebrow">ACCESOS DIRECTOS</span></div><span class="shortcut-count" aria-live="polite" aria-atomic="true">{{ visibleLinks().length }} de {{ accessCount() }} disponibles</span></div>
       <div class="quick-grid"><a *ngFor="let link of visibleLinks()" class="quick-link" [attr.data-tone]="link.tone" [routerLink]="link.path"><span class="shortcut-icon"><i [class]="link.icon" aria-hidden="true"></i></span><span>{{ link.title }}</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a></div>
       <p *ngIf="!links().length" class="empty-note">No tienes módulos habilitados. Solicita la asignación de permisos a Administración.</p>
       <button *ngIf="links().length > 8" class="erp-btn erp-btn-ghost show-links" type="button" [attr.aria-expanded]="showAllLinks()" (click)="showAllLinks.set(!showAllLinks())">{{ showAllLinks() ? 'Mostrar principales' : 'Ver todos los accesos' }} <i class="fa-solid" [class.fa-chevron-down]="!showAllLinks()" [class.fa-chevron-up]="showAllLinks()" aria-hidden="true"></i></button>

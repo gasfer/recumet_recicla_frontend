@@ -36,13 +36,10 @@
 .status-summary small { color: var(--color-text-muted); }
 .note-actions { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: flex-end; }
 .group-row > td:first-child { border-left: .35rem solid transparent; }
-.group-color-0 > td { background: var(--color-info-light); }
+.group-row > td { background: var(--color-surface); color: var(--color-text); }
 .group-color-0 > td:first-child { border-left-color: var(--color-accent-cyan); }
-.group-color-1 > td { background: var(--color-success-light); }
 .group-color-1 > td:first-child { border-left-color: var(--color-primary); }
-.group-color-2 > td { background: var(--color-bg); }
 .group-color-2 > td:first-child { border-left-color: var(--color-accent-orange); }
-.group-color-3 > td { background: var(--color-bg); }
 .group-color-3 > td:first-child { border-left-color: var(--color-accent-violet); }
 .reconciliation-item--alternate { background: var(--color-surface); }
 .empty-state { display: grid; justify-items: center; gap: .35rem; padding: 2.5rem !important; color: var(--color-text-muted); text-align: center; }

@@ -1,5 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
+import { firstValueFrom } from 'rxjs';
 import Swal from 'sweetalert2';
 import { CajaService } from '../services/caja.service';
 import { ValidatorsService } from 'src/app/services/validators.service';
@@ -10,114 +11,62 @@ export const cashboxOperationGuard: CanActivateFn = async (_route, state) => {
   const validators = inject(ValidatorsService);
   const caja = inject(CajaService);
   const router = inject(Router);
-  const role = validators.user()?.role;
-  const isAdmin = role === 'ADMINISTRADOR';
-  const isCashboxOperator = isAdmin || validators.withPermission('CAJA_CHICA', 'create')
-    || validators.withPermission('CAJA CHICA', 'create')
-    || validators.withPermission('CAJA', 'create');
-  if (!isCashboxOperator) return true;
-
-  const branchId = Number(validators.id_sucursal());
-  if (!Number.isInteger(branchId) || branchId < 1) {
-    await Swal.fire({ icon: 'info', title: 'Selecciona una sucursal', text: 'Elige la sucursal para comprobar la caja disponible.' });
+  const operation = state.url.startsWith('/outputs') ? 'VENTAS' : 'COMPRAS';
+  const isAdmin = validators.user()?.role === 'ADMINISTRADOR';
+  const branch = Number(validators.id_sucursal());
+  if (!Number.isSafeInteger(branch) || branch < 1) {
+    await Swal.fire({ icon: 'info', title: 'Selecciona una sucursal', text: 'Elige la sucursal antes de comprobar la caja.' });
     return false;
   }
-
   const tree = router.parseUrl(state.url);
   const requested = String(tree.queryParams['cashbox_type'] || '').toUpperCase();
-  const requestedType: CashboxType | null = requested === 'CHICA' || requested === 'MAYOR' ? requested : null;
-  const types: CashboxType[] = isAdmin ? ['CHICA', 'MAYOR'] : ['CHICA'];
-  const states = await Promise.all(types.map(async type => {
-    try {
-      const response = await caja.getCajaAccounts(branchId, type).toPromise();
-      return { type, open: response?.session_state === 'OPEN', overdue: Boolean(response?.session?.is_overdue) };
-    } catch {
-      return { type, open: false, overdue: false };
-    }
-  }));
-
-  const overdueSession = states.find(item => item.overdue);
-  if (overdueSession) {
-    await Swal.fire({
-      icon: 'warning',
-      title: 'Cierre de caja pendiente',
-      text: `Tu Caja ${overdueSession.type} quedó abierta desde otro día. Debes realizar el arqueo y cerrarla antes de continuar.`,
-      confirmButtonText: 'Ir al cierre',
-      customClass: { container: 'swal-alert' },
-    });
-    return router.createUrlTree([overdueSession.type === 'MAYOR' ? '/caja/mayor' : '/caja/chica']);
+  if (requested === 'MAYOR' && !isAdmin) {
+    await Swal.fire({ icon: 'warning', title: 'Sin permiso', text: 'Solo administradores pueden operar Caja Mayor.' });
+    return false;
   }
-
-  let selected: CashboxType | null = requestedType;
-  if (!isAdmin) selected = 'CHICA';
-  if (!selected) {
-    const openTypes = states.filter(item => item.open).map(item => item.type);
-    if (openTypes.length === 1) selected = openTypes[0];
-    else if (openTypes.length > 1) {
-      const choice = await Swal.fire({
-        title: '¿A qué caja registrarás el pago?',
-        input: 'radio',
-        inputOptions: { CHICA: 'Caja Chica', MAYOR: 'Caja Mayor' },
-        inputValidator: value => value ? undefined : 'Selecciona la caja que recibirá este movimiento.',
-        showCancelButton: true,
-        confirmButtonText: 'Continuar',
-        cancelButtonText: 'Cancelar',
-        customClass: { container: 'swal-alert' },
-      });
+  const types: CashboxType[] = requested === 'CHICA' || requested === 'MAYOR' ? [requested] : isAdmin ? ['CHICA', 'MAYOR'] : ['CHICA'];
+  try {
+    const contexts = await Promise.all(types.map(type => firstValueFrom(caja.getOperationContext(branch, operation, type))));
+    let context = contexts.find(item => item.session);
+    const openContexts = contexts.filter(item => item.session);
+    if (openContexts.length > 1) {
+      const choice = await Swal.fire({ title: '¿En qué caja registrarás la operación?', input: 'radio',
+        inputOptions: Object.fromEntries(openContexts.map(item => [item.cashbox_type, `Caja ${item.cashbox_type} · ${item.session!.opened_by}`])),
+        inputValidator: value => value ? undefined : 'Selecciona la caja.', showCancelButton: true, confirmButtonText: 'Continuar', cancelButtonText: 'Cancelar' });
       if (!choice.isConfirmed) return false;
-      selected = choice.value as CashboxType;
+      context = openContexts.find(item => item.cashbox_type === choice.value);
     }
+    if (!context) {
+      const allowed = contexts.filter(item => item.can_open);
+      if (!allowed.length) {
+        await Swal.fire({ icon: 'warning', title: 'Aún no se inició Caja', text: 'Solicita a un usuario con permiso de apertura que abra la caja de esta sucursal antes de registrar la operación.' });
+        return false;
+      }
+      const choice = await Swal.fire({ icon: 'info', title: 'Aún no se inició Caja', text: '¿Quieres abrir una caja en tu sesión? Quedarás como responsable de su cierre.',
+        ...(allowed.length > 1 ? { input: 'radio' as const, inputOptions: Object.fromEntries(allowed.map(item => [item.cashbox_type, `Caja ${item.cashbox_type}`])), inputValidator: (value: string) => value ? undefined : 'Selecciona el tipo de caja.' } : {}),
+        showCancelButton: true, confirmButtonText: 'Abrir caja', cancelButtonText: 'Ahora no' });
+      if (!choice.isConfirmed) return false;
+      const type = allowed.length === 1 ? allowed[0].cashbox_type : choice.value;
+      return router.createUrlTree([type === 'MAYOR' ? '/caja/mayor' : '/caja/chica'], { queryParams: { startOpening: '1', cashbox_type: type, returnUrl: state.url } });
+    }
+    const session = context.session!;
+    if (session.is_overdue) {
+      await Swal.fire({ icon: 'warning', title: 'Cierre de caja pendiente', text: `La Caja ${context.cashbox_type}, abierta por ${session.opened_by}, quedó pendiente de otro día. Su responsable debe realizar el arqueo y cerrarla antes de continuar.` });
+      return false;
+    }
+    const key = `${branch}:${operation}:${session.id}`;
+    if (!caja.acknowledgedOperationSessions.has(key)) {
+      const choice = await Swal.fire({ icon: 'info', title: `Caja ${context.cashbox_type} abierta`,
+        text: `Abierta por ${session.opened_by}. Los ingresos o egresos de esta operación se reflejarán en esa caja con tu nombre como usuario que realizó el registro. Solo quien abrió la caja podrá cerrarla.`,
+        showCancelButton: true, confirmButtonText: 'Continuar en esta caja', cancelButtonText: 'Cancelar' });
+      if (!choice.isConfirmed) return false;
+      caja.acknowledgedOperationSessions.add(key);
+    }
+    if (requested === context.cashbox_type) return true;
+    tree.queryParams = { ...tree.queryParams, cashbox_type: context.cashbox_type };
+    return tree;
+  } catch (error: any) {
+    await Swal.fire({ icon: 'error', title: 'No se pudo comprobar la caja', text: error?.error?.errors?.[0]?.msg || 'Revisa la conexión y vuelve a intentar. No se habilitó el registro sin comprobar la caja.' });
+    return false;
   }
-
-  if (!selected) {
-    const choice = isAdmin ? await Swal.fire({
-      title: 'No hay una caja abierta',
-      text: 'Elige qué caja deseas abrir antes de continuar con la operación.',
-      input: 'radio',
-      inputOptions: { CHICA: 'Caja Chica', MAYOR: 'Caja Mayor' },
-      inputValidator: value => value ? undefined : 'Selecciona Caja Chica o Caja Mayor.',
-      showCancelButton: true,
-      confirmButtonText: 'Abrir caja',
-      cancelButtonText: 'Ahora no',
-      customClass: { container: 'swal-alert' },
-    }) : await Swal.fire({
-      title: 'Caja Chica cerrada',
-      text: 'Debes abrir Caja Chica antes de continuar con la operación.',
-      icon: 'info',
-      showCancelButton: true,
-      confirmButtonText: 'Abrir Caja Chica',
-      cancelButtonText: 'Ahora no',
-      customClass: { container: 'swal-alert' },
-    });
-    if (!choice.isConfirmed) return false;
-    selected = isAdmin ? choice.value as CashboxType : 'CHICA';
-    return router.createUrlTree([selected === 'MAYOR' ? '/caja/mayor' : '/caja/chica'], {
-      queryParams: { startOpening: '1', cashbox_type: selected, returnUrl: state.url },
-    });
-  }
-
-  if (!states.find(item => item.type === selected)?.open) {
-    const result = await Swal.fire({
-      title: `Caja ${selected} cerrada`,
-      text: 'Abre esta caja para registrar el movimiento de la operación.',
-      icon: 'info',
-      showCancelButton: true,
-      confirmButtonText: `Abrir Caja ${selected}`,
-      cancelButtonText: 'Cancelar',
-      customClass: { container: 'swal-alert' },
-    });
-    if (!result.isConfirmed) return false;
-    return router.createUrlTree([selected === 'MAYOR' ? '/caja/mayor' : '/caja/chica'], {
-      queryParams: { startOpening: '1', cashbox_type: selected, returnUrl: state.url },
-    });
-  }
-
-  // El guard puede ejecutarse de nuevo tras agregar el tipo de caja a la URL.
-  // Si ya coincide, autoriza directamente para evitar una redirección circular.
-  if (String(tree.queryParams['cashbox_type'] || '').toUpperCase() === selected) {
-    return true;
-  }
-
-  tree.queryParams = { ...tree.queryParams, cashbox_type: selected };
-  return tree;
 };
